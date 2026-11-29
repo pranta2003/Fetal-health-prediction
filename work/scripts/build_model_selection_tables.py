@@ -526,6 +526,43 @@ def build_model_selection_tables():
         f"{get_full_path('docs/results/ac_campaign/ac_tf_efficientnetv2_s_s42.json')} |\n"
     )
 
+    effnetv2_s43 = json.loads((work / "docs/results/ac_campaign/ac_tf_efficientnetv2_s_s43.json").read_text(encoding="utf-8"))
+    effnetv2_s43_b = effnetv2_s43["paired_bootstrap_vs_4seed_avg"]
+    content.append(
+        f"| ac-tf-efficientnetv2-s-s43 (NEGATIVE RESULT) | Landmark Regression (U-Net EfficientNetV2-S, lr=2e-4) | v3_full recipe, tu-tf_efficientnetv2_s encoder, lr=2e-4, seed 43, 5-fold CV | "
+        f"5-fold CV (folds_v1.csv) | 642 (501 patients) | "
+        f"AC MAE {effnetv2_s43['ac_mae']:.4f} mm, AC RMSE {effnetv2_s43['ac_rmse']:.4f} mm, Median {effnetv2_s43['ac_median']:.4f} mm, Signed Bias {effnetv2_s43['ac_bias']:.4f} mm, TAD MAE {effnetv2_s43['tad_mae']:.4f} mm, APAD MAE {effnetv2_s43['apad_mae']:.4f} mm, NME {effnetv2_s43['nme']:.4f}, >10mm {effnetv2_s43['over10']*100:.2f}%, vs 4-seed {effnetv2_s43_b['delta_mae']:+.4f} mm CI [{effnetv2_s43_b['ci95_delta_mae'][0]:+.4f}, {effnetv2_s43_b['ci95_delta_mae'][1]:+.4f}] p={effnetv2_s43_b['p_val_mae']:.4f} | "
+        f"{get_full_path('docs/results/ac_campaign/ac_tf_efficientnetv2_s_s43.json')} |\n"
+    )
+
+    eff_mamba = json.loads((work / "docs/results/ac_campaign/ac_effnetv2_2seed_and_mambaout_blend.json").read_text(encoding="utf-8"))
+    eff2_m = eff_mamba["ac_tf_efficientnetv2_s_2seed_avg"]["metrics"]
+    eff2_b = eff_mamba["ac_tf_efficientnetv2_s_2seed_avg"]["vs_4seed_avg"]
+    content.append(
+        f"| ac-tf-efficientnetv2-s-2seed-avg (NEGATIVE RESULT) | 2-Seed Landmark Ensemble (EfficientNetV2-S) | Arithmetic mean of EfficientNetV2-S seeds 42 and 43 | "
+        f"5-fold CV (folds_v1.csv) | 642 (501 patients) | "
+        f"AC MAE {eff2_m['ac_mae']:.4f} mm, AC RMSE {eff2_m['ac_rmse']:.4f} mm, Median {eff2_m['ac_median']:.4f} mm, Signed Bias {eff2_m['ac_bias']:.4f} mm, >10mm {eff2_m['over10_pct']:.2f}% (Landmark NME N/A for scalar-averaged OOF), vs 4-seed {eff2_b['delta_mae']:+.4f} mm CI [{eff2_b['ci95_delta_mae'][0]:+.4f}, {eff2_b['ci95_delta_mae'][1]:+.4f}] p={eff2_b['p_val_mae']:.4f} | "
+        f"{get_full_path('docs/results/ac_campaign/ac_effnetv2_2seed_and_mambaout_blend.json')} |\n"
+    )
+
+    mamba = json.loads((work / "docs/results/ac_campaign/ac_mambaout_s42.json").read_text(encoding="utf-8"))
+    mamba_b = mamba["paired_bootstrap_vs_4seed_avg"]
+    content.append(
+        f"| ac-mambaout-s42 (NEGATIVE RESULT vs 4-seed: CI includes 0) | Landmark Regression (U-Net MambaOut-Tiny, lr=1e-4) | v3_full recipe, tu-mambaout_tiny encoder, lr=1e-4, seed 42, 5-fold CV | "
+        f"5-fold CV (folds_v1.csv) | 642 (501 patients) | "
+        f"AC MAE {mamba['ac_mae']:.4f} mm, AC RMSE {mamba['ac_rmse']:.4f} mm, Median {mamba['ac_median']:.4f} mm, Signed Bias {mamba['ac_bias']:.4f} mm, TAD MAE {mamba['tad_mae']:.4f} mm, APAD MAE {mamba['apad_mae']:.4f} mm, NME {mamba['nme']:.4f}, >10mm {mamba['over10']*100:.2f}%, vs 4-seed {mamba_b['delta_mae']:+.4f} mm CI [{mamba_b['ci95_delta_mae'][0]:+.4f}, {mamba_b['ci95_delta_mae'][1]:+.4f}] p={mamba_b['p_val_mae']:.4f} | "
+        f"{get_full_path('docs/results/ac_campaign/ac_mambaout_s42.json')} |\n"
+    )
+
+    bd_m = eff_mamba["ac_blend_d_4seed_plus_mambaout_s42"]["metrics"]
+    bd_b = eff_mamba["ac_blend_d_4seed_plus_mambaout_s42"]["vs_4seed_avg"]
+    content.append(
+        f"| ac-blend-d: 5-model equal 1/5 (NEGATIVE RESULT: CI includes 0) | Heterogeneous Landmark Blend | Pre-specified equal mean (s42+s43+s44+s45+MambaOut s42)/5 | "
+        f"5-fold CV (folds_v1.csv) | 642 (501 patients) | "
+        f"AC MAE {bd_m['ac_mae']:.4f} mm, AC RMSE {bd_m['ac_rmse']:.4f} mm, Median {bd_m['ac_median']:.4f} mm, Signed Bias {bd_m['ac_bias']:.4f} mm, >10mm {bd_m['over10_pct']:.2f}% (Landmark NME N/A for scalar-averaged OOF), vs 4-seed {bd_b['delta_mae']:+.4f} mm CI [{bd_b['ci95_delta_mae'][0]:+.4f}, {bd_b['ci95_delta_mae'][1]:+.4f}] p={bd_b['p_val_mae']:.4f} | "
+        f"{get_full_path('docs/results/ac_campaign/ac_effnetv2_2seed_and_mambaout_blend.json')} |\n"
+    )
+
     hrnet = json.loads((work / "docs/results/ac_campaign/ac_hrnet_s42.json").read_text(encoding="utf-8"))
     hrnet_b = hrnet["paired_bootstrap_vs_4seed_avg"]
     content.append(
