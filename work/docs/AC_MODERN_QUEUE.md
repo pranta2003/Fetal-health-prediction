@@ -6,8 +6,8 @@
 
 | Order | Kernel Slug | Encoder Name | LR | Params | 2-img 384px CPU Step | Compatibility | Status |
 |---|---|---|---|---:|---:|---|---|
-| 0a | `ac-mambaout-s43` | `tu-mambaout_tiny` | `1e-4` | 26,573,156 | 6.99s | PASS | QUEUED (First in queue; MambaOut extra seed 43) |
-| 0b | `ac-mambaout-s44` | `tu-mambaout_tiny` | `1e-4` | 26,573,156 | 6.99s | PASS | QUEUED (Second in queue; MambaOut extra seed 44) |
+| 0a | `ac-mambaout-s43` | `tu-mambaout_tiny` | `1e-4` | 26,573,156 | 6.99s | PASS | **RUNNING** (MambaOut extra seed 43) |
+| 0b | `ac-mambaout-s44` | `tu-mambaout_tiny` | `1e-4` | 26,573,156 | 6.99s | PASS | **RUNNING** (MambaOut extra seed 44) |
 | 0c | `ac-tf-efficientnetv2-s-s43` | `tu-tf_efficientnetv2_s` | `2e-4` | 22,093,908 | 8.40s | PASS | **DONE** (5.0453 mm OOF MAE, NEGATIVE RESULT vs 4-seed +0.6425 mm; 2-seed avg 5.0573 mm) |
 | 1 | `ac-convnext-lr1e4-s42` | `tu-convnext_tiny` | `1e-4` | 31,929,188 | 15.93s | PASS | **DONE** (4.8551 mm OOF MAE, NEGATIVE RESULT vs 4-seed +0.4523 mm) |
 | 2 | `ac-convnextv2-s42` | `tu-convnextv2_tiny` | `1e-4` | 31,975,556 | 16.29s | PASS | **DONE** (12.5138 mm OOF MAE, NEGATIVE RESULT vs 4-seed +8.1110 mm; unstable, no extra seeds) |
