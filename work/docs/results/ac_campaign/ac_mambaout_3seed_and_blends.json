@@ -1,0 +1,89 @@
+{
+  "ac_mambaout_3seed_avg": {
+    "name": "ac-mambaout-3seed-avg (mean s42, s43, s44)",
+    "metrics": {
+      "n": 642,
+      "ac_mae": 4.494379750664732,
+      "ac_rmse": 7.0719520228528365,
+      "ac_median": 2.7991765340169223,
+      "ac_bias": -0.9887713296638719,
+      "over10_pct": 11.214953271028037
+    },
+    "vs_baseline_s42": {
+      "delta_mae": -0.28,
+      "ci95_delta_mae": [
+        -0.615,
+        0.0486
+      ],
+      "p_val_mae": 0.1,
+      "ci_excludes_zero": false
+    },
+    "vs_4seed_avg": {
+      "delta_mae": 0.0916,
+      "ci95_delta_mae": [
+        -0.1514,
+        0.3432
+      ],
+      "p_val_mae": 0.464,
+      "ci_excludes_zero": false
+    }
+  },
+  "ac_blend_e_50_50": {
+    "name": "ac-blend-e (50/50: 4-seed EffNet-B4 + 3-seed MambaOut)",
+    "metrics": {
+      "n": 642,
+      "ac_mae": 4.3192697546811365,
+      "ac_rmse": 6.804670894705048,
+      "ac_median": 2.5545663833618306,
+      "ac_bias": -0.9422778865382434,
+      "over10_pct": 10.59190031152648
+    },
+    "vs_baseline_s42": {
+      "delta_mae": -0.4551,
+      "ci95_delta_mae": [
+        -0.7279,
+        -0.197
+      ],
+      "p_val_mae": 0.0,
+      "ci_excludes_zero": true
+    },
+    "vs_4seed_avg": {
+      "delta_mae": -0.0835,
+      "ci95_delta_mae": [
+        -0.2209,
+        0.0593
+      ],
+      "p_val_mae": 0.2544,
+      "ci_excludes_zero": false
+    }
+  },
+  "ac_blend_f_7model_equal": {
+    "name": "ac-blend-f (7-model 1/7: 4 EffNet-B4 + 3 MambaOut)",
+    "metrics": {
+      "n": 642,
+      "ac_mae": 4.317712611498492,
+      "ac_rmse": 6.801567779964437,
+      "ac_median": 2.5475343976701907,
+      "ac_bias": -0.9356359660917237,
+      "over10_pct": 10.2803738317757
+    },
+    "vs_baseline_s42": {
+      "delta_mae": -0.4566,
+      "ci95_delta_mae": [
+        -0.7192,
+        -0.2096
+      ],
+      "p_val_mae": 0.0,
+      "ci_excludes_zero": true
+    },
+    "vs_4seed_avg": {
+      "delta_mae": -0.0851,
+      "ci95_delta_mae": [
+        -0.2043,
+        0.0384
+      ],
+      "p_val_mae": 0.1788,
+      "ci_excludes_zero": false
+    }
+  }
+}
