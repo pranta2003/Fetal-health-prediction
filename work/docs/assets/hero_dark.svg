@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Growth-Bridged Ultrasound and Clinical Data for Fetal Health and Stillbirth Prediction">
+  <defs>
+    <linearGradient id="hero-bg-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#101b2e"/>
+    </linearGradient>
+    <radialGradient id="hero-glow-dark" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="hero-clip-dark">
+      <rect x="2" y="2" width="1196" height="316" rx="16"/>
+    </clipPath>
+    <style>
+      .hero-title {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 44px;
+        font-weight: 800;
+        letter-spacing: -0.6px;
+      }
+      .hero-sub {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 20.5px;
+        font-weight: 400;
+      }
+      .wave-drift {
+        animation: wave-shift 14s linear infinite;
+      }
+      .sine-drift {
+        animation: sine-shift 18s linear infinite;
+      }
+      @keyframes wave-shift {
+        from { transform: translateX(0px); }
+        to { transform: translateX(-264px); }
+      }
+      @keyframes sine-shift {
+        from { transform: translateX(0px); }
+        to { transform: translateX(-450px); }
+      }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="1198" height="318" rx="16" fill="url(#hero-bg-dark)" stroke="#22334d" stroke-width="1.5"/>
+  <rect x="1" y="1" width="1198" height="318" rx="16" fill="url(#hero-glow-dark)"/>
+
+  <g clip-path="url(#hero-clip-dark)">
+    <path class="sine-drift" d="M -200 92 C -50 42, 100 142, 250 92 C 400 42, 550 142, 700 92 C 850 42, 1000 142, 1150 92 C 1300 42, 1450 142, 1600 92" fill="none" stroke="#38bdf8" stroke-width="1.8" opacity="0.13"/>
+    <path class="wave-drift" d="M -240 245 Q -165 245 -135 245 L -115 245 L -102 222 L -88 268 L -72 194 L -56 282 L -42 245 Q 35 245 120 245 L 140 245 L 154 224 L 168 266 L 184 198 L 200 280 L 214 245 Q 300 245 385 245 L 405 245 L 418 222 L 432 268 L 448 194 L 464 282 L 478 245 Q 565 245 650 245 L 670 245 L 684 224 L 698 266 L 714 198 L 730 280 L 744 245 Q 830 245 915 245 L 935 245 L 948 222 L 962 268 L 978 194 L 994 282 L 1008 245 Q 1095 245 1180 245 L 1200 245 L 1214 224 L 1228 266 L 1244 198 L 1260 280 L 1274 245 Q 1350 245 1440 245" fill="none" stroke="#2dd4bf" stroke-width="2" opacity="0.14"/>
+  </g>
+
+  <text x="600" y="124" text-anchor="middle" class="hero-title" fill="#f8fafc">Growth-Bridged Ultrasound &amp; Clinical Data</text>
+  <text x="600" y="178" text-anchor="middle" class="hero-title" fill="#f8fafc">for Fetal Health and Stillbirth Prediction</text>
+  <text x="600" y="232" text-anchor="middle" class="hero-sub" fill="#94a3b8">Integration of 2D ultrasound biometry, Hadlock growth centiles, and antepartum risk</text>
+</svg>

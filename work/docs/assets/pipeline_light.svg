@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 184" width="1200" height="184" role="img" aria-label="Architecture pipeline from Ultrasound to Biometry HC/AC/FL, Hadlock weight and percentile, Stillbirth risk, and SHAP/Grad-CAM explanations">
+  <defs>
+    <linearGradient id="pipe-bg-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#eff6ff"/>
+    </linearGradient>
+    <style>
+      .node-title {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 19px;
+        font-weight: 700;
+      }
+      .node-sub {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 14.5px;
+        font-weight: 400;
+      }
+      .flow-line {
+        stroke-dasharray: 8 10;
+        animation: flow 2.8s linear infinite;
+      }
+      .node {
+        animation: pulse-node 4.5s ease-in-out infinite;
+      }
+      @keyframes flow {
+        from { stroke-dashoffset: 36; }
+        to { stroke-dashoffset: 0; }
+      }
+      @keyframes pulse-node {
+        0%, 100% { opacity: 0.93; }
+        50% { opacity: 1.0; }
+      }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="1198" height="182" rx="16" fill="url(#pipe-bg-light)" stroke="#cbd5e1" stroke-width="1.5"/>
+  <line x1="220" y1="92" x2="248" y2="92" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><line x1="220" y1="92" x2="248" y2="92" class="flow-line" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/><circle cx="220" cy="92" r="3.8" fill="#0284c7" opacity="0"><animate attributeName="cx" from="220" to="248" dur="3.0s" begin="0.0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.15;0.85;1" dur="3.0s" begin="0.0s" repeatCount="indefinite"/></circle><polygon points="248,86.5 257,92 248,97.5" fill="#0d9488"/><line x1="450" y1="92" x2="478" y2="92" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><line x1="450" y1="92" x2="478" y2="92" class="flow-line" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/><circle cx="450" cy="92" r="3.8" fill="#0284c7" opacity="0"><animate attributeName="cx" from="450" to="478" dur="3.0s" begin="0.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.15;0.85;1" dur="3.0s" begin="0.6s" repeatCount="indefinite"/></circle><polygon points="478,86.5 487,92 478,97.5" fill="#0d9488"/><line x1="708" y1="92" x2="736" y2="92" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><line x1="708" y1="92" x2="736" y2="92" class="flow-line" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/><circle cx="708" cy="92" r="3.8" fill="#0284c7" opacity="0"><animate attributeName="cx" from="708" to="736" dur="3.0s" begin="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.15;0.85;1" dur="3.0s" begin="1.2s" repeatCount="indefinite"/></circle><polygon points="736,86.5 745,92 736,97.5" fill="#0d9488"/><line x1="942" y1="92" x2="970" y2="92" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><line x1="942" y1="92" x2="970" y2="92" class="flow-line" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/><circle cx="942" cy="92" r="3.8" fill="#0284c7" opacity="0"><animate attributeName="cx" from="942" to="970" dur="3.0s" begin="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.15;0.85;1" dur="3.0s" begin="1.8s" repeatCount="indefinite"/></circle><polygon points="970,86.5 979,92 970,97.5" fill="#0d9488"/>
+  <g class="node" style="animation-delay:0.0s"><rect x="24" y="42" width="192" height="100" rx="14" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.75"/><text x="120.0" y="84" text-anchor="middle" class="node-title" fill="#0f172a">Ultrasound</text><text x="120.0" y="112" text-anchor="middle" class="node-sub" fill="#475569">2D Standard Planes</text></g><g class="node" style="animation-delay:0.9s"><rect x="258" y="42" width="188" height="100" rx="14" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.75"/><text x="352.0" y="84" text-anchor="middle" class="node-title" fill="#0f172a">Biometry</text><text x="352.0" y="112" text-anchor="middle" class="node-sub" fill="#475569">HC / AC / FL</text></g><g class="node" style="animation-delay:1.8s"><rect x="488" y="42" width="216" height="100" rx="14" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.75"/><text x="596.0" y="84" text-anchor="middle" class="node-title" fill="#0f172a">Hadlock Weight</text><text x="596.0" y="112" text-anchor="middle" class="node-sub" fill="#475569">EFW &amp; Percentile</text></g><g class="node" style="animation-delay:2.7s"><rect x="746" y="42" width="192" height="100" rx="14" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.75"/><text x="842.0" y="84" text-anchor="middle" class="node-title" fill="#0f172a">Stillbirth Risk</text><text x="842.0" y="112" text-anchor="middle" class="node-sub" fill="#475569">CDC E4 Model</text></g><g class="node" style="animation-delay:3.6s"><rect x="980" y="42" width="196" height="100" rx="14" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.75"/><text x="1078.0" y="84" text-anchor="middle" class="node-title" fill="#0f172a">Explanations</text><text x="1078.0" y="112" text-anchor="middle" class="node-sub" fill="#475569">SHAP / Grad-CAM</text></g>
+</svg>
