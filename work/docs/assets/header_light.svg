@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 348" width="1120" height="348" role="img" aria-label="Growth-Bridged Integration of Ultrasound Biometry and Maternal Clinical Data for Explainable Fetal Health and Stillbirth Risk Prediction">
+  <defs>
+    <linearGradient id="bg-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#eff6ff"/>
+    </linearGradient>
+    <style>
+      .title {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 23px;
+        font-weight: 700;
+        letter-spacing: -0.2px;
+      }
+      .subtitle {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 14px;
+        font-weight: 400;
+      }
+      .node-title {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .node-sub {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 11.5px;
+        font-weight: 400;
+      }
+      .metric-val {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 26px;
+        font-weight: 700;
+      }
+      .metric-label {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .metric-sub {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 12px;
+        font-weight: 400;
+      }
+      .disclaimer {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 11.5px;
+        font-weight: 500;
+      }
+      .flow-line {
+        stroke-dasharray: 8 10;
+        animation: flow 2.4s linear infinite;
+      }
+      .node {
+        animation: pulse-node 4.0s ease-in-out infinite;
+      }
+      @keyframes flow {
+        from { stroke-dashoffset: 36; }
+        to { stroke-dashoffset: 0; }
+      }
+      @keyframes pulse-node {
+        0%, 100% { opacity: 0.92; }
+        50% { opacity: 1.0; }
+      }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="1118" height="346" rx="16" fill="url(#bg-light)" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <text x="36" y="42" class="title" fill="#0f172a">Growth-Bridged Integration of Ultrasound Biometry and Maternal Clinical Data</text>
+  <text x="36" y="66" class="title" fill="#0f172a">for Explainable Fetal Health and Stillbirth Risk Prediction</text>
+  <text x="36" y="92" class="subtitle" fill="#475569">Multimodal research pipeline linking 2D fetal ultrasound biometry, Hadlock weight centiles, and antepartum clinical risk.</text>
+
+  <line x1="214" y1="142" x2="238" y2="142" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/><line x1="214" y1="142" x2="238" y2="142" class="flow-line" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/><polygon points="238,138 245,142 238,146" fill="#0d9488"/><line x1="444" y1="142" x2="468" y2="142" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/><line x1="444" y1="142" x2="468" y2="142" class="flow-line" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/><polygon points="468,138 475,142 468,146" fill="#0d9488"/><line x1="678" y1="142" x2="702" y2="142" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/><line x1="678" y1="142" x2="702" y2="142" class="flow-line" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/><polygon points="702,138 709,142 702,146" fill="#0d9488"/><line x1="888" y1="142" x2="912" y2="142" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/><line x1="888" y1="142" x2="912" y2="142" class="flow-line" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/><polygon points="912,138 919,142 912,146" fill="#0d9488"/>
+  <g class="node" style="animation-delay:0.0s"><rect x="36" y="114" width="174" height="56" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><text x="123.0" y="137" text-anchor="middle" class="node-title" fill="#0f172a">Ultrasound</text><text x="123.0" y="156" text-anchor="middle" class="node-sub" fill="#475569">2D Standard Planes</text></g><g class="node" style="animation-delay:0.8s"><rect x="246" y="114" width="194" height="56" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><text x="343.0" y="137" text-anchor="middle" class="node-title" fill="#0f172a">Biometry</text><text x="343.0" y="156" text-anchor="middle" class="node-sub" fill="#475569">HC / AC / FL</text></g><g class="node" style="animation-delay:1.6s"><rect x="476" y="114" width="198" height="56" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><text x="575.0" y="137" text-anchor="middle" class="node-title" fill="#0f172a">Hadlock Weight</text><text x="575.0" y="156" text-anchor="middle" class="node-sub" fill="#475569">EFW &amp; Percentile</text></g><g class="node" style="animation-delay:2.4s"><rect x="710" y="114" width="174" height="56" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><text x="797.0" y="137" text-anchor="middle" class="node-title" fill="#0f172a">Stillbirth Risk</text><text x="797.0" y="156" text-anchor="middle" class="node-sub" fill="#475569">CDC E4 Model</text></g><g class="node" style="animation-delay:3.2s"><rect x="920" y="114" width="164" height="56" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><text x="1002.0" y="137" text-anchor="middle" class="node-title" fill="#0f172a">Explanations</text><text x="1002.0" y="156" text-anchor="middle" class="node-sub" fill="#475569">SHAP / Grad-CAM</text></g>
+  <g><rect x="36" y="198" width="332" height="104" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><rect x="54" y="214" width="4" height="72" rx="2" fill="#0284c7"/><text x="70" y="242" class="metric-val" fill="#0f766e">1.72 mm</text><text x="70" y="266" class="metric-label" fill="#0f172a">HC18 Official Test (Rank 10)</text><text x="70" y="286" class="metric-sub" fill="#475569">5-fold nnU-Net + EffNet-B4 blend (335 images)</text></g><g><rect x="394" y="198" width="332" height="104" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><rect x="412" y="214" width="4" height="72" rx="2" fill="#0284c7"/><text x="428" y="242" class="metric-val" fill="#0f766e">4.40 mm</text><text x="428" y="266" class="metric-label" fill="#0f172a">AC 4-Seed Average</text><text x="428" y="286" class="metric-sub" fill="#475569">5-fold CV, 642 images (501 patients)</text></g><g><rect x="752" y="198" width="332" height="104" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><rect x="770" y="214" width="4" height="72" rx="2" fill="#0284c7"/><text x="786" y="242" class="metric-val" fill="#0f766e">AUC 0.707</text><text x="786" y="266" class="metric-label" fill="#0f172a">Stillbirth Risk (E4)</text><text x="786" y="286" class="metric-sub" fill="#475569">Antepartum features only (CDC test &gt;= 2022)</text></g>
+
+  <text x="1084" y="329" text-anchor="end" class="disclaimer" fill="#64748b">Research prototype. Not a medical device.</text>
+</svg>

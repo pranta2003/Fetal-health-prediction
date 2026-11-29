@@ -1,4 +1,8 @@
-# Growth-Bridged Integration of Ultrasound Biometry and Maternal Clinical Data for Explainable Fetal Health and Stillbirth Risk Prediction
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="work/docs/assets/header_dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="work/docs/assets/header_light.svg">
+  <img alt="Growth-Bridged Integration of Ultrasound Biometry and Maternal Clinical Data for Explainable Fetal Health and Stillbirth Risk Prediction — pipeline from ultrasound to biometry (HC/AC/FL), Hadlock weight and percentile, stillbirth risk, and SHAP/Grad-CAM explanations, with HC18 1.72 mm (Rank 10), AC 4.40 mm (4-seed avg, 642 images), and Stillbirth Risk AUC 0.707 (E4)" src="work/docs/assets/header_light.svg" width="100%">
+</picture>
 
 [![CI Tests](https://github.com/pranta/fetal-health-multimodal/actions/workflows/check.yml/badge.svg)](https://github.com/pranta/fetal-health-multimodal/actions)
 [![Verification](https://img.shields.io/badge/Report%20Numbers-158%20Verified-brightgreen)](work/docs/report/REPORT_NUMBERS.md)
