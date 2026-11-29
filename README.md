@@ -15,20 +15,25 @@
 
 <p align="center">
   <a href="#1-project-overview">Overview</a> &nbsp;|&nbsp;
-  <a href="#results-at-a-glance">Results</a> &nbsp;|&nbsp;
+  <a href="#project-roadmap">Roadmap</a> &nbsp;|&nbsp;
   <a href="#architecture">Architecture</a> &nbsp;|&nbsp;
   <a href="#data">Data</a> &nbsp;|&nbsp;
   <a href="#5-getting-started--reproduction-guide">Reproduce</a> &nbsp;|&nbsp;
   <a href="#limitations">Limitations</a>
 </p>
 
-## Results at a Glance
+## Project Roadmap
 
-| Stream / Task | Dataset / Protocol | Verified Metric |
+| Part | What it does | Status |
 |---|---|---|
-| **Head Circumference (HC18)** | Official test set (335 images, 5-fold nnU-Net + EffNet-B4 blend) | **1.72 mm** MAE (Rank 10) |
-| **Abdominal Circumference (AC)** | 5-fold CV (`folds_v1.csv`, 642 images, 501 patients, 4-seed avg) | **4.40 mm** MAE |
-| **Stillbirth Risk (Stream 3, E4)** | CDC NVSS temporal test (`>= 2022`, antepartum features only) | **0.707** ROC-AUC |
+| HC measurement (HC18) | head circumference from ultrasound | Done |
+| AC measurement | abdominal circumference from ultrasound | Done |
+| Femur length measurement | femur length from ultrasound | Done |
+| Hadlock growth bridge | EFW and gestational-age percentile from HC/AC/FL | Done (code + tests) |
+| Stillbirth risk model | maternal CDC data, antepartum features only | Done (first version) |
+| Fusion | combine growth status with risk | Next |
+| Explanations | SHAP and Grad-CAM | Next |
+| End-to-end pipeline | ultrasound image to risk output | Next |
 
 Research prototype. Not a medical device.
 
