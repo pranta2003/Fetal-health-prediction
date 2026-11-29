@@ -1,18 +1,50 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="work/docs/assets/header_dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="work/docs/assets/header_light.svg">
-  <img alt="Growth-Bridged Integration of Ultrasound Biometry and Maternal Clinical Data for Explainable Fetal Health and Stillbirth Risk Prediction — pipeline from ultrasound to biometry (HC/AC/FL), Hadlock weight and percentile, stillbirth risk, and SHAP/Grad-CAM explanations, with HC18 1.72 mm (Rank 10), AC 4.40 mm (4-seed avg, 642 images), and Stillbirth Risk AUC 0.707 (E4)" src="work/docs/assets/header_light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="work/docs/assets/hero_dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="work/docs/assets/hero_light.svg">
+  <img alt="Growth-Bridged Ultrasound and Clinical Data for Fetal Health and Stillbirth Prediction — integration of 2D ultrasound biometry, Hadlock growth centiles, and antepartum risk" src="work/docs/assets/hero_light.svg" width="100%">
 </picture>
 
-[![CI Tests](https://github.com/pranta/fetal-health-multimodal/actions/workflows/check.yml/badge.svg)](https://github.com/pranta/fetal-health-multimodal/actions)
-[![Verification](https://img.shields.io/badge/Report%20Numbers-158%20Verified-brightgreen)](work/docs/report/REPORT_NUMBERS.md)
-[![Proof Map](https://img.shields.io/badge/Proof%20Claims-0%20Missing-success)](work/docs/report/PROOF_LOCATIONS.md)
+<p align="center">
+  <a href="https://github.com/pranta2003/Fetal-health-prediction/actions/workflows/check.yml"><img src="https://github.com/pranta2003/Fetal-health-prediction/actions/workflows/check.yml/badge.svg" alt="CI"></a>
+  <a href="work/docs/report/REPORT_NUMBERS.md"><img src="https://img.shields.io/badge/Report%20Numbers-158%20Verified-brightgreen" alt="Report Numbers"></a>
+  <a href="work/docs/report/PROOF_LOCATIONS.md"><img src="https://img.shields.io/badge/Proof%20Claims-0%20Missing-success" alt="Proof Claims"></a>
+  <a href="work/pyproject.toml"><img src="https://img.shields.io/badge/Python-%3E%3D3.10-3776AB" alt="Python >=3.10"></a>
+  <a href="work/requirements.txt"><img src="https://img.shields.io/badge/PyTorch-%3E%3D2.0.0-EE4C2C" alt="PyTorch >=2.0.0"></a>
+  <a href="work/docs/CODE_MAP.md"><img src="https://img.shields.io/badge/nnU--Net-v2-0d9488" alt="nnU-Net v2"></a>
+</p>
 
-An end-to-end multimodal clinical AI framework bridging 2D fetal ultrasound biometry, fetal growth centiles via Hadlock's formula, and maternal clinical risk data for explainable intrauterine fetal health and stillbirth risk assessment.
+<p align="center">
+  <a href="#1-project-overview">Overview</a> &nbsp;|&nbsp;
+  <a href="#results-at-a-glance">Results</a> &nbsp;|&nbsp;
+  <a href="#architecture">Architecture</a> &nbsp;|&nbsp;
+  <a href="#data">Data</a> &nbsp;|&nbsp;
+  <a href="#5-getting-started--reproduction-guide">Reproduce</a> &nbsp;|&nbsp;
+  <a href="#limitations">Limitations</a>
+</p>
+
+## Results at a Glance
+
+| Stream / Task | Dataset / Protocol | Verified Metric |
+|---|---|---|
+| **Head Circumference (HC18)** | Official test set (335 images, 5-fold nnU-Net + EffNet-B4 blend) | **1.72 mm** MAE (Rank 10) |
+| **Abdominal Circumference (AC)** | 5-fold CV (`folds_v1.csv`, 642 images, 501 patients, 4-seed avg) | **4.40 mm** MAE |
+| **Stillbirth Risk (Stream 3, E4)** | CDC NVSS temporal test (`>= 2022`, antepartum features only) | **0.707** ROC-AUC |
+
+Research prototype. Not a medical device.
 
 ---
 
-## 1. Project Overview & Architecture
+## Architecture
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="work/docs/assets/pipeline_dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="work/docs/assets/pipeline_light.svg">
+  <img alt="Architecture pipeline from Ultrasound (2D Standard Planes) to Biometry (HC / AC / FL), Hadlock Weight (EFW and Percentile), Stillbirth Risk (CDC E4 Model), and Explanations (SHAP / Grad-CAM)" src="work/docs/assets/pipeline_light.svg" width="100%">
+</picture>
+
+---
+
+## 1. Project Overview
 
 Accurate assessment of fetal growth and intra-uterine risk requires synthesizing high-resolution morphological biometry from standard ultrasound planes with longitudinal maternal clinical and socio-demographic indicators. 
 
@@ -155,6 +187,23 @@ On Windows PowerShell:
 # Verify weights manifest
 .\scripts\run_all.ps1 -Manifest
 ```
+
+---
+
+## Data
+
+All cohort counts, splits, and feature audits are documented in [`work/docs/DATA_INVENTORY.md`](work/docs/DATA_INVENTORY.md) and [`work/docs/results/data_inventory.json`](work/docs/results/data_inventory.json):
+- **HC18**: 999 training images (806 patients) + 335 official test images.
+- **AC (FP + UCL)**: 642 images (501 patients) in 5-fold patient-grouped CV (`folds_v1.csv`).
+- **CDC NVSS (Stream 3)**: 532,392 cleaned records $\ge 20$ weeks (train $\le 2021$: 402,282; test $\ge 2022$: 130,110).
+
+---
+
+## Limitations
+
+- **Research prototype only — not a medical device.**
+- Ultrasound biometry cohorts (HC18, FP, UCL) and the CDC NVSS vital-statistics cohort come from disjoint patient populations with no paired `(ultrasound, stillbirth)` outcomes on disk (see [`work/docs/FUSION_STATUS.md`](work/docs/FUSION_STATUS.md)).
+- Stream 3 `E4` (`0.707` AUC) uses strictly antepartum maternal clinical features; `E1` (`0.7383` AUC) includes `PRECARE` and `SEX`, which are sensitive to vital-statistics reporting differences.
 
 ---
 
