@@ -4258,5 +4258,170 @@
     "notebook": null,
     "pr_commit": "master",
     "source_sha256": "d8e3c57cf13342a0aa5c84ed0beba1077fe0da69b5d21acc6709e12acb1dbb19"
+  },
+  {
+    "id": "ac_mambaout_s43_ac_mae",
+    "field": "ac",
+    "system": 1,
+    "approach": "ac-mambaout-s43 (tu-mambaout_tiny, lr=1e-4, NEGATIVE RESULT)",
+    "protocol": "5-fold patient-grouped CV (folds_v1.csv), 642 images, 501 patients, out-of-fold",
+    "metric": "AC MAE (mm)",
+    "value": 4.7592,
+    "ci": null,
+    "source_file": "docs/results/ac_campaign/ac_mambaout_s43.json",
+    "script": "scripts/88_eval_ac_modern_kernel.py",
+    "notebook": "notebooks/kaggle/ac_campaign/ac-mambaout-s43/ac-mambaout-s43.ipynb",
+    "pr_commit": "master",
+    "source_sha256": "25e8a34743aa58dedba23ca4303c83511a7fc6d87ade0ae4b7ffb72c62dcf958"
+  },
+  {
+    "id": "ac_mambaout_s43_vs_4seed_delta_mae",
+    "field": "ac",
+    "system": 1,
+    "approach": "ac-mambaout-s43 vs 4-seed avg (NEGATIVE RESULT)",
+    "protocol": "Paired patient-level bootstrap (5000 resamples, seed 42), 642 images, 501 patients",
+    "metric": "Delta MAE (mm)",
+    "value": 0.3564,
+    "ci": [
+      0.0481,
+      0.6845
+    ],
+    "source_file": "docs/results/ac_campaign/ac_mambaout_s43.json",
+    "script": "scripts/88_eval_ac_modern_kernel.py",
+    "notebook": "notebooks/kaggle/ac_campaign/ac-mambaout-s43/ac-mambaout-s43.ipynb",
+    "pr_commit": "master",
+    "source_sha256": "25e8a34743aa58dedba23ca4303c83511a7fc6d87ade0ae4b7ffb72c62dcf958"
+  },
+  {
+    "id": "ac_mambaout_s44_ac_mae",
+    "field": "ac",
+    "system": 1,
+    "approach": "ac-mambaout-s44 (tu-mambaout_tiny, lr=1e-4, NEGATIVE RESULT)",
+    "protocol": "5-fold patient-grouped CV (folds_v1.csv), 642 images, 501 patients, out-of-fold",
+    "metric": "AC MAE (mm)",
+    "value": 4.7515,
+    "ci": null,
+    "source_file": "docs/results/ac_campaign/ac_mambaout_s44.json",
+    "script": "scripts/88_eval_ac_modern_kernel.py",
+    "notebook": "notebooks/kaggle/ac_campaign/ac-mambaout-s44/ac-mambaout-s44.ipynb",
+    "pr_commit": "master",
+    "source_sha256": "c8b1218415476372b4605ef3cc8d56901e6086ccc5e9fa091e6c5cacf8d3e4b9"
+  },
+  {
+    "id": "ac_mambaout_s44_vs_4seed_delta_mae",
+    "field": "ac",
+    "system": 1,
+    "approach": "ac-mambaout-s44 vs 4-seed avg (NEGATIVE RESULT)",
+    "protocol": "Paired patient-level bootstrap (5000 resamples, seed 42), 642 images, 501 patients",
+    "metric": "Delta MAE (mm)",
+    "value": 0.3487,
+    "ci": [
+      0.0451,
+      0.6739
+    ],
+    "source_file": "docs/results/ac_campaign/ac_mambaout_s44.json",
+    "script": "scripts/88_eval_ac_modern_kernel.py",
+    "notebook": "notebooks/kaggle/ac_campaign/ac-mambaout-s44/ac-mambaout-s44.ipynb",
+    "pr_commit": "master",
+    "source_sha256": "c8b1218415476372b4605ef3cc8d56901e6086ccc5e9fa091e6c5cacf8d3e4b9"
+  },
+  {
+    "id": "ac_mambaout_3seed_avg_ac_mae",
+    "field": "ac",
+    "system": 1,
+    "approach": "ac-mambaout-3seed-avg (mean s42..s44, NEGATIVE RESULT: CI includes 0)",
+    "protocol": "5-fold patient-grouped CV (folds_v1.csv), 642 images, 501 patients, out-of-fold",
+    "metric": "AC MAE (mm)",
+    "value": 4.4944,
+    "ci": null,
+    "source_file": "docs/results/ac_campaign/ac_mambaout_3seed_and_blends.json",
+    "script": "scripts/88_eval_ac_modern_kernel.py",
+    "notebook": null,
+    "pr_commit": "master",
+    "source_sha256": "0a96fcd139eb60d18ea0d1f6b8b4c3992a2856a27a71c748e5e39a531c5bf1fd"
+  },
+  {
+    "id": "ac_mambaout_3seed_avg_vs_4seed_delta_mae",
+    "field": "ac",
+    "system": 1,
+    "approach": "ac-mambaout-3seed-avg (mean s42..s44, NEGATIVE RESULT: CI includes 0)",
+    "protocol": "Paired patient-level bootstrap (5000 resamples, seed 42), 642 images, 501 patients",
+    "metric": "Delta MAE (mm)",
+    "value": 0.0916,
+    "ci": [
+      -0.1514,
+      0.3432
+    ],
+    "source_file": "docs/results/ac_campaign/ac_mambaout_3seed_and_blends.json",
+    "script": "scripts/88_eval_ac_modern_kernel.py",
+    "notebook": null,
+    "pr_commit": "master",
+    "source_sha256": "0a96fcd139eb60d18ea0d1f6b8b4c3992a2856a27a71c748e5e39a531c5bf1fd"
+  },
+  {
+    "id": "ac_blend_e_ac_mae",
+    "field": "ac",
+    "system": 1,
+    "approach": "Blend e 50/50 4-seed EffNet-B4 + 3-seed MambaOut (NEGATIVE RESULT: CI includes 0)",
+    "protocol": "5-fold patient-grouped CV (folds_v1.csv), 642 images, 501 patients, out-of-fold",
+    "metric": "AC MAE (mm)",
+    "value": 4.3193,
+    "ci": null,
+    "source_file": "docs/results/ac_campaign/ac_mambaout_3seed_and_blends.json",
+    "script": "scripts/88_eval_ac_modern_kernel.py",
+    "notebook": null,
+    "pr_commit": "master",
+    "source_sha256": "0a96fcd139eb60d18ea0d1f6b8b4c3992a2856a27a71c748e5e39a531c5bf1fd"
+  },
+  {
+    "id": "ac_blend_e_vs_4seed_delta_mae",
+    "field": "ac",
+    "system": 1,
+    "approach": "Blend e 50/50 4-seed EffNet-B4 + 3-seed MambaOut (NEGATIVE RESULT: CI includes 0)",
+    "protocol": "Paired patient-level bootstrap (5000 resamples, seed 42), 642 images, 501 patients",
+    "metric": "Delta MAE (mm)",
+    "value": -0.0835,
+    "ci": [
+      -0.2209,
+      0.0593
+    ],
+    "source_file": "docs/results/ac_campaign/ac_mambaout_3seed_and_blends.json",
+    "script": "scripts/88_eval_ac_modern_kernel.py",
+    "notebook": null,
+    "pr_commit": "master",
+    "source_sha256": "0a96fcd139eb60d18ea0d1f6b8b4c3992a2856a27a71c748e5e39a531c5bf1fd"
+  },
+  {
+    "id": "ac_blend_f_ac_mae",
+    "field": "ac",
+    "system": 1,
+    "approach": "Blend f 7-model 1/7 (4 EffNet-B4 + 3 MambaOut, NEGATIVE RESULT: CI includes 0)",
+    "protocol": "5-fold patient-grouped CV (folds_v1.csv), 642 images, 501 patients, out-of-fold",
+    "metric": "AC MAE (mm)",
+    "value": 4.3177,
+    "ci": null,
+    "source_file": "docs/results/ac_campaign/ac_mambaout_3seed_and_blends.json",
+    "script": "scripts/88_eval_ac_modern_kernel.py",
+    "notebook": null,
+    "pr_commit": "master",
+    "source_sha256": "0a96fcd139eb60d18ea0d1f6b8b4c3992a2856a27a71c748e5e39a531c5bf1fd"
+  },
+  {
+    "id": "ac_blend_f_vs_4seed_delta_mae",
+    "field": "ac",
+    "system": 1,
+    "approach": "Blend f 7-model 1/7 (4 EffNet-B4 + 3 MambaOut, NEGATIVE RESULT: CI includes 0)",
+    "protocol": "Paired patient-level bootstrap (5000 resamples, seed 42), 642 images, 501 patients",
+    "metric": "Delta MAE (mm)",
+    "value": -0.0851,
+    "ci": [
+      -0.2043,
+      0.0384
+    ],
+    "source_file": "docs/results/ac_campaign/ac_mambaout_3seed_and_blends.json",
+    "script": "scripts/88_eval_ac_modern_kernel.py",
+    "notebook": null,
+    "pr_commit": "master",
+    "source_sha256": "0a96fcd139eb60d18ea0d1f6b8b4c3992a2856a27a71c748e5e39a531c5bf1fd"
   }
 ]

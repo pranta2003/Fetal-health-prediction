@@ -563,6 +563,31 @@ def build_model_selection_tables():
         f"{get_full_path('docs/results/ac_campaign/ac_effnetv2_2seed_and_mambaout_blend.json')} |\n"
     )
 
+    for m_slug, m_seed in [("ac_mambaout_s43", 43), ("ac_mambaout_s44", 44)]:
+        ms = json.loads((work / f"docs/results/ac_campaign/{m_slug}.json").read_text(encoding="utf-8"))
+        ms_b = ms["paired_bootstrap_vs_4seed_avg"]
+        content.append(
+            f"| ac-mambaout-s{m_seed} (NEGATIVE RESULT) | Landmark Regression (U-Net MambaOut-Tiny, lr=1e-4) | v3_full recipe, tu-mambaout_tiny encoder, lr=1e-4, seed {m_seed}, 5-fold CV | "
+            f"5-fold CV (folds_v1.csv) | 642 (501 patients) | "
+            f"AC MAE {ms['ac_mae']:.4f} mm, AC RMSE {ms['ac_rmse']:.4f} mm, Median {ms['ac_median']:.4f} mm, Signed Bias {ms['ac_bias']:.4f} mm, TAD MAE {ms['tad_mae']:.4f} mm, APAD MAE {ms['apad_mae']:.4f} mm, NME {ms['nme']:.4f}, >10mm {ms['over10']*100:.2f}%, vs 4-seed {ms_b['delta_mae']:+.4f} mm CI [{ms_b['ci95_delta_mae'][0]:+.4f}, {ms_b['ci95_delta_mae'][1]:+.4f}] p={ms_b['p_val_mae']:.4f} | "
+            f"{get_full_path(f'docs/results/ac_campaign/{m_slug}.json')} |\n"
+        )
+
+    m3_all = json.loads((work / "docs/results/ac_campaign/ac_mambaout_3seed_and_blends.json").read_text(encoding="utf-8"))
+    for m_key, m_label, m_arch, m_tech in [
+        ("ac_mambaout_3seed_avg", "ac-mambaout-3seed-avg (NEGATIVE RESULT: CI includes 0)", "3-Seed Landmark Ensemble (MambaOut-Tiny)", "Arithmetic mean of MambaOut-Tiny seeds 42, 43, and 44"),
+        ("ac_blend_e_50_50", "ac-blend-e: 50/50 4-seed EffNet-B4 + 3-seed MambaOut (NEGATIVE RESULT: CI includes 0)", "Heterogeneous Landmark Blend", "Pre-specified 50/50 mean (4-seed EffNet-B4 avg + 3-seed MambaOut avg)/2"),
+        ("ac_blend_f_7model_equal", "ac-blend-f: 7-model equal 1/7 (NEGATIVE RESULT: CI includes 0)", "Heterogeneous Landmark Blend", "Pre-specified equal mean (4 EffNet-B4 + 3 MambaOut)/7"),
+    ]:
+        mm = m3_all[m_key]["metrics"]
+        mb = m3_all[m_key]["vs_4seed_avg"]
+        content.append(
+            f"| {m_label} | {m_arch} | {m_tech} | "
+            f"5-fold CV (folds_v1.csv) | 642 (501 patients) | "
+            f"AC MAE {mm['ac_mae']:.4f} mm, AC RMSE {mm['ac_rmse']:.4f} mm, Median {mm['ac_median']:.4f} mm, Signed Bias {mm['ac_bias']:.4f} mm, >10mm {mm['over10_pct']:.2f}% (Landmark NME N/A for scalar-averaged OOF), vs 4-seed {mb['delta_mae']:+.4f} mm CI [{mb['ci95_delta_mae'][0]:+.4f}, {mb['ci95_delta_mae'][1]:+.4f}] p={mb['p_val_mae']:.4f} | "
+            f"{get_full_path('docs/results/ac_campaign/ac_mambaout_3seed_and_blends.json')} |\n"
+        )
+
     hrnet = json.loads((work / "docs/results/ac_campaign/ac_hrnet_s42.json").read_text(encoding="utf-8"))
     hrnet_b = hrnet["paired_bootstrap_vs_4seed_avg"]
     content.append(
