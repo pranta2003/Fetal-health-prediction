@@ -19,6 +19,7 @@
     - Fold 3: `173` imgs (`132` pts) | FP `152` (`125`) | UCL `21` (`7`)
     - Fold 4: `172` imgs (`132` pts) | FP `151` (`125`) | UCL `21` (`7`)
     - Fold 5: `173` imgs (`132` pts) | FP `151` (`125`) | UCL `22` (`7`)
+  - **2026-12-08 Leakage Fix**: Initial `run_femur_cv.py` selected `best_ckpt` on the held-out fold; same-fold selection was found on `2026-12-08`, the first two running kernels (`fl-baseline-s42`, `fl-baseline-s43` v1) were stopped, and nothing from them is used. `scripts/run_femur_cv.py` now mirrors `04_train_ac.py:255` with a fixed patient-grouped `inner_train`/`inner_val` split (`15%` of outer-train patients, fixed `inner_seed=42`, verified by `tests/test_femur_cv_split.py`), evaluating the held-out fold once at the end on `best_ckpt` (`tta=True`).
   - Legacy fixed-split runs used `split_femur_data(df, dev_fraction=0.12)` on the 516 train / 348 test partition.
 
 ---

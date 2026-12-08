@@ -2,6 +2,8 @@
   "encoder": "efficientnet-b4",
   "lr": 0.0002,
   "seed": 42,
+  "inner_split_seed": 42,
+  "inner_val_fraction": 0.15,
   "dry_run": true,
   "device": "cpu",
   "folds_csv": "C:\\fetal-github-clone\\work\\docs\\results\\femur_campaign\\folds_v1.csv",
@@ -9,27 +11,28 @@
     {
       "fold": 1,
       "best_epoch": 1,
-      "best_val_mae_no_tta_mm": 33.60370845649714,
-      "best_val_mae_tta_mm": 26.327127211754288,
-      "elapsed_s": 96.74,
-      "n_train": 8,
-      "n_val": 4
+      "best_inner_val_mae_no_tta_mm": 39.03201570611735,
+      "oof_mae_tta_mm": 26.366915905655944,
+      "elapsed_s": 68.12,
+      "n_inner_train": 8,
+      "n_inner_val": 4,
+      "n_held_out": 4
     }
   ],
   "oof_metrics": {
     "with_outlier": {
       "n_images": 4,
       "n_patients": 4,
-      "fl_mae_mm": 26.327127211754288,
-      "fl_median_mm": 21.208788299948083,
-      "fl_rmse_mm": 30.15742061264861
+      "fl_mae_mm": 26.366915905655944,
+      "fl_median_mm": 21.358805851775628,
+      "fl_rmse_mm": 30.132412107347342
     },
     "without_005_3FL": {
       "n_images": 4,
       "n_patients": 4,
-      "fl_mae_mm": 26.327127211754288,
-      "fl_median_mm": 21.208788299948083,
-      "fl_rmse_mm": 30.15742061264861
+      "fl_mae_mm": 26.366915905655944,
+      "fl_median_mm": 21.358805851775628,
+      "fl_rmse_mm": 30.132412107347342
     }
   }
 }

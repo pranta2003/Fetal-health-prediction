@@ -33,6 +33,8 @@ from fetal.models.femur_landmark import (  # noqa: E402
 
 IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
+INNER_VAL_FRACTION: float = 0.15
+INNER_SPLIT_SEED: int = 42
 
 
 def set_deterministic(seed: int) -> None:
@@ -81,6 +83,33 @@ def load_all_calibrated_femur(data_root: Path) -> pd.DataFrame:
     )
     df = pd.concat([df_fp, df_ucl], ignore_index=True)
     return df[df["px_to_mm_rate"].notna()].reset_index(drop=True)
+
+
+def split_fold_with_inner_val(
+    df: pd.DataFrame,
+    fold: int,
+    val_fraction: float = INNER_VAL_FRACTION,
+    inner_seed: int = INNER_SPLIT_SEED,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Split non-held-out folds into fixed patient-grouped inner_train and inner_val."""
+    outer_tr = df[df["fold"] != fold].reset_index(drop=True)
+    held_out = df[df["fold"] == fold].reset_index(drop=True)
+
+    pats = np.array(sorted(outer_tr["patient"].unique()))
+    rng = np.random.RandomState(inner_seed)
+    n_val = max(1, int(round(val_fraction * len(pats))))
+    val_pats = set(rng.permutation(pats)[:n_val])
+
+    inner_tr = outer_tr[~outer_tr["patient"].isin(val_pats)].reset_index(drop=True)
+    inner_val = outer_tr[outer_tr["patient"].isin(val_pats)].reset_index(drop=True)
+
+    p_tr = set(inner_tr["patient"])
+    p_va = set(inner_val["patient"])
+    p_te = set(held_out["patient"])
+    assert not (p_tr & p_va), "Patient overlap between inner_train and inner_val!"
+    assert not (p_tr & p_te), "Patient overlap between inner_train and held_out!"
+    assert not (p_va & p_te), "Patient overlap between inner_val and held_out!"
+    return inner_tr, inner_val, held_out
 
 
 def apply_strong_ultrasound_aug(
@@ -233,6 +262,83 @@ def load_merged_folds(folds_csv: Path, data_root: Path) -> pd.DataFrame:
     return merged
 
 
+def train_and_select_fold(
+    inner_tr_df: pd.DataFrame,
+    inner_val_df: pd.DataFrame,
+    fold: int,
+    encoder: str,
+    lr: float,
+    epochs: int,
+    patience: int,
+    batch_size: int,
+    img_size: int,
+    device: str,
+    best_ckpt: Path,
+) -> tuple[nn.Module, int, float]:
+    """Train on inner_tr_df and select best_ckpt, LR schedule, and early stopping on inner_val_df only."""
+    tr_loader = DataLoader(
+        FemurHeatmapDataset(inner_tr_df, img_size=img_size, augment=True),
+        batch_size=batch_size,
+        shuffle=True,
+        num_workers=2 if device == "cuda" else 0,
+        drop_last=True,
+    )
+    va_loader = DataLoader(
+        FemurHeatmapDataset(inner_val_df, img_size=img_size, augment=False),
+        batch_size=batch_size,
+        shuffle=False,
+        num_workers=2 if device == "cuda" else 0,
+    )
+
+    model = smp.Unet(
+        encoder_name=encoder,
+        encoder_weights="imagenet",
+        in_channels=3,
+        classes=1,
+    ).to(device)
+    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-2)
+    sched = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode="min", factor=0.5, patience=4)
+    scaler = torch.amp.GradScaler(device, enabled=(device == "cuda"))
+
+    best_val_mae = float("inf")
+    best_epoch = 0
+    no_imp = 0
+
+    for ep in range(1, epochs + 1):
+        model.train()
+        losses = []
+        for batch in tr_loader:
+            x = batch["image"].to(device)
+            pts = batch["pts"].to(device)
+            opt.zero_grad(set_to_none=True)
+            with torch.amp.autocast(device_type="cuda", enabled=(device == "cuda")):
+                logits = model(x)
+                loss = femur_heatmap_loss(logits, pts, S=img_size)
+            scaler.scale(loss).backward()
+            scaler.unscale_(opt)
+            nn.utils.clip_grad_norm_(model.parameters(), 5.0)
+            scaler.step(opt)
+            scaler.update()
+            losses.append(float(loss.item()))
+
+        val_mae, _ = evaluate_loader(model, va_loader, device, img_size, tta=False)
+        sched.step(val_mae)
+        if val_mae < best_val_mae:
+            best_val_mae = val_mae
+            best_epoch = ep
+            no_imp = 0
+            torch.save(model.state_dict(), best_ckpt)
+        else:
+            no_imp += 1
+        print(
+            f"[Fold {fold}] Ep {ep}/{epochs} | train_loss={np.mean(losses):.4f} | inner_val_mae={val_mae:.4f} mm"
+        )
+        if no_imp >= patience:
+            break
+
+    return model, best_epoch, best_val_mae
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -261,7 +367,10 @@ def main() -> int:
     data_root = resolve_femur_data_root(args.data_root)
     df = load_merged_folds(args.folds_csv, data_root)
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    print(f"Seed={args.seed} | Encoder={args.encoder} | LR={args.lr} | Device={device} | Rows={len(df)}")
+    print(
+        f"Seed={args.seed} | InnerSplitSeed={INNER_SPLIT_SEED} | InnerValFrac={INNER_VAL_FRACTION} | "
+        f"Encoder={args.encoder} | LR={args.lr} | Device={device} | Rows={len(df)}"
+    )
 
     folds_to_run = [1] if args.dry_run else sorted(df["fold"].unique())
     epochs = 1 if args.dry_run else args.epochs
@@ -269,96 +378,60 @@ def main() -> int:
     fold_logs = []
 
     for fold in folds_to_run:
-        tr_df = df[df["fold"] != fold].copy()
-        va_df = df[df["fold"] == fold].copy()
+        inner_tr_df, inner_val_df, held_out_df = split_fold_with_inner_val(df, fold=fold)
         if args.dry_run:
-            tr_df = tr_df.head(args.batch_size)
-            va_df = va_df.head(4)
+            inner_tr_df = inner_tr_df.head(args.batch_size)
+            inner_val_df = inner_val_df.head(4)
+            held_out_df = held_out_df.head(4)
 
-        tr_loader = DataLoader(
-            FemurHeatmapDataset(tr_df, img_size=args.img_size, augment=True),
+        t0 = time.time()
+        best_ckpt = args.out_dir / f"fold_{fold}_best.pt"
+        model, best_epoch, best_inner_val_mae = train_and_select_fold(
+            inner_tr_df=inner_tr_df,
+            inner_val_df=inner_val_df,
+            fold=fold,
+            encoder=args.encoder,
+            lr=args.lr,
+            epochs=epochs,
+            patience=args.patience,
             batch_size=args.batch_size,
-            shuffle=True,
-            num_workers=2 if device == "cuda" else 0,
-            drop_last=True,
+            img_size=args.img_size,
+            device=device,
+            best_ckpt=best_ckpt,
         )
-        va_loader = DataLoader(
-            FemurHeatmapDataset(va_df, img_size=args.img_size, augment=False),
+
+        # Evaluate strictly held-out fold ONCE on best_ckpt with flip-TTA
+        model.load_state_dict(torch.load(best_ckpt, map_location=device, weights_only=True))
+        te_loader = DataLoader(
+            FemurHeatmapDataset(held_out_df, img_size=args.img_size, augment=False),
             batch_size=args.batch_size,
             shuffle=False,
             num_workers=2 if device == "cuda" else 0,
         )
-
-        model = smp.Unet(
-            encoder_name=args.encoder,
-            encoder_weights="imagenet",
-            in_channels=3,
-            classes=1,
-        ).to(device)
-        opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-2)
-        sched = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode="min", factor=0.5, patience=4)
-        scaler = torch.amp.GradScaler(device, enabled=(device == "cuda"))
-
-        best_val_mae = float("inf")
-        best_epoch = 0
-        best_ckpt = args.out_dir / f"fold_{fold}_best.pt"
-        no_imp = 0
-        t0 = time.time()
-
-        for ep in range(1, epochs + 1):
-            model.train()
-            losses = []
-            for batch in tr_loader:
-                x = batch["image"].to(device)
-                pts = batch["pts"].to(device)
-                opt.zero_grad(set_to_none=True)
-                with torch.amp.autocast(device_type="cuda", enabled=(device == "cuda")):
-                    logits = model(x)
-                    loss = femur_heatmap_loss(logits, pts, S=args.img_size)
-                scaler.scale(loss).backward()
-                scaler.unscale_(opt)
-                nn.utils.clip_grad_norm_(model.parameters(), 5.0)
-                scaler.step(opt)
-                scaler.update()
-                losses.append(float(loss.item()))
-
-            val_mae, _ = evaluate_loader(model, va_loader, device, args.img_size, tta=False)
-            sched.step(val_mae)
-            if val_mae < best_val_mae:
-                best_val_mae = val_mae
-                best_epoch = ep
-                no_imp = 0
-                torch.save(model.state_dict(), best_ckpt)
-            else:
-                no_imp += 1
-            print(
-                f"[Fold {fold}] Ep {ep}/{epochs} | train_loss={np.mean(losses):.4f} | val_mae={val_mae:.4f} mm"
-            )
-            if no_imp >= args.patience:
-                break
-
-        model.load_state_dict(torch.load(best_ckpt, map_location=device, weights_only=True))
-        tta_mae, best_va_df = evaluate_loader(model, va_loader, device, args.img_size, tta=True)
-        best_va_df["fold"] = fold
-        oof_parts.append(best_va_df)
+        oof_mae, held_out_pred_df = evaluate_loader(model, te_loader, device, args.img_size, tta=True)
+        held_out_pred_df["fold"] = fold
+        oof_parts.append(held_out_pred_df)
         fold_logs.append(
             {
                 "fold": int(fold),
                 "best_epoch": int(best_epoch),
-                "best_val_mae_no_tta_mm": float(best_val_mae),
-                "best_val_mae_tta_mm": float(tta_mae),
+                "best_inner_val_mae_no_tta_mm": float(best_inner_val_mae),
+                "oof_mae_tta_mm": float(oof_mae),
                 "elapsed_s": round(time.time() - t0, 2),
-                "n_train": int(len(tr_df)),
-                "n_val": int(len(va_df)),
+                "n_inner_train": int(len(inner_tr_df)),
+                "n_inner_val": int(len(inner_val_df)),
+                "n_held_out": int(len(held_out_df)),
             }
         )
-        print(f"[Fold {fold}] Best ep={best_epoch} | TTA val MAE={tta_mae:.4f} mm")
+        print(f"[Fold {fold}] Best ep={best_epoch} (inner_val={best_inner_val_mae:.4f} mm) | OOF TTA MAE={oof_mae:.4f} mm")
 
     oof_df = pd.concat(oof_parts, ignore_index=True)
     summary = {
         "encoder": args.encoder,
         "lr": args.lr,
         "seed": args.seed,
+        "inner_split_seed": INNER_SPLIT_SEED,
+        "inner_val_fraction": INNER_VAL_FRACTION,
         "dry_run": bool(args.dry_run),
         "device": device,
         "folds_csv": str(args.folds_csv),
