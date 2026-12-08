@@ -1,4 +1,4 @@
-"""5-fold patient-grouped CV training and evaluation for Femur Length (FL) using folds_v1.csv."""
+"""5-fold patient-grouped CV training and evaluation for Femur Length (FL) aligned to Row R4."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import os
 import random
 import sys
 import time
+import zipfile
 from pathlib import Path
 
 import cv2
@@ -15,6 +16,7 @@ import numpy as np
 import pandas as pd
 import segmentation_models_pytorch as smp
 import torch
+import torch.nn as nn
 from torch.utils.data import DataLoader, Dataset
 
 WORK_DIR = Path(__file__).resolve().parents[1]
@@ -22,7 +24,7 @@ SRC_DIR = WORK_DIR / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from fetal.data.femur_dataset import build_femur_data  # noqa: E402
+from fetal.data.femur_dataset import load_femur_source  # noqa: E402
 from fetal.eval.femur_evaluator import letterbox_image  # noqa: E402
 from fetal.models.femur_landmark import (  # noqa: E402
     femur_heatmap_loss,
@@ -37,9 +39,82 @@ def set_deterministic(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
-    torch.cuda.manual_seed_all(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
+
+
+def resolve_femur_data_root(data_root: Path | None = None) -> Path:
+    """Resolve FP/UCL data root locally or by unpacking Kaggle femur_data.zip."""
+    candidates: list[Path] = []
+    if data_root is not None:
+        candidates.append(data_root)
+    env_root = os.environ.get("FETAL_DATA_ROOT")
+    if env_root:
+        candidates.append(Path(env_root))
+    kaggle_in = Path("/kaggle/input/fetal-femur-eval-data")
+    if kaggle_in.is_dir():
+        candidates.append(kaggle_in)
+    candidates.extend([Path("C:/fetal-data"), Path("../data"), Path("/tmp/femur_data")])
+
+    for cand in candidates:
+        if not cand.is_dir():
+            continue
+        if (cand / "FP").is_dir() and (cand / "UCL").is_dir():
+            return cand
+        zips = list(cand.glob("*.zip"))
+        if zips:
+            out_dir = Path("/tmp/femur_data")
+            if not ((out_dir / "FP").is_dir() and (out_dir / "UCL").is_dir()):
+                out_dir.mkdir(parents=True, exist_ok=True)
+                with zipfile.ZipFile(zips[0], "r") as zf:
+                    zf.extractall(out_dir)
+            return out_dir
+    raise FileNotFoundError("Could not locate FP/UCL femur data or femur_data.zip.")
+
+
+def load_all_calibrated_femur(data_root: Path) -> pd.DataFrame:
+    df_fp = load_femur_source("FP", data_root / "FP" / "annotations", data_root / "FP" / "images" / "Femur")
+    df_ucl = load_femur_source(
+        "UCL", data_root / "UCL" / "annotations" / "px_to_mm", data_root / "UCL" / "images" / "Femur"
+    )
+    df = pd.concat([df_fp, df_ucl], ignore_index=True)
+    return df[df["px_to_mm_rate"].notna()].reset_index(drop=True)
+
+
+def apply_strong_ultrasound_aug(
+    canvas: np.ndarray, pts: np.ndarray, S: int, rng: np.random.RandomState
+) -> tuple[np.ndarray, np.ndarray]:
+    """Row R4 strong ultrasound-style geometric and photometric augmentation."""
+    if rng.rand() < 0.5:
+        canvas = np.fliplr(canvas).copy()
+        pts[:, 0] = (S - 1) - pts[:, 0]
+
+    ang = rng.uniform(-30, 30)
+    sc = rng.uniform(0.8, 1.2)
+    tx = rng.uniform(-0.1 * S, 0.1 * S)
+    ty = rng.uniform(-0.1 * S, 0.1 * S)
+    M = cv2.getRotationMatrix2D((S / 2.0, S / 2.0), ang, sc)
+    M[0, 2] += tx
+    M[1, 2] += ty
+    canvas = cv2.warpAffine(canvas, M, (S, S), borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+    pts = pts @ M[:, :2].T + M[:, 2]
+    pts = np.clip(pts, 0, S - 1)
+
+    gamma = rng.uniform(0.7, 1.4)
+    table = np.array([((i / 255.0) ** (1.0 / gamma)) * 255 for i in range(256)], dtype=np.uint8)
+    canvas = cv2.LUT(canvas, table)
+
+    alpha = rng.uniform(0.8, 1.2)
+    beta = rng.uniform(-20, 20)
+    canvas = np.clip(alpha * canvas.astype(np.float32) + beta, 0, 255).astype(np.uint8)
+
+    if rng.rand() < 0.5:
+        noise = rng.normal(0, 15, canvas.shape).astype(np.float32)
+        canvas = np.clip(canvas.astype(np.float32) + noise, 0, 255).astype(np.uint8)
+
+    return canvas, pts
 
 
 class FemurHeatmapDataset(Dataset):
@@ -57,7 +132,6 @@ class FemurHeatmapDataset(Dataset):
         if img is None:
             raise FileNotFoundError(f"Could not read image: {row['image_path']}")
         img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
-        h0, w0 = img.shape[:2]
 
         pts_orig = np.array(
             [
@@ -72,9 +146,9 @@ class FemurHeatmapDataset(Dataset):
         pts[:, 0] = pts[:, 0] * scale + pad_x
         pts[:, 1] = pts[:, 1] * scale + pad_y
 
-        if self.augment and random.random() < 0.5:
-            canvas = np.ascontiguousarray(canvas[:, ::-1, :])
-            pts[:, 0] = (self.img_size - 1) - pts[:, 0]
+        if self.augment:
+            rng = np.random.RandomState()
+            canvas, pts = apply_strong_ultrasound_aug(canvas, pts, self.img_size, rng)
 
         x = (canvas.astype(np.float32) / 255.0 - IMAGENET_MEAN) / IMAGENET_STD
         x = np.transpose(x, (2, 0, 1))
@@ -89,8 +163,6 @@ class FemurHeatmapDataset(Dataset):
             "image_name": str(row["image_name"]),
             "patient": str(row["patient"]),
             "source": str(row["source"]),
-            "h0": int(h0),
-            "w0": int(w0),
         }
 
 
@@ -112,7 +184,7 @@ def compute_oof_summary(oof_df: pd.DataFrame) -> dict:
     }
 
 
-def evaluate_loader(model, loader, device: str, img_size: int) -> tuple[float, pd.DataFrame]:
+def evaluate_loader(model, loader, device: str, img_size: int, tta: bool) -> tuple[float, pd.DataFrame]:
     model.eval()
     rows = []
     with torch.no_grad():
@@ -122,7 +194,7 @@ def evaluate_loader(model, loader, device: str, img_size: int) -> tuple[float, p
                 batch["image"],
                 model_type="heatmap",
                 decode_type="standard",
-                tta=True,
+                tta=tta,
                 device=device,
                 S=img_size,
             ).cpu().numpy()
@@ -152,8 +224,8 @@ def evaluate_loader(model, loader, device: str, img_size: int) -> tuple[float, p
     return float(df_out["abs_err_mm"].mean()), df_out
 
 
-def load_merged_folds(folds_csv: Path) -> pd.DataFrame:
-    df = build_femur_data(drop_missing_rate=True)
+def load_merged_folds(folds_csv: Path, data_root: Path) -> pd.DataFrame:
+    df = load_all_calibrated_femur(data_root)
     folds = pd.read_csv(folds_csv)
     merged = df.merge(folds[["image_name", "fold"]], on="image_name", how="inner")
     if len(merged) != len(folds):
@@ -168,12 +240,13 @@ def main() -> int:
         type=Path,
         default=WORK_DIR / "docs" / "results" / "femur_campaign" / "folds_v1.csv",
     )
+    parser.add_argument("--data-root", type=Path, default=None)
     parser.add_argument("--encoder", type=str, default="efficientnet-b4")
     parser.add_argument("--lr", type=float, default=2e-4)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--epochs", type=int, default=80)
     parser.add_argument("--patience", type=int, default=12)
-    parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--img-size", type=int, default=384)
     parser.add_argument(
         "--out-dir",
@@ -184,11 +257,14 @@ def main() -> int:
     args = parser.parse_args()
 
     set_deterministic(args.seed)
-    device = "cuda" if torch.cuda.is_available() and not args.dry_run else "cpu"
-    df = load_merged_folds(args.folds_csv)
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    data_root = resolve_femur_data_root(args.data_root)
+    df = load_merged_folds(args.folds_csv, data_root)
     args.out_dir.mkdir(parents=True, exist_ok=True)
+    print(f"Seed={args.seed} | Encoder={args.encoder} | LR={args.lr} | Device={device} | Rows={len(df)}")
 
     folds_to_run = [1] if args.dry_run else sorted(df["fold"].unique())
+    epochs = 1 if args.dry_run else args.epochs
     oof_parts = []
     fold_logs = []
 
@@ -196,40 +272,36 @@ def main() -> int:
         tr_df = df[df["fold"] != fold].copy()
         va_df = df[df["fold"] == fold].copy()
         if args.dry_run:
-            tr_df = tr_df.head(8)
+            tr_df = tr_df.head(args.batch_size)
             va_df = va_df.head(4)
-            epochs = 1
-            enc_weights = None
-            bs = 4
-        else:
-            epochs = args.epochs
-            enc_weights = "imagenet"
-            bs = args.batch_size
 
         tr_loader = DataLoader(
             FemurHeatmapDataset(tr_df, img_size=args.img_size, augment=True),
-            batch_size=bs,
+            batch_size=args.batch_size,
             shuffle=True,
-            num_workers=0,
+            num_workers=2 if device == "cuda" else 0,
+            drop_last=True,
         )
         va_loader = DataLoader(
             FemurHeatmapDataset(va_df, img_size=args.img_size, augment=False),
-            batch_size=bs,
+            batch_size=args.batch_size,
             shuffle=False,
-            num_workers=0,
+            num_workers=2 if device == "cuda" else 0,
         )
 
         model = smp.Unet(
             encoder_name=args.encoder,
-            encoder_weights=enc_weights,
+            encoder_weights="imagenet",
             in_channels=3,
             classes=1,
         ).to(device)
-        opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
+        opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-2)
+        sched = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode="min", factor=0.5, patience=4)
+        scaler = torch.amp.GradScaler(device, enabled=(device == "cuda"))
 
-        best_mae = float("inf")
+        best_val_mae = float("inf")
         best_epoch = 0
-        best_va_df = None
+        best_ckpt = args.out_dir / f"fold_{fold}_best.pt"
         no_imp = 0
         t0 = time.time()
 
@@ -239,19 +311,24 @@ def main() -> int:
             for batch in tr_loader:
                 x = batch["image"].to(device)
                 pts = batch["pts"].to(device)
-                opt.zero_grad()
-                logits = model(x)
-                loss = femur_heatmap_loss(logits, pts, S=args.img_size)
-                loss.backward()
-                opt.step()
+                opt.zero_grad(set_to_none=True)
+                with torch.amp.autocast(device_type="cuda", enabled=(device == "cuda")):
+                    logits = model(x)
+                    loss = femur_heatmap_loss(logits, pts, S=args.img_size)
+                scaler.scale(loss).backward()
+                scaler.unscale_(opt)
+                nn.utils.clip_grad_norm_(model.parameters(), 5.0)
+                scaler.step(opt)
+                scaler.update()
                 losses.append(float(loss.item()))
 
-            val_mae, va_pred_df = evaluate_loader(model, va_loader, device, args.img_size)
-            if val_mae < best_mae:
-                best_mae = val_mae
+            val_mae, _ = evaluate_loader(model, va_loader, device, args.img_size, tta=False)
+            sched.step(val_mae)
+            if val_mae < best_val_mae:
+                best_val_mae = val_mae
                 best_epoch = ep
-                best_va_df = va_pred_df
                 no_imp = 0
+                torch.save(model.state_dict(), best_ckpt)
             else:
                 no_imp += 1
             print(
@@ -260,18 +337,22 @@ def main() -> int:
             if no_imp >= args.patience:
                 break
 
+        model.load_state_dict(torch.load(best_ckpt, map_location=device, weights_only=True))
+        tta_mae, best_va_df = evaluate_loader(model, va_loader, device, args.img_size, tta=True)
         best_va_df["fold"] = fold
         oof_parts.append(best_va_df)
         fold_logs.append(
             {
                 "fold": int(fold),
                 "best_epoch": int(best_epoch),
-                "best_val_mae_mm": float(best_mae),
+                "best_val_mae_no_tta_mm": float(best_val_mae),
+                "best_val_mae_tta_mm": float(tta_mae),
                 "elapsed_s": round(time.time() - t0, 2),
                 "n_train": int(len(tr_df)),
                 "n_val": int(len(va_df)),
             }
         )
+        print(f"[Fold {fold}] Best ep={best_epoch} | TTA val MAE={tta_mae:.4f} mm")
 
     oof_df = pd.concat(oof_parts, ignore_index=True)
     summary = {
@@ -284,9 +365,10 @@ def main() -> int:
         "fold_logs": fold_logs,
         "oof_metrics": compute_oof_summary(oof_df),
     }
-    oof_df.to_csv(args.out_dir / "oof_predictions.csv", index=False)
+    oof_cols = ["image_name", "patient", "source", "fold", "fl_true_mm", "fl_pred_mm", "abs_err_mm"]
+    oof_df[oof_cols].to_csv(args.out_dir / "oof_predictions.csv", index=False)
     (args.out_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print("Summary:", json.dumps(summary["oof_metrics"], indent=2))
+    print("OOF Summary:", json.dumps(summary["oof_metrics"], indent=2))
     return 0
 
 

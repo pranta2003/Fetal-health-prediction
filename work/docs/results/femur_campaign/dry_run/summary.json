@@ -9,8 +9,9 @@
     {
       "fold": 1,
       "best_epoch": 1,
-      "best_val_mae_mm": 26.25593864254663,
-      "elapsed_s": 60.59,
+      "best_val_mae_no_tta_mm": 33.60370845649714,
+      "best_val_mae_tta_mm": 26.327127211754288,
+      "elapsed_s": 96.74,
       "n_train": 8,
       "n_val": 4
     }
@@ -19,16 +20,16 @@
     "with_outlier": {
       "n_images": 4,
       "n_patients": 4,
-      "fl_mae_mm": 26.25593864254663,
-      "fl_median_mm": 27.222001032483945,
-      "fl_rmse_mm": 26.590832755433237
+      "fl_mae_mm": 26.327127211754288,
+      "fl_median_mm": 21.208788299948083,
+      "fl_rmse_mm": 30.15742061264861
     },
     "without_005_3FL": {
       "n_images": 4,
       "n_patients": 4,
-      "fl_mae_mm": 26.25593864254663,
-      "fl_median_mm": 27.222001032483945,
-      "fl_rmse_mm": 26.590832755433237
+      "fl_mae_mm": 26.327127211754288,
+      "fl_median_mm": 21.208788299948083,
+      "fl_rmse_mm": 30.15742061264861
     }
   }
 }

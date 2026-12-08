@@ -9,6 +9,14 @@ import nbformat as nbf
 
 WORK_DIR = Path(__file__).resolve().parents[1]
 
+DEFAULT_KERNELS = [
+    ("fl-baseline-s42", "efficientnet-b4", 2e-4, 42),
+    ("fl-baseline-s43", "efficientnet-b4", 2e-4, 43),
+    ("fl-baseline-s44", "efficientnet-b4", 2e-4, 44),
+    ("fl-mambaout-s42", "tu-mambaout_tiny", 1e-4, 42),
+    ("fl-hrnet-s42", "tu-hrnet_w32", 1e-4, 42),
+]
+
 
 def build_kernel_files(
     slug: str,
@@ -88,13 +96,19 @@ def build_kernel_files(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--all", action="store_true", help="Generate all 5 femur campaign kernels.")
     parser.add_argument("--slug", default="fl-baseline-s42")
     parser.add_argument("--encoder", default="efficientnet-b4")
     parser.add_argument("--lr", type=float, default=2e-4)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
-    out = build_kernel_files(slug=args.slug, encoder=args.encoder, lr=args.lr, seed=args.seed)
-    print(f"Prepared Kaggle kernel files (NOT pushed) at {out}")
+    if args.all:
+        for slug, enc, lr, seed in DEFAULT_KERNELS:
+            out = build_kernel_files(slug=slug, encoder=enc, lr=lr, seed=seed)
+            print(f"Prepared Kaggle kernel files at {out}")
+    else:
+        out = build_kernel_files(slug=args.slug, encoder=args.encoder, lr=args.lr, seed=args.seed)
+        print(f"Prepared Kaggle kernel files at {out}")
     return 0
 
 
