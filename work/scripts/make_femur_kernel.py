@@ -32,6 +32,14 @@ def build_kernel_files(
     out_root.mkdir(parents=True, exist_ok=True)
 
     nb = nbf.v4.new_notebook()
+    nb.metadata = {
+        "kernelspec": {
+            "display_name": "Python 3",
+            "language": "python",
+            "name": "python3",
+        },
+        "language_info": {"name": "python", "version": "3.10.0"},
+    }
     setup_code = (
         "import os, sys\n"
         "from pathlib import Path\n\n"
