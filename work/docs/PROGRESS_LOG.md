@@ -6,6 +6,8 @@ Newest entries appear at the top. Every metric cites its source file path in the
 
 ## 2026-12-08 — Housekeeping, Recap Audit, and Current State
 
+- **Femur Same-Fold Selection Fix**: Same-fold checkpoint selection in `work/scripts/run_femur_cv.py` was found on `2026-12-08`; the first two Kaggle kernels (`fl-baseline-s42`, `fl-baseline-s43` v1) were stopped, and nothing from them is used. Fixed `work/scripts/run_femur_cv.py` to use a fixed patient-grouped `inner_train`/`inner_val` split (`15%` of outer-train patients, fixed `inner_seed=42`) mirroring `work/scripts/04_train_ac.py:255`, verified by `work/tests/test_femur_cv_split.py`, and re-pushed `fl-baseline-s42` & `fl-baseline-s43` as new versions.
+
 - **Repository & CI**: `master` at commit `182b6f5` (2026-11-29, PR #95); CI workflow `.github/workflows/check.yml` green on the last 3 runs on `master`; fast test suite passes (`202` fast tests after adding `work/tests/test_readme_counts.py`; `8` slow tests deselected).
 - **Verified Counts Sync**: `work/docs/report/REPORT_NUMBERS.json` contains `286` entries (`README.md` previously stated `158` numbers and `196` tests). Added `work/scripts/update_readme_counts.py` and `work/tests/test_readme_counts.py` so `README.md` stays synced (`286` numbers, `202` fast tests).
 - **Storage & Backup**: `E:` connected (`79.36 GB` free), `C:` (`38.37 GB` free), all 5 junctions (`C:\fetal-data`, `C:\fetal-models`, `C:\fetal-results`, `C:\fetal-health-multimodal`, `C:\fetal-stage`) resolve to `E:\fetal_moved\...`. HC18 5-fold nnU-Net weights copied to `E:\fetal_backup\hc18_nnunet` with SHA-256 manifest.
