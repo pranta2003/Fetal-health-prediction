@@ -1,0 +1,34 @@
+{
+  "encoder": "efficientnet-b4",
+  "lr": 0.0002,
+  "seed": 42,
+  "dry_run": true,
+  "device": "cpu",
+  "folds_csv": "C:\\fetal-github-clone\\work\\docs\\results\\femur_campaign\\folds_v1.csv",
+  "fold_logs": [
+    {
+      "fold": 1,
+      "best_epoch": 1,
+      "best_val_mae_mm": 26.25593864254663,
+      "elapsed_s": 60.59,
+      "n_train": 8,
+      "n_val": 4
+    }
+  ],
+  "oof_metrics": {
+    "with_outlier": {
+      "n_images": 4,
+      "n_patients": 4,
+      "fl_mae_mm": 26.25593864254663,
+      "fl_median_mm": 27.222001032483945,
+      "fl_rmse_mm": 26.590832755433237
+    },
+    "without_005_3FL": {
+      "n_images": 4,
+      "n_patients": 4,
+      "fl_mae_mm": 26.25593864254663,
+      "fl_median_mm": 27.222001032483945,
+      "fl_rmse_mm": 26.590832755433237
+    }
+  }
+}
