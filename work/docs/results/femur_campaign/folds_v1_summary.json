@@ -1,0 +1,49 @@
+{
+  "total_images": 864,
+  "total_patients": 658,
+  "patient_overlap": 0,
+  "seed": 42,
+  "n_splits": 5,
+  "per_fold": {
+    "1": {
+      "images": 173,
+      "patients": 129,
+      "FP_images": 151,
+      "FP_patients": 125,
+      "UCL_images": 22,
+      "UCL_patients": 4
+    },
+    "2": {
+      "images": 173,
+      "patients": 133,
+      "FP_images": 152,
+      "FP_patients": 126,
+      "UCL_images": 21,
+      "UCL_patients": 7
+    },
+    "3": {
+      "images": 173,
+      "patients": 132,
+      "FP_images": 152,
+      "FP_patients": 125,
+      "UCL_images": 21,
+      "UCL_patients": 7
+    },
+    "4": {
+      "images": 172,
+      "patients": 132,
+      "FP_images": 151,
+      "FP_patients": 125,
+      "UCL_images": 21,
+      "UCL_patients": 7
+    },
+    "5": {
+      "images": 173,
+      "patients": 132,
+      "FP_images": 151,
+      "FP_patients": 125,
+      "UCL_images": 22,
+      "UCL_patients": 7
+    }
+  }
+}
