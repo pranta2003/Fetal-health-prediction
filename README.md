@@ -141,7 +141,7 @@ All reported metrics are tracked in [`work/docs/results/RESULTS_LEDGER.md`](work
     │       ├── geom/              <- Geometry, transforms & Hadlock calculations
     │       ├── models/            <- Model architectures (UNet, DSNT, ConvNeXt)
     │       └── train/             <- Training recipes, loss functions & EMA
-    └── tests/                     <- Test suite (204 passing automated tests)
+    └── tests/                     <- Test suite (205 passing automated tests)
 ```
 
 ---
@@ -161,7 +161,7 @@ pip install -e .
 ```
 
 ### 5.2 Running Automated Tests
-Run the comprehensive test suite (204 automated tests):
+Run the comprehensive test suite (205 automated tests):
 ```bash
 # From within the work/ directory
 pytest -v

@@ -6,6 +6,13 @@ Newest entries appear at the top. Every metric cites its source file path in the
 
 ## 2026-12-09 — Femur Baselines `s42`/`s43` Reconciled & `s44`/`mambaout-s42` Running
 
+- **Pretrained Verification (`tu-` Encoders)**: Verified on CPU via `torch.allclose` that `smp.Unet(encoder_name=enc, encoder_weights="imagenet")` is bit-identical to `encoder_weights=True` and distinct from `encoder_weights=None` for both `tu-mambaout_tiny` and `tu-hrnet_w32`; `fl-mambaout-s42` WAS pretrained.
+- **Femur Baseline `s44` & `mambaout-s42` Results (`work/docs/results/femur_campaign/femur_eval_tables.md`, `.json`)**:
+  - `fl-baseline-s44` (`COMPLETE`): **0.9561 mm** OOF MAE w/ outlier (`0.4857 mm` median), **0.9534 mm** w/o `005_3FL.jpeg` (`0.4838 mm` median), source `work/docs/results/femur_campaign/fl-baseline-s44/summary.json`.
+  - Baseline 3-seed (`s42–s44`) prediction mean: **0.9740 mm** w/ outlier (`0.9505 mm` w/o); seed-level Mean ± SD: `1.0444 ± 0.0904 mm` w/ outlier (`1.0210 ± 0.0605 mm` w/o).
+  - **Winner-Rule Threshold**: `1.0210 + 0.05 = 1.0710 mm`.
+  - `fl-mambaout-s42` (`COMPLETE`): **1.0176 mm** w/ outlier (`0.4842 mm` median), **1.0082 mm** w/o `005_3FL.jpeg` (`0.4829 mm` median) -> **PASSES threshold** (`1.0082 <= 1.0710 mm`), earning extra seeds `s43` & `s44`. Paired bootstrap CIs vs `s42` (`[-0.3157, +0.0578]` w/ outlier, `[-0.2142, +0.0883]` w/o) and vs 3-seed avg (`[-0.0890, +0.1796]` w/ outlier, `[-0.0707, +0.1925]` w/o) include zero.
+
 - **Notebook Fixes (`PR #100`, `PR #101`)**: Fixed missing `metadata.kernelspec` (`python3`) and Kaggle dataset mount resolution (`/kaggle/input/datasets/prantakumerpandit390/...` + `pip install segmentation-models-pytorch timm`) in `work/scripts/make_femur_kernel.py`.
 - **Official Baseline Results (leak-free `inner_val` code from `49698f9`/`5a23d66`, `864` imgs / `658` pts)**:
   - `fl-baseline-s42` (Kaggle v5, `COMPLETE`): **1.1368 mm** OOF MAE with `005_3FL.jpeg` (`0.5545 mm` median, `3.2461 mm` RMSE), **1.0703 mm** without `005_3FL.jpeg` (`0.5542 mm` median, `2.5647 mm` RMSE), source `work/docs/results/femur_campaign/fl-baseline-s42/summary.json`.

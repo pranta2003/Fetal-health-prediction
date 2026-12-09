@@ -289,6 +289,25 @@ Audit of ground-truth reference definitions across ladder rows from `docs/result
 | **40** | 50,335 | 2945.0 | 3459.0 | 4030.0 | 3473.4 | 440.5 | Full term expected birth weight |
 | **42** | 6,563 | 2870.0 | 3435.0 | 4053.0 | 3448.8 | 477.3 | Post-term surveillance |
 
+---
+
+## 6. Femur Length (FL 5-Fold CV Campaign on `folds_v1.csv`, Leak-Free `inner_val`)
+- **Protocol**: Patient-grouped 5-fold CV (`docs/results/femur_campaign/folds_v1.csv`, `864` images, `658` patients, `0` overlap) with fixed patient-grouped `inner_val` (`15%`, `inner_seed=42`), Row R4 recipe (`max_epochs=80`, `patience=12`, deterministic cuDNN, flip-TTA). Reported both with and without `005_3FL.jpeg`.
+- **Evaluation Script & Outputs**: `scripts/femur_eval_campaign.py`, `docs/results/femur_campaign/femur_eval_tables.md`, `docs/results/femur_campaign/femur_eval_tables.json` (`5db01a2b823dae42f39e29695610f986857d1a4f8b54090b47f7e156131fada8`).
+
+| Date | Run ID / Model | Split / Protocol | N (Pts) | FL MAE w/ Outlier (mm) | Median w/ Outlier (mm) | FL MAE w/o `005_3FL` (mm) | Median w/o `005_3FL` (mm) | Artifact SHA-256 |
+|---|---|---|---:|---:|---:|---:|---:|---|
+| 2026-12-08 | `fl-baseline-s42` (`efficientnet-b4`, seed 42) | 5-fold CV (`folds_v1.csv`) | 864 (658) | 1.1368 | 0.5545 | 1.0703 | 0.5542 | `7df52d9b9fb8f8ece22ca270c2965783e7c16c2c04a5e8d2e3b937b0f95d2fca` |
+| 2026-12-08 | `fl-baseline-s43` (`efficientnet-b4`, seed 43) | 5-fold CV (`folds_v1.csv`) | 864 (658) | 1.0403 | 0.5345 | 1.0393 | 0.5343 | `a0f8b5b43efd3c893190777ce9e8ecd895080dca24a80eb15687cc2b183e6c5c` |
+| 2026-12-09 | `fl-baseline-s44` (`efficientnet-b4`, seed 44) | 5-fold CV (`folds_v1.csv`) | 864 (658) | 0.9561 | 0.4857 | 0.9534 | 0.4838 | `6c22be9152be7e068e127a7ac35743a835236a40810117e809760abce61dd856` |
+| 2026-12-09 | `fl-baseline-3seed-avg` (mean of s42–s44 preds) | 5-fold CV (`folds_v1.csv`) | 864 (658) | 0.9740 | 0.5225 | 0.9505 | 0.5212 | `5db01a2b823dae42f39e29695610f986857d1a4f8b54090b47f7e156131fada8` |
+| 2026-12-09 | `fl-mambaout-s42` (`tu-mambaout_tiny`, seed 42, pretrained verified) | 5-fold CV (`folds_v1.csv`) | 864 (658) | 1.0176 | 0.4842 | 1.0082 | 0.4829 | `d7ccf905d7a5b114b1b7531f16bf3bff8e5cbc21146669a1f668f0bda2457d3a` |
+
+- **Winner-Rule Threshold**: `1.0210 + 0.05 = 1.0710 mm` (3-seed baseline MAE mean without `005_3FL.jpeg` + `0.05 mm`). `fl-mambaout-s42` (`1.0082 mm` w/o `005_3FL`) **PASSES** and earns seeds `43` & `44`.
+- **Paired Patient Bootstrap (`5000` resamples, seed `42`)**:
+  - `fl-mambaout-s42` vs `fl-baseline-s42`: w/ outlier `-0.1192 mm` 95% CI `[-0.3157, +0.0578]` ($p=0.1948$); w/o `005_3FL` `-0.0621 mm` 95% CI `[-0.2142, +0.0883]` ($p=0.4080$).
+  - `fl-mambaout-s42` vs `fl-baseline-3seed-avg`: w/ outlier `+0.0436 mm` 95% CI `[-0.0890, +0.1796]` ($p=0.5500$); w/o `005_3FL` `+0.0577 mm` 95% CI `[-0.0707, +0.1925]` ($p=0.4112$).
+
 
 
 
