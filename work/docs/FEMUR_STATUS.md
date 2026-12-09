@@ -24,6 +24,8 @@
 
 ---
 
+- **Current 5-Fold CV Interim Leader (`fl-mambaout-3seed-avg`, `folds_v1.csv`, `N=864` / `658` pts)**: **`0.8818 mm`** OOF MAE w/ `005_3FL.jpeg` (**`0.8713 mm`** w/o `005_3FL.jpeg`), beating `fl-baseline-3seed-avg` (`0.9740` / `0.9505 mm`) with fair seed-avg bootstrap CI `[-0.2092, -0.0213]` (`p=0.0144`) w/ outlier and `[-0.1910, -0.0098]` (`p=0.0284`) w/o. Final model lock-in awaits `fl-hrnet-s43`/`s44` (`QUEUED` on Kaggle).
+
 ## 2. Current Best Femur Model (LEGACY Fixed Split)
 
 > [!NOTE]

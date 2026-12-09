@@ -25,8 +25,8 @@
 | 2 | `fl-baseline-s43` | `smp.Unet` `efficientnet-b4`, seed 43 (v4, `49698f9`) | `2e-4` | ~0.8 h | **DONE** (`1.0403 mm` w/ outlier, `1.0393 mm` w/o) |
 | 3 | `fl-baseline-s44` | `smp.Unet` `efficientnet-b4`, seed 44 (v1, `49698f9`) | `2e-4` | ~0.8 h | **DONE** (`0.9561 mm` w/ outlier, `0.9534 mm` w/o; 3-seed avg `0.9740`/`0.9505 mm`) |
 | 4 | `fl-mambaout-s42` | `smp.Unet` `tu-mambaout_tiny`, seed 42 (v1, pretrained verified) | `1e-4` | ~0.9 h | **DONE** (`1.0176 mm` w/ outlier, `1.0082 mm` w/o — **PASSES `1.0710 mm` threshold**) |
-| 5 | `fl-hrnet-s42` | `smp.Unet` `tu-hrnet_w32`, seed 42 (clean `smp.Unet`, report with/without `005_3FL.jpeg`) | `1e-4` | ~0.9 h | QUEUED (next push) |
-| 6 | *Winner Rule (TRIGGERED for MambaOut)* | `fl-mambaout-s43`, `fl-mambaout-s44` (`1.0082 <= 1.0710 mm`) | `1e-4` | *~1.8 h* | **TRIGGERED** (push `fl-mambaout-s43` + `fl-hrnet-s42` next) |
+| 5 | `fl-hrnet-s42` | `smp.Unet` `tu-hrnet_w32`, seed 42 (v2, pretrained verified) | `1e-4` | ~1.4 h | **DONE** (`0.9925 mm` w/ outlier, `0.9898 mm` w/o — **PASSES `1.0710 mm` threshold**) |
+| 6 | *Winner Rule (TRIGGERED: MambaOut & HRNet)* | `fl-mambaout-s43`/`s44` (**DONE**: `0.9272`/`0.8578 mm`; 3-seed avg **`0.8818`**/`0.8713 mm`); `fl-hrnet-s43`/`s44` (**RUNNING**) | `1e-4` | ~4.6 h | **IN PROGRESS** (`fl-hrnet-s43`, `s44` queued on Kaggle) |
 | 7 | Pre-specified Blends (CPU) | Equal 1/4 (`3-seed EffNet-B4 + MambaOut s42`), 50/50 (`3-seed + MambaOut`), 1/5 (`+ HRNet s42`), with/without `005_3FL.jpeg` | — | 0.0 h | QUEUED (post-models) |
 
 - **Base Total GPU Hours**: **~2.2 h** (5 kernels × ~0.4–0.5 h each, based on ~5 min/fold × 5 folds on Kaggle P100/T4).
