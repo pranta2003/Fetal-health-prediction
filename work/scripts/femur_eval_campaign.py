@@ -33,6 +33,46 @@ def compute_per_fold_metrics(df: pd.DataFrame) -> dict[str, dict]:
     return out
 
 
+def paired_patient_bootstrap_errors(
+    err_a: pd.Series | np.ndarray,
+    err_b: pd.Series | np.ndarray,
+    patients: pd.Series | np.ndarray,
+    n_resamples: int = 5000,
+    seed: int = 42,
+) -> dict:
+    """Paired patient-level cluster bootstrap of mean(err_a - err_b)."""
+    df = pd.DataFrame(
+        {
+            "patient": np.asarray(patients),
+            "diff": np.asarray(err_a, dtype=np.float64) - np.asarray(err_b, dtype=np.float64),
+        }
+    )
+    grouped = df.groupby("patient", sort=True).agg(diff_sum=("diff", "sum"), n=("diff", "count"))
+    diffs_per_pat = grouped["diff_sum"].to_numpy(dtype=np.float64)
+    counts_per_pat = grouped["n"].to_numpy(dtype=np.float64)
+    n_pats = len(diffs_per_pat)
+
+    rng = np.random.RandomState(seed)
+    boot_deltas = np.empty(n_resamples, dtype=np.float64)
+    for i in range(n_resamples):
+        idx = rng.randint(0, n_pats, size=n_pats)
+        boot_deltas[i] = diffs_per_pat[idx].sum() / counts_per_pat[idx].sum()
+
+    obs_delta = float(df["diff"].mean())
+    ci_lo, ci_hi = np.percentile(boot_deltas, [2.5, 97.5])
+    p_val = float(2.0 * min((boot_deltas <= 0).mean(), (boot_deltas >= 0).mean()))
+    return {
+        "delta_mae_mm": obs_delta,
+        "ci95": [float(ci_lo), float(ci_hi)],
+        "p_value": min(1.0, p_val),
+        "ci_excludes_zero": bool(ci_lo > 0.0 or ci_hi < 0.0),
+        "n_images": int(len(df)),
+        "n_patients": int(n_pats),
+        "n_resamples": int(n_resamples),
+        "seed": int(seed),
+    }
+
+
 def paired_patient_bootstrap(
     df_a: pd.DataFrame,
     df_b: pd.DataFrame,
@@ -47,59 +87,84 @@ def paired_patient_bootstrap(
     )
     if len(m) != len(df_a) or len(m) != len(df_b):
         raise ValueError(f"Mismatched image alignment: {len(m)} vs {len(df_a)}, {len(df_b)}")
-
-    m["err_a"] = (m["fl_pred_mm_a"] - m["fl_true_mm"]).abs()
-    m["err_b"] = (m["fl_pred_mm_b"] - m["fl_true_mm"]).abs()
-    m["diff"] = m["err_a"] - m["err_b"]
-
-    grouped = m.groupby("patient", sort=True).agg(
-        diff_sum=("diff", "sum"),
-        n=("diff", "count"),
-    )
-    diffs_per_pat = grouped["diff_sum"].to_numpy(dtype=np.float64)
-    counts_per_pat = grouped["n"].to_numpy(dtype=np.float64)
-    n_pats = len(diffs_per_pat)
-
-    rng = np.random.RandomState(seed)
-    boot_deltas = np.empty(n_resamples, dtype=np.float64)
-    for i in range(n_resamples):
-        idx = rng.randint(0, n_pats, size=n_pats)
-        boot_deltas[i] = diffs_per_pat[idx].sum() / counts_per_pat[idx].sum()
-
-    obs_delta = float(m["diff"].mean())
-    ci_lo, ci_hi = np.percentile(boot_deltas, [2.5, 97.5])
-    p_val = float(2.0 * min((boot_deltas <= 0).mean(), (boot_deltas >= 0).mean()))
-    return {
-        "delta_mae_mm": obs_delta,
-        "ci95": [float(ci_lo), float(ci_hi)],
-        "p_value": min(1.0, p_val),
-        "ci_excludes_zero": bool(ci_lo > 0.0 or ci_hi < 0.0),
-        "n_images": int(len(m)),
-        "n_patients": int(n_pats),
-        "n_resamples": int(n_resamples),
-        "seed": int(seed),
-    }
+    err_a = (m["fl_pred_mm_a"] - m["fl_true_mm"]).abs()
+    err_b = (m["fl_pred_mm_b"] - m["fl_true_mm"]).abs()
+    return paired_patient_bootstrap_errors(err_a, err_b, m["patient"], n_resamples=n_resamples, seed=seed)
 
 
 def build_seed_ensemble_df(dfs: list[pd.DataFrame]) -> pd.DataFrame:
     base = dfs[0][["image_name", "patient", "source", "fold", "fl_true_mm"]].copy()
-    preds = np.stack([d.set_index("image_name").loc[base["image_name"], "fl_pred_mm"].to_numpy() for d in dfs], axis=0)
+    preds = np.stack(
+        [d.set_index("image_name").loc[base["image_name"], "fl_pred_mm"].to_numpy() for d in dfs],
+        axis=0,
+    )
     base["fl_pred_mm"] = preds.mean(axis=0)
     base["abs_err_mm"] = (base["fl_pred_mm"] - base["fl_true_mm"]).abs()
     return base
 
 
+def build_seed_avg_error_df(dfs: list[pd.DataFrame]) -> pd.DataFrame:
+    """Per-image error averaged across seeds (fair single-model comparison, NOT prediction ensemble)."""
+    base = dfs[0][["image_name", "patient", "source", "fold", "fl_true_mm"]].copy()
+    errs = np.stack(
+        [
+            np.abs(
+                d.set_index("image_name").loc[base["image_name"], "fl_pred_mm"].to_numpy()
+                - base["fl_true_mm"].to_numpy()
+            )
+            for d in dfs
+        ],
+        axis=0,
+    )
+    base["abs_err_mm"] = errs.mean(axis=0)
+    return base
+
+
+def _load_optional_run(campaign_dir: Path, name: str) -> pd.DataFrame | None:
+    p = campaign_dir / name / "oof_predictions.csv"
+    return pd.read_csv(p) if p.is_file() else None
+
+
 def evaluate_campaign(campaign_dir: Path = CAMPAIGN_DIR, n_resamples: int = 5000, seed: int = 42) -> dict:
-    run_names = ["fl-baseline-s42", "fl-baseline-s43", "fl-baseline-s44", "fl-mambaout-s42"]
+    required = [
+        "fl-baseline-s42",
+        "fl-baseline-s43",
+        "fl-baseline-s44",
+        "fl-mambaout-s42",
+        "fl-mambaout-s43",
+        "fl-mambaout-s44",
+    ]
     dfs: dict[str, pd.DataFrame] = {}
-    for name in run_names:
+    for name in required:
         csv_path = campaign_dir / name / "oof_predictions.csv"
         if not csv_path.is_file():
             raise FileNotFoundError(f"Missing {csv_path}")
         dfs[name] = pd.read_csv(csv_path)
 
-    ens3_df = build_seed_ensemble_df([dfs["fl-baseline-s42"], dfs["fl-baseline-s43"], dfs["fl-baseline-s44"]])
-    all_runs = {**dfs, "fl-baseline-3seed-avg": ens3_df}
+    for opt in ["fl-hrnet-s42", "fl-hrnet-s43", "fl-hrnet-s44"]:
+        d_opt = _load_optional_run(campaign_dir, opt)
+        if d_opt is not None:
+            dfs[opt] = d_opt
+
+    base_seeds = [dfs[f"fl-baseline-s{s}"] for s in (42, 43, 44)]
+    mamba_seeds = [dfs[f"fl-mambaout-s{s}"] for s in (42, 43, 44)]
+    base_ens3 = build_seed_ensemble_df(base_seeds)
+    mamba_ens3 = build_seed_ensemble_df(mamba_seeds)
+    mix_bm_ens6 = build_seed_ensemble_df(base_seeds + mamba_seeds)
+
+    all_runs: dict[str, pd.DataFrame] = {
+        **dfs,
+        "fl-baseline-3seed-avg": base_ens3,
+        "fl-mambaout-3seed-avg": mamba_ens3,
+        "fl-mixed-base3-mamba3": mix_bm_ens6,
+    }
+
+    has_hrnet3 = all(f"fl-hrnet-s{s}" in dfs for s in (42, 43, 44))
+    if has_hrnet3:
+        hrnet_seeds = [dfs[f"fl-hrnet-s{s}"] for s in (42, 43, 44)]
+        hrnet_ens3 = build_seed_ensemble_df(hrnet_seeds)
+        all_runs["fl-hrnet-3seed-avg"] = hrnet_ens3
+        all_runs["fl-mixed-all9"] = build_seed_ensemble_df(base_seeds + mamba_seeds + hrnet_seeds)
 
     summary_runs = {}
     for name, df in all_runs.items():
@@ -115,63 +180,79 @@ def evaluate_campaign(campaign_dir: Path = CAMPAIGN_DIR, n_resamples: int = 5000
             },
         }
 
-    # Mean and SD across the 3 baseline seeds
-    base_maes_with = [summary_runs[f"fl-baseline-s{s}"]["with_outlier"]["overall"]["fl_mae_mm"] for s in (42, 43, 44)]
-    base_maes_no = [summary_runs[f"fl-baseline-s{s}"]["without_005_3FL"]["overall"]["fl_mae_mm"] for s in (42, 43, 44)]
-    base_meds_with = [summary_runs[f"fl-baseline-s{s}"]["with_outlier"]["overall"]["fl_median_mm"] for s in (42, 43, 44)]
-    base_meds_no = [summary_runs[f"fl-baseline-s{s}"]["without_005_3FL"]["overall"]["fl_median_mm"] for s in (42, 43, 44)]
-
-    baseline_3seed_stats = {
-        "with_outlier": {
-            "mae_mean_mm": float(np.mean(base_maes_with)),
-            "mae_sd_mm": float(np.std(base_maes_with, ddof=1)),
-            "median_mean_mm": float(np.mean(base_meds_with)),
-            "median_sd_mm": float(np.std(base_meds_with, ddof=1)),
-        },
-        "without_005_3FL": {
-            "mae_mean_mm": float(np.mean(base_maes_no)),
-            "mae_sd_mm": float(np.std(base_maes_no, ddof=1)),
-            "median_mean_mm": float(np.mean(base_meds_no)),
-            "median_sd_mm": float(np.std(base_meds_no, ddof=1)),
-        },
+    # Per-seed paired table: MambaOut seed k minus Baseline seed k
+    per_seed_paired = {}
+    for s in (42, 43, 44):
+        m_with = summary_runs[f"fl-mambaout-s{s}"]["with_outlier"]["overall"]["fl_mae_mm"]
+        b_with = summary_runs[f"fl-baseline-s{s}"]["with_outlier"]["overall"]["fl_mae_mm"]
+        m_no = summary_runs[f"fl-mambaout-s{s}"]["without_005_3FL"]["overall"]["fl_mae_mm"]
+        b_no = summary_runs[f"fl-baseline-s{s}"]["without_005_3FL"]["overall"]["fl_mae_mm"]
+        per_seed_paired[str(s)] = {
+            "with_outlier": {"mambaout": m_with, "baseline": b_with, "diff_mm": m_with - b_with},
+            "without_005_3FL": {"mambaout": m_no, "baseline": b_no, "diff_mm": m_no - b_no},
+        }
+    diffs_with = [per_seed_paired[str(s)]["with_outlier"]["diff_mm"] for s in (42, 43, 44)]
+    diffs_no = [per_seed_paired[str(s)]["without_005_3FL"]["diff_mm"] for s in (42, 43, 44)]
+    per_seed_paired_summary = {
+        "with_outlier": {"mean_diff_mm": float(np.mean(diffs_with)), "sd_diff_mm": float(np.std(diffs_with, ddof=1))},
+        "without_005_3FL": {"mean_diff_mm": float(np.mean(diffs_no)), "sd_diff_mm": float(np.std(diffs_no, ddof=1))},
     }
 
-    threshold_mm = baseline_3seed_stats["without_005_3FL"]["mae_mean_mm"] + 0.05
-    mamba_no_mae = summary_runs["fl-mambaout-s42"]["without_005_3FL"]["overall"]["fl_mae_mm"]
-    mamba_passes_threshold = bool(mamba_no_mae <= threshold_mm)
+    # Fair seed-averaged per-image error comparison (single-model average across 3 seeds)
+    base_err_df = build_seed_avg_error_df(base_seeds)
+    mamba_err_df = build_seed_avg_error_df(mamba_seeds)
+    base_err_no = base_err_df[base_err_df["image_name"] != OUTLIER_IMAGE]
+    mamba_err_no = mamba_err_df[mamba_err_df["image_name"] != OUTLIER_IMAGE]
 
-    mamba_df = dfs["fl-mambaout-s42"]
-    s42_df = dfs["fl-baseline-s42"]
     bootstraps = {
-        "mambaout_s42_vs_baseline_s42": {
-            "with_outlier": paired_patient_bootstrap(mamba_df, s42_df, n_resamples=n_resamples, seed=seed),
+        "fair_seed_avg_error_mambaout_vs_baseline": {
+            "type": "single-model seed-averaged error",
+            "with_outlier": paired_patient_bootstrap_errors(
+                mamba_err_df["abs_err_mm"], base_err_df["abs_err_mm"], base_err_df["patient"], n_resamples, seed
+            ),
+            "without_005_3FL": paired_patient_bootstrap_errors(
+                mamba_err_no["abs_err_mm"], base_err_no["abs_err_mm"], base_err_no["patient"], n_resamples, seed
+            ),
+        },
+        "ensemble_3seed_mambaout_vs_baseline": {
+            "type": "3-seed prediction-average ensemble",
+            "with_outlier": paired_patient_bootstrap(mamba_ens3, base_ens3, n_resamples=n_resamples, seed=seed),
             "without_005_3FL": paired_patient_bootstrap(
-                mamba_df[mamba_df["image_name"] != OUTLIER_IMAGE],
-                s42_df[s42_df["image_name"] != OUTLIER_IMAGE],
+                mamba_ens3[mamba_ens3["image_name"] != OUTLIER_IMAGE],
+                base_ens3[base_ens3["image_name"] != OUTLIER_IMAGE],
                 n_resamples=n_resamples,
                 seed=seed,
             ),
         },
-        "mambaout_s42_vs_baseline_3seed_avg": {
-            "with_outlier": paired_patient_bootstrap(mamba_df, ens3_df, n_resamples=n_resamples, seed=seed),
+        "mixed_base3_mamba3_vs_baseline_3seed": {
+            "type": "6-model mixed ensemble vs 3-seed baseline ensemble",
+            "with_outlier": paired_patient_bootstrap(mix_bm_ens6, base_ens3, n_resamples=n_resamples, seed=seed),
             "without_005_3FL": paired_patient_bootstrap(
-                mamba_df[mamba_df["image_name"] != OUTLIER_IMAGE],
-                ens3_df[ens3_df["image_name"] != OUTLIER_IMAGE],
+                mix_bm_ens6[mix_bm_ens6["image_name"] != OUTLIER_IMAGE],
+                base_ens3[base_ens3["image_name"] != OUTLIER_IMAGE],
                 n_resamples=n_resamples,
                 seed=seed,
             ),
         },
     }
+
+    base_maes_no = [summary_runs[f"fl-baseline-s{s}"]["without_005_3FL"]["overall"]["fl_mae_mm"] for s in (42, 43, 44)]
+    threshold_mm = float(np.mean(base_maes_no) + 0.05)
+    hrnet_verdict = None
+    if "fl-hrnet-s42" in summary_runs:
+        hrnet_no_mae = summary_runs["fl-hrnet-s42"]["without_005_3FL"]["overall"]["fl_mae_mm"]
+        hrnet_verdict = {
+            "threshold_mm": threshold_mm,
+            "hrnet_s42_without_outlier_mae_mm": float(hrnet_no_mae),
+            "passes_threshold": bool(hrnet_no_mae <= threshold_mm),
+        }
 
     return {
         "runs": summary_runs,
-        "baseline_3seed_seed_stats": baseline_3seed_stats,
-        "winner_rule": {
-            "formula": "mean(fl-baseline-s42..s44 OOF MAE without 005_3FL.jpeg) + 0.05 mm",
-            "threshold_mm": float(threshold_mm),
-            "mambaout_s42_without_outlier_mae_mm": float(mamba_no_mae),
-            "mambaout_passes": mamba_passes_threshold,
-        },
+        "per_seed_paired": per_seed_paired,
+        "per_seed_paired_summary": per_seed_paired_summary,
+        "winner_rule_threshold_mm": threshold_mm,
+        "hrnet_verdict": hrnet_verdict,
         "bootstraps": bootstraps,
     }
 
@@ -180,32 +261,67 @@ def render_markdown(res: dict) -> str:
     lines = [
         "# Femur Campaign 5-Fold CV Evaluation Tables (`folds_v1.csv`)",
         "",
-        "| Run | MAE w/ Outlier (mm) | Median w/ Outlier (mm) | MAE w/o `005_3FL` (mm) | Median w/o `005_3FL` (mm) |",
-        "|---|---:|---:|---:|---:|",
+        "| Run | Type | MAE w/ Outlier (mm) | Median w/ Outlier (mm) | MAE w/o `005_3FL` (mm) | Median w/o `005_3FL` (mm) |",
+        "|---|---|---:|---:|---:|---:|",
     ]
     for name, info in res["runs"].items():
+        kind = "Ensemble" if ("3seed-avg" in name or "mixed" in name) else "Single"
         w = info["with_outlier"]["overall"]
         n = info["without_005_3FL"]["overall"]
         lines.append(
-            f"| `{name}` | {w['fl_mae_mm']:.4f} | {w['fl_median_mm']:.4f} | {n['fl_mae_mm']:.4f} | {n['fl_median_mm']:.4f} |"
+            f"| `{name}` | {kind} | {w['fl_mae_mm']:.4f} | {w['fl_median_mm']:.4f} | {n['fl_mae_mm']:.4f} | {n['fl_median_mm']:.4f} |"
         )
-    st = res["baseline_3seed_seed_stats"]
+
     lines.extend([
         "",
-        f"- **Baseline 3-Seed Mean ± SD (with outlier)**: MAE `{st['with_outlier']['mae_mean_mm']:.4f} ± {st['with_outlier']['mae_sd_mm']:.4f}` mm, Median `{st['with_outlier']['median_mean_mm']:.4f} ± {st['with_outlier']['median_sd_mm']:.4f}` mm",
-        f"- **Baseline 3-Seed Mean ± SD (without `005_3FL`)**: MAE `{st['without_005_3FL']['mae_mean_mm']:.4f} ± {st['without_005_3FL']['mae_sd_mm']:.4f}` mm, Median `{st['without_005_3FL']['median_mean_mm']:.4f} ± {st['without_005_3FL']['median_sd_mm']:.4f}` mm",
-        f"- **Winner-Rule Threshold**: `{res['winner_rule']['threshold_mm']:.4f}` mm (`mambaout-s42` w/o outlier = `{res['winner_rule']['mambaout_s42_without_outlier_mae_mm']:.4f}` mm -> **PASS={res['winner_rule']['mambaout_passes']}**)",
+        "## Per-Seed Paired Differences (`MambaOut seed k - Baseline seed k`)",
+        "",
+        "| Seed | MambaOut w/ (mm) | Baseline w/ (mm) | Diff w/ (mm) | MambaOut w/o (mm) | Baseline w/o (mm) | Diff w/o (mm) |",
+        "|---:|---:|---:|---:|---:|---:|---:|",
+    ])
+    for s in ("42", "43", "44"):
+        pw = res["per_seed_paired"][s]["with_outlier"]
+        pn = res["per_seed_paired"][s]["without_005_3FL"]
+        lines.append(
+            f"| {s} | {pw['mambaout']:.4f} | {pw['baseline']:.4f} | {pw['diff_mm']:+.4f} | "
+            f"{pn['mambaout']:.4f} | {pn['baseline']:.4f} | {pn['diff_mm']:+.4f} |"
+        )
+    ps = res["per_seed_paired_summary"]
+    lines.append(
+        f"| **Mean ± SD** | — | — | **{ps['with_outlier']['mean_diff_mm']:+.4f} ± {ps['with_outlier']['sd_diff_mm']:.4f}** | "
+        f"— | — | **{ps['without_005_3FL']['mean_diff_mm']:+.4f} ± {ps['without_005_3FL']['sd_diff_mm']:.4f}** |"
+    )
+
+    lines.extend([
         "",
         "## Paired Patient-Level Cluster Bootstrap (`5000` resamples, seed `42`)",
         "",
-        "| Comparison | Split | Delta MAE (mm) | 95% CI (mm) | p-value | Excludes 0? |",
-        "|---|---|---:|---|---:|:---:|",
+        "| Comparison | Type | Split | Delta MAE (mm) | 95% CI (mm) | p-value | Excludes 0? |",
+        "|---|---|---|---:|---|---:|:---:|",
     ])
-    for comp, splits in res["bootstraps"].items():
-        for sp, b in splits.items():
+    for comp, info in res["bootstraps"].items():
+        for sp in ("with_outlier", "without_005_3FL"):
+            b = info[sp]
             lines.append(
-                f"| `{comp}` | `{sp}` | {b['delta_mae_mm']:+.4f} | [{b['ci95'][0]:+.4f}, {b['ci95'][1]:+.4f}] | {b['p_value']:.4f} | {b['ci_excludes_zero']} |"
+                f"| `{comp}` | {info['type']} | `{sp}` | {b['delta_mae_mm']:+.4f} | "
+                f"[{b['ci95'][0]:+.4f}, {b['ci95'][1]:+.4f}] | {b['p_value']:.4f} | {b['ci_excludes_zero']} |"
             )
+
+    lines.extend([
+        "",
+        "## Per-Fold MAE Table (mm, with / without `005_3FL.jpeg`)",
+        "",
+        "| Run | Fold 1 | Fold 2 | Fold 3 | Fold 4 | Fold 5 |",
+        "|---|---:|---:|---:|---:|---:|",
+    ])
+    for name, info in res["runs"].items():
+        cells = []
+        for f in ("1", "2", "3", "4", "5"):
+            fw = info["with_outlier"]["per_fold"][f]["fl_mae_mm"]
+            fn = info["without_005_3FL"]["per_fold"][f]["fl_mae_mm"]
+            cells.append(f"{fw:.3f} / {fn:.3f}")
+        lines.append(f"| `{name}` | " + " | ".join(cells) + " |")
+
     return "\n".join(lines) + "\n"
 
 

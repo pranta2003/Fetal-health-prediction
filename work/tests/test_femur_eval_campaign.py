@@ -27,21 +27,22 @@ def test_femur_eval_campaign_synthetic(tmp_path):
         {"image_name": "005_3FL.jpeg", "patient": "P3", "source": "UCL", "fold": 2, "fl_true_mm": 23.66, "fl_pred_mm": 73.66},
         {"image_name": "img4.png", "patient": "P4", "source": "FP", "fold": 2, "fl_true_mm": 50.0, "fl_pred_mm": 51.0},
     ]
-    for name, offset in [
-        ("fl-baseline-s42", 0.0),
-        ("fl-baseline-s43", 0.0),
-        ("fl-baseline-s44", 0.0),
-        ("fl-mambaout-s42", -0.5),
+    for name, err_val in [
+        ("fl-baseline-s42", 1.0),
+        ("fl-baseline-s43", 1.0),
+        ("fl-baseline-s44", 1.0),
+        ("fl-mambaout-s42", 0.5),
+        ("fl-mambaout-s43", 0.5),
+        ("fl-mambaout-s44", 0.5),
     ]:
         d = tmp_path / name
         d.mkdir()
         df = pd.DataFrame(rows_base)
-        if offset != 0.0:
-            df["fl_pred_mm"] = df["fl_true_mm"] + 0.5
+        df["fl_pred_mm"] = df["fl_true_mm"] + err_val
         df.to_csv(d / "oof_predictions.csv", index=False)
 
     res = mod.evaluate_campaign(tmp_path, n_resamples=200, seed=42)
-    assert abs(res["runs"]["fl-baseline-s42"]["without_005_3FL"]["overall"]["fl_mae_mm"] - 1.0) < 1e-6
-    assert abs(res["winner_rule"]["threshold_mm"] - 1.05) < 1e-6
-    assert res["winner_rule"]["mambaout_passes"] is True
-    assert res["bootstraps"]["mambaout_s42_vs_baseline_3seed_avg"]["without_005_3FL"]["delta_mae_mm"] < 0.0
+    assert abs(res["winner_rule_threshold_mm"] - 1.05) < 1e-6
+    assert abs(res["per_seed_paired_summary"]["without_005_3FL"]["mean_diff_mm"] - (-0.5)) < 1e-6
+    assert res["bootstraps"]["fair_seed_avg_error_mambaout_vs_baseline"]["without_005_3FL"]["delta_mae_mm"] < 0.0
+    assert res["bootstraps"]["ensemble_3seed_mambaout_vs_baseline"]["without_005_3FL"]["delta_mae_mm"] < 0.0

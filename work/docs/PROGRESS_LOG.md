@@ -6,6 +6,12 @@ Newest entries appear at the top. Every metric cites its source file path in the
 
 ## 2026-12-09 — Femur Baselines `s42`/`s43` Reconciled & `s44`/`mambaout-s42` Running
 
+- **MambaOut 3-Seed & HRNet `s42` Evaluation (`work/docs/results/femur_campaign/femur_eval_tables.md`, `.json`)**:
+  - `fl-mambaout-s43`: `0.9272 mm` w/ outlier (`0.9154 mm` w/o `005_3FL`); `fl-mambaout-s44`: `0.8578 mm` w/ outlier (`0.8480 mm` w/o).
+  - `fl-mambaout-3seed-avg`: **`0.8818 mm`** w/ outlier (`0.8713 mm` w/o `005_3FL`) vs `fl-baseline-3seed-avg` `0.9740 mm` (`0.9505 mm` w/o).
+  - Per-seed paired (`MambaOut - Baseline`): `-0.1102 ± 0.0107 mm` w/ outlier (`-0.0972 ± 0.0318 mm` w/o); fair seed-avg bootstrap CI `[-0.2092, -0.0213]` ($p=0.0144$) w/ outlier and `[-0.1910, -0.0098]` ($p=0.0284$) w/o (both exclude zero); 3-seed ensemble CI `[-0.1870, -0.0093]` ($p=0.0296$) w/ outlier and `[-0.1729, +0.0012]` ($p=0.0544$) w/o.
+  - `fl-hrnet-s42`: `0.9925 mm` w/ outlier (`0.9898 mm` w/o `005_3FL`) -> **PASSES `1.0710 mm` threshold**; `fl-hrnet-s43` & `fl-hrnet-s44` pushed to Kaggle (`QUEUED`).
+
 - **Pretrained Verification (`tu-` Encoders)**: Verified on CPU via `torch.allclose` that `smp.Unet(encoder_name=enc, encoder_weights="imagenet")` is bit-identical to `encoder_weights=True` and distinct from `encoder_weights=None` for both `tu-mambaout_tiny` and `tu-hrnet_w32`; `fl-mambaout-s42` WAS pretrained.
 - **Femur Baseline `s44` & `mambaout-s42` Results (`work/docs/results/femur_campaign/femur_eval_tables.md`, `.json`)**:
   - `fl-baseline-s44` (`COMPLETE`): **0.9561 mm** OOF MAE w/ outlier (`0.4857 mm` median), **0.9534 mm** w/o `005_3FL.jpeg` (`0.4838 mm` median), source `work/docs/results/femur_campaign/fl-baseline-s44/summary.json`.
