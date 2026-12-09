@@ -4,6 +4,16 @@ Newest entries appear at the top. Every metric cites its source file path in the
 
 ---
 
+## 2026-12-09 — Femur Baselines `s42`/`s43` Reconciled & `s44`/`mambaout-s42` Running
+
+- **Notebook Fixes (`PR #100`, `PR #101`)**: Fixed missing `metadata.kernelspec` (`python3`) and Kaggle dataset mount resolution (`/kaggle/input/datasets/prantakumerpandit390/...` + `pip install segmentation-models-pytorch timm`) in `work/scripts/make_femur_kernel.py`.
+- **Official Baseline Results (leak-free `inner_val` code from `49698f9`/`5a23d66`, `864` imgs / `658` pts)**:
+  - `fl-baseline-s42` (Kaggle v5, `COMPLETE`): **1.1368 mm** OOF MAE with `005_3FL.jpeg` (`0.5545 mm` median, `3.2461 mm` RMSE), **1.0703 mm** without `005_3FL.jpeg` (`0.5542 mm` median, `2.5647 mm` RMSE), source `work/docs/results/femur_campaign/fl-baseline-s42/summary.json`.
+  - `fl-baseline-s43` (Kaggle v4, `COMPLETE`): **1.0403 mm** OOF MAE with `005_3FL.jpeg` (`0.5345 mm` median, `2.2772 mm` RMSE), **1.0393 mm** without `005_3FL.jpeg` (`0.5343 mm` median, `2.2776 mm` RMSE), source `work/docs/results/femur_campaign/fl-baseline-s43/summary.json`.
+- **Threshold & Queue Update**: Updated `work/docs/FEMUR_QUEUE.md` winner-rule threshold to **3-seed baseline mean OOF MAE without `005_3FL.jpeg` + `0.05 mm`** (decided `2026-12-09` before any modern encoder result existed). Pushed `fl-baseline-s44` (v1) and `fl-mambaout-s42` (v1) to Kaggle (`QUEUED`).
+
+---
+
 ## 2026-12-08 — Housekeeping, Recap Audit, and Current State
 
 - **Femur Same-Fold Selection Fix**: Same-fold checkpoint selection in `work/scripts/run_femur_cv.py` was found on `2026-12-08`; the first two Kaggle kernels (`fl-baseline-s42`, `fl-baseline-s43` v1) were stopped, and nothing from them is used. Fixed `work/scripts/run_femur_cv.py` to use a fixed patient-grouped `inner_train`/`inner_val` split (`15%` of outer-train patients, fixed `inner_seed=42`) mirroring `work/scripts/04_train_ac.py:255`, verified by `work/tests/test_femur_cv_split.py`, and re-pushed `fl-baseline-s42` & `fl-baseline-s43` as new versions.
