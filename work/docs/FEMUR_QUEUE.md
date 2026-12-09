@@ -1,6 +1,6 @@
 # Femur Length (FL) Serial Campaign Queue
 
-**Last Updated**: 2026-12-08  
+**Last Updated**: 2026-12-09  
 **Reference Status**: [docs/FEMUR_STATUS.md](file:///C:/fetal-github-clone/work/docs/FEMUR_STATUS.md)
 
 ---
@@ -11,7 +11,7 @@
 - **Recipe**: 1-channel dual-peak landmark U-Net (`384x384`, flip-TTA, max 80 epochs, patience 12, deterministic cuDNN flags enabled to prevent Round-2 baseline drift).
 - **Reporting Rule (Outlier)**: Every step reports 5-fold OOF metrics **both with and without `005_3FL.jpeg`** (hard image, not removed).
 - **Statistical Rule**: Paired patient-level cluster bootstrap (**5,000 resamples, seed 42**) vs `fl-baseline-s42` and vs the 3-seed EfficientNet-B4 average.
-- **Winner-Rule Threshold (MambaOut & HRNet)**: **`fl-baseline-s42` OOF MAE + 0.05 mm**, computed **only after `fl-baseline-s42` finishes**. Extra seeds (`s43`, `s44`) are triggered only if a modern encoder meets or beats this threshold (with/without outlier checked).
+- **Winner-Rule Threshold (MambaOut & HRNet)**: **Mean OOF MAE of the 3 baseline seeds (`fl-baseline-s42`, `s43`, `s44`) WITHOUT `005_3FL.jpeg` + `0.05 mm`**, computed **after `fl-baseline-s44` finishes**. *(Replaces the prior seed-42-only rule; decided on `2026-12-09` before any modern encoder result existed.)* Extra seeds (`s43`, `s44`) are triggered only if a modern encoder meets or beats this threshold.
 - **AC Lessons Applied**: Skip `ConvNeXt`, `ConvNeXtV2`, `RepViT`, `FastViT`, `EfficientNetV2-S`, and `CoAtNet` (all failed or lost on AC); prioritize `MambaOut` (the only modern encoder that matched `s42` on AC without hurting) and clean `smp.Unet` `HRNet-W32` (without the broken Round-2 DARK/BN mismatch).
 
 ---
@@ -21,12 +21,12 @@
 | Order | Kernel / Step | Encoder / Recipe | LR | Est. Kaggle GPU (h) | Status |
 |---:|---|---|---|---:|---|
 | 0 | `make_femur_folds.py` (CPU) | Patient-grouped 5-fold CV `folds_v1.csv` (864 imgs, 658 pts, 0 overlap) | — | 0.0 h | **DONE** |
-| 1 | `fl-baseline-s42` | `smp.Unet` `efficientnet-b4`, seed 42 (report with/without `005_3FL.jpeg`) | `2e-4` | ~0.5 h | **PREPARED** (local dry-run passed; not pushed) |
-| 2 | `fl-baseline-s43` | `smp.Unet` `efficientnet-b4`, seed 43 (report with/without `005_3FL.jpeg`) | `2e-4` | ~0.5 h | QUEUED |
-| 3 | `fl-baseline-s44` | `smp.Unet` `efficientnet-b4`, seed 44 (report with/without `005_3FL.jpeg`) | `2e-4` | ~0.5 h | QUEUED |
-| 4 | `fl-mambaout-s42` | `smp.Unet` `tu-mambaout_tiny`, seed 42 (report with/without `005_3FL.jpeg`) | `1e-4` | ~0.6 h | QUEUED |
-| 5 | `fl-hrnet-s42` | `smp.Unet` `tu-hrnet_w32`, seed 42 (clean `smp.Unet`, report with/without `005_3FL.jpeg`) | `1e-4` | ~0.6 h | QUEUED |
-| 6 | *Winner Rule (conditional)* | Extra seeds `s43`, `s44` if OOF MAE <= `fl-baseline-s42` OOF MAE + 0.05 mm | — | *+1.2 h if triggered* | CONDITIONAL |
+| 1 | `fl-baseline-s42` | `smp.Unet` `efficientnet-b4`, seed 42 (v5, `49698f9`) | `2e-4` | ~0.8 h | **DONE** (`1.1368 mm` w/ outlier, `1.0703 mm` w/o) |
+| 2 | `fl-baseline-s43` | `smp.Unet` `efficientnet-b4`, seed 43 (v4, `49698f9`) | `2e-4` | ~0.8 h | **DONE** (`1.0403 mm` w/ outlier, `1.0393 mm` w/o) |
+| 3 | `fl-baseline-s44` | `smp.Unet` `efficientnet-b4`, seed 44 | `2e-4` | ~0.8 h | **RUNNING** (v1 pushed `2026-12-09`) |
+| 4 | `fl-mambaout-s42` | `smp.Unet` `tu-mambaout_tiny`, seed 42 | `1e-4` | ~0.9 h | **RUNNING** (v1 pushed `2026-12-09`) |
+| 5 | `fl-hrnet-s42` | `smp.Unet` `tu-hrnet_w32`, seed 42 (clean `smp.Unet`, report with/without `005_3FL.jpeg`) | `1e-4` | ~0.9 h | QUEUED (push when slot frees) |
+| 6 | *Winner Rule (conditional)* | Extra seeds `s43`, `s44` if OOF MAE w/o outlier <= 3-seed baseline mean w/o outlier + `0.05 mm` | — | *+1.8 h if triggered* | CONDITIONAL |
 | 7 | Pre-specified Blends (CPU) | Equal 1/4 (`3-seed EffNet-B4 + MambaOut s42`), 50/50 (`3-seed + MambaOut`), 1/5 (`+ HRNet s42`), with/without `005_3FL.jpeg` | — | 0.0 h | QUEUED (post-models) |
 
 - **Base Total GPU Hours**: **~2.2 h** (5 kernels × ~0.4–0.5 h each, based on ~5 min/fold × 5 folds on Kaggle P100/T4).

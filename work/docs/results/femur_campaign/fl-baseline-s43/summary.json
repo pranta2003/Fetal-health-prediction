@@ -1,0 +1,78 @@
+{
+  "encoder": "efficientnet-b4",
+  "lr": 0.0002,
+  "seed": 43,
+  "inner_split_seed": 42,
+  "inner_val_fraction": 0.15,
+  "dry_run": false,
+  "device": "cuda",
+  "folds_csv": "/kaggle/input/datasets/prantakumerpandit390/fetal-code-snapshot/docs/results/femur_campaign/folds_v1.csv",
+  "fold_logs": [
+    {
+      "fold": 1,
+      "best_epoch": 14,
+      "best_inner_val_mae_no_tta_mm": 0.6603160618561787,
+      "oof_mae_tta_mm": 0.8869357781561451,
+      "elapsed_s": 615.23,
+      "n_inner_train": 578,
+      "n_inner_val": 113,
+      "n_held_out": 173
+    },
+    {
+      "fold": 2,
+      "best_epoch": 16,
+      "best_inner_val_mae_no_tta_mm": 0.6665844978494306,
+      "oof_mae_tta_mm": 1.0695193723020104,
+      "elapsed_s": 620.62,
+      "n_inner_train": 586,
+      "n_inner_val": 105,
+      "n_held_out": 173
+    },
+    {
+      "fold": 3,
+      "best_epoch": 3,
+      "best_inner_val_mae_no_tta_mm": 0.9323342684239924,
+      "oof_mae_tta_mm": 1.2666021524602202,
+      "elapsed_s": 337.02,
+      "n_inner_train": 585,
+      "n_inner_val": 106,
+      "n_held_out": 173
+    },
+    {
+      "fold": 4,
+      "best_epoch": 28,
+      "best_inner_val_mae_no_tta_mm": 0.6832951108498816,
+      "oof_mae_tta_mm": 1.0352512195172527,
+      "elapsed_s": 882.5,
+      "n_inner_train": 587,
+      "n_inner_val": 105,
+      "n_held_out": 172
+    },
+    {
+      "fold": 5,
+      "best_epoch": 10,
+      "best_inner_val_mae_no_tta_mm": 0.846635207708209,
+      "oof_mae_tta_mm": 0.9431678209282822,
+      "elapsed_s": 479.47,
+      "n_inner_train": 582,
+      "n_inner_val": 109,
+      "n_held_out": 173
+    }
+  ],
+  "oof_metrics": {
+    "with_outlier": {
+      "n_images": 864,
+      "n_patients": 658,
+      "fl_mae_mm": 1.040301106692638,
+      "fl_median_mm": 0.5345311108121678,
+      "fl_rmse_mm": 2.277188860178802
+    },
+    "without_005_3FL": {
+      "n_images": 863,
+      "n_patients": 658,
+      "fl_mae_mm": 1.039279697709814,
+      "fl_median_mm": 0.5343081298824472,
+      "fl_rmse_mm": 2.277568523069232
+    }
+  }
+}
