@@ -43,6 +43,6 @@ def test_femur_eval_campaign_synthetic(tmp_path):
 
     res = mod.evaluate_campaign(tmp_path, n_resamples=200, seed=42)
     assert abs(res["winner_rule_threshold_mm"] - 1.05) < 1e-6
-    assert abs(res["per_seed_paired_summary"]["without_005_3FL"]["mean_diff_mm"] - (-0.5)) < 1e-6
+    assert abs(res["per_seed_paired_summary"]["fl-mambaout"]["without_005_3FL"]["mean_diff_mm"] - (-0.5)) < 1e-6
     assert res["bootstraps"]["fair_seed_avg_error_mambaout_vs_baseline"]["without_005_3FL"]["delta_mae_mm"] < 0.0
     assert res["bootstraps"]["ensemble_3seed_mambaout_vs_baseline"]["without_005_3FL"]["delta_mae_mm"] < 0.0

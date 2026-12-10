@@ -1985,6 +1985,51 @@ def build_numbers():
         "source_sha256": femur_sha,
     })
 
+    # Femur 5-Fold CV Campaign (folds_v1.csv, leak-free inner_val)
+    femur_camp_path = "docs/results/femur_campaign/femur_eval_tables.json"
+    femur_camp = load_json(femur_camp_path)
+    femur_camp_sha = get_sha256(femur_camp_path)
+    for run_id, label in [
+        ("fl-baseline-3seed-avg", "Baseline EffNet-B4 3-seed ensemble (5-fold CV)"),
+        ("fl-mambaout-3seed-avg", "Chosen Final: MambaOut-Tiny 3-seed ensemble (5-fold CV)"),
+        ("fl-hrnet-3seed-avg", "HRNet-W32 3-seed ensemble (5-fold CV)"),
+        ("fl-mixed-mamba3-hrnet3", "Mixed MambaOut+HRNet 6-model ensemble (5-fold CV)"),
+        ("fl-mixed-all9", "Mixed All-3 9-model ensemble (5-fold CV)"),
+    ]:
+        r_with = femur_camp["runs"][run_id]["with_outlier"]["overall"]
+        r_no = femur_camp["runs"][run_id]["without_005_3FL"]["overall"]
+        slug_clean = run_id.replace("-", "_")
+        rows.append({
+            "id": f"femur_cv_{slug_clean}_fl_mae_with_outlier",
+            "field": "femur",
+            "system": 1,
+            "approach": label,
+            "protocol": "5-fold CV (folds_v1.csv), 864 images, 658 patients, with 005_3FL.jpeg",
+            "metric": "FL MAE",
+            "value": round(float(r_with["fl_mae_mm"]), 4),
+            "ci": None,
+            "source_file": femur_camp_path,
+            "script": "scripts/femur_eval_campaign.py",
+            "notebook": "docs/FEMUR_FINAL.md",
+            "pr_commit": "01d7e9e",
+            "source_sha256": femur_camp_sha,
+        })
+        rows.append({
+            "id": f"femur_cv_{slug_clean}_fl_mae_without_outlier",
+            "field": "femur",
+            "system": 1,
+            "approach": label,
+            "protocol": "5-fold CV (folds_v1.csv), 863 images, 658 patients, without 005_3FL.jpeg",
+            "metric": "FL MAE",
+            "value": round(float(r_no["fl_mae_mm"]), 4),
+            "ci": None,
+            "source_file": femur_camp_path,
+            "script": "scripts/femur_eval_campaign.py",
+            "notebook": "docs/FEMUR_FINAL.md",
+            "pr_commit": "01d7e9e",
+            "source_sha256": femur_camp_sha,
+        })
+
     # Head Landmark test results
     head_path = "docs/results/head_landmark/head_landmark_results.json"
     head_data = load_json(head_path)

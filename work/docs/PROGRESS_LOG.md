@@ -4,6 +4,14 @@ Newest entries appear at the top. Every metric cites its source file path in the
 
 ---
 
+## 2026-12-10 — Femur Campaign CLOSED (`fl-mambaout-3seed-avg` Chosen)
+
+- **HRNet `s43`/`s44` Archived (`work/docs/results/femur_campaign/`)**: `fl-hrnet-s43` `1.0562 mm` w/ outlier (`0.9235 mm` w/o `005_3FL`, `115.62 mm` outlier failure, `5,388.8 s`); `fl-hrnet-s44` `0.8681 mm` w/ outlier (`0.8676 mm` w/o, `7,367.2 s`); `fl-hrnet-3seed-avg` `0.9339 mm` (`0.8885 mm` w/o).
+- **Final Selection (`work/docs/FEMUR_FINAL.md`, `work/docs/results/femur_campaign/femur_eval_tables.md`)**: Pre-specified rule selected **`fl-mambaout-3seed-avg`** (`0.8818 mm` w/ outlier, `0.8713 mm` w/o `005_3FL`), beating `fl-baseline-3seed-avg` (`0.9740`/`0.9505 mm`) with 95% CI `[-0.1870, -0.0093]` (`p=0.0296`) w/ outlier; mixed ensembles (`fl-mixed-mamba3-hrnet3` CI `[-0.0592, +0.0537]`, `fl-mixed-all9` CI `[-0.0473, +0.0737]`) did not exclude zero vs `fl-mambaout-3seed-avg`.
+- **Backup & Ledger**: 15 `fl-mambaout` checkpoints backed up to `E:\fetal_backup\femur_final` with `SHA256SUMS.txt`; `work/docs/report/REPORT_NUMBERS.json`, `RESULTS_LEDGER.md`, `FEMUR_STATUS.md`, `FEMUR_QUEUE.md` (`CLOSED`), and `README.md` updated.
+
+---
+
 ## 2026-12-09 — Femur Baselines `s42`/`s43` Reconciled & `s44`/`mambaout-s42` Running
 
 - **MambaOut 3-Seed & HRNet `s42` Evaluation (`work/docs/results/femur_campaign/femur_eval_tables.md`, `.json`)**:

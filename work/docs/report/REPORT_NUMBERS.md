@@ -1,6 +1,6 @@
 # Master Evidence & Numbers Ledger for Dissertation Report
 
-Total verified numbers: **251**
+Total verified numbers: **261**
 
 > [!IMPORTANT]
 > Every number in this ledger is programmatically extracted and cryptographically linked
@@ -257,13 +257,23 @@ Total verified numbers: **251**
 | `pub_stream3_early_selu_auc` | Published (2) | Published: SELU Early Stillbirth (Koivu & Sairanen 2020) | CDC NVSS 2013-2016, random split 70/10/10/10 | **Test AUC** | **0.75** | - | `docs/results/published_refs.json` | `docs/results/published_refs.json` | `9c97107f9db8...` |
 | `pub_stream3_early_lightgbm_auc` | Published (2) | Published: LightGBM Early Stillbirth (Koivu & Sairanen 2020) | CDC NVSS 2013-2016, random split 70/10/10/10 | **Test AUC** | **0.75** | - | `docs/results/published_refs.json` | `docs/results/published_refs.json` | `9c97107f9db8...` |
 
-## femur (3 metrics)
+## femur (13 metrics)
 
 | ID | System | Approach | Protocol | Metric | Value | CI (95%) | Source File | Script / Notebook | Source SHA-256 |
 |:---|:---:|:---|:---|:---|:---:|:---:|:---|:---|:---:|
 | `pub_femur_fl_nme` | Published (2) | Published: BiometryNet FL (arXiv 2512.16710) | NME +- SD, model trained on combined data (m-c), tested on combined (m-c) | **FL NME** | **0.03** | - | `docs/results/published_refs.json` | `docs/results/published_refs.json` | `9c97107f9db8...` |
 | `femur_r4_ensemble_fl_mae` | Ours (1) | Row R4: 3-seed median ensemble (Round 2 best) | Official test set, 348 images, 266 patients | **FL MAE** | **1.1179** | [0.8560, 1.4588] | `docs/results/femur_round2/femur_round2_results.json` | `scripts/20_eval_femur_round2.py`<br>`notebooks/benchmarks/femur_round2.ipynb` | `3f0dedad361d...` |
 | `femur_r4_ensemble_fl_nme` | Ours (1) | Row R4: 3-seed median ensemble (Round 2 best) | Official test set, 348 images, 266 patients | **FL NME** | **0.033** | - | `docs/results/femur_round2/femur_round2_results.json` | `scripts/20_eval_femur_round2.py`<br>`notebooks/benchmarks/femur_round2.ipynb` | `3f0dedad361d...` |
+| `femur_cv_fl_baseline_3seed_avg_fl_mae_with_outlier` | Ours (1) | Baseline EffNet-B4 3-seed ensemble (5-fold CV) | 5-fold CV (folds_v1.csv), 864 images, 658 patients, with 005_3FL.jpeg | **FL MAE** | **0.974** | - | `docs/results/femur_campaign/femur_eval_tables.json` | `scripts/femur_eval_campaign.py`<br>`docs/FEMUR_FINAL.md` | `63849e77e155...` |
+| `femur_cv_fl_baseline_3seed_avg_fl_mae_without_outlier` | Ours (1) | Baseline EffNet-B4 3-seed ensemble (5-fold CV) | 5-fold CV (folds_v1.csv), 863 images, 658 patients, without 005_3FL.jpeg | **FL MAE** | **0.9505** | - | `docs/results/femur_campaign/femur_eval_tables.json` | `scripts/femur_eval_campaign.py`<br>`docs/FEMUR_FINAL.md` | `63849e77e155...` |
+| `femur_cv_fl_mambaout_3seed_avg_fl_mae_with_outlier` | Ours (1) | Chosen Final: MambaOut-Tiny 3-seed ensemble (5-fold CV) | 5-fold CV (folds_v1.csv), 864 images, 658 patients, with 005_3FL.jpeg | **FL MAE** | **0.8818** | - | `docs/results/femur_campaign/femur_eval_tables.json` | `scripts/femur_eval_campaign.py`<br>`docs/FEMUR_FINAL.md` | `63849e77e155...` |
+| `femur_cv_fl_mambaout_3seed_avg_fl_mae_without_outlier` | Ours (1) | Chosen Final: MambaOut-Tiny 3-seed ensemble (5-fold CV) | 5-fold CV (folds_v1.csv), 863 images, 658 patients, without 005_3FL.jpeg | **FL MAE** | **0.8713** | - | `docs/results/femur_campaign/femur_eval_tables.json` | `scripts/femur_eval_campaign.py`<br>`docs/FEMUR_FINAL.md` | `63849e77e155...` |
+| `femur_cv_fl_hrnet_3seed_avg_fl_mae_with_outlier` | Ours (1) | HRNet-W32 3-seed ensemble (5-fold CV) | 5-fold CV (folds_v1.csv), 864 images, 658 patients, with 005_3FL.jpeg | **FL MAE** | **0.9339** | - | `docs/results/femur_campaign/femur_eval_tables.json` | `scripts/femur_eval_campaign.py`<br>`docs/FEMUR_FINAL.md` | `63849e77e155...` |
+| `femur_cv_fl_hrnet_3seed_avg_fl_mae_without_outlier` | Ours (1) | HRNet-W32 3-seed ensemble (5-fold CV) | 5-fold CV (folds_v1.csv), 863 images, 658 patients, without 005_3FL.jpeg | **FL MAE** | **0.8885** | - | `docs/results/femur_campaign/femur_eval_tables.json` | `scripts/femur_eval_campaign.py`<br>`docs/FEMUR_FINAL.md` | `63849e77e155...` |
+| `femur_cv_fl_mixed_mamba3_hrnet3_fl_mae_with_outlier` | Ours (1) | Mixed MambaOut+HRNet 6-model ensemble (5-fold CV) | 5-fold CV (folds_v1.csv), 864 images, 658 patients, with 005_3FL.jpeg | **FL MAE** | **0.8753** | - | `docs/results/femur_campaign/femur_eval_tables.json` | `scripts/femur_eval_campaign.py`<br>`docs/FEMUR_FINAL.md` | `63849e77e155...` |
+| `femur_cv_fl_mixed_mamba3_hrnet3_fl_mae_without_outlier` | Ours (1) | Mixed MambaOut+HRNet 6-model ensemble (5-fold CV) | 5-fold CV (folds_v1.csv), 863 images, 658 patients, without 005_3FL.jpeg | **FL MAE** | **0.8474** | - | `docs/results/femur_campaign/femur_eval_tables.json` | `scripts/femur_eval_campaign.py`<br>`docs/FEMUR_FINAL.md` | `63849e77e155...` |
+| `femur_cv_fl_mixed_all9_fl_mae_with_outlier` | Ours (1) | Mixed All-3 9-model ensemble (5-fold CV) | 5-fold CV (folds_v1.csv), 864 images, 658 patients, with 005_3FL.jpeg | **FL MAE** | **0.89** | - | `docs/results/femur_campaign/femur_eval_tables.json` | `scripts/femur_eval_campaign.py`<br>`docs/FEMUR_FINAL.md` | `63849e77e155...` |
+| `femur_cv_fl_mixed_all9_fl_mae_without_outlier` | Ours (1) | Mixed All-3 9-model ensemble (5-fold CV) | 5-fold CV (folds_v1.csv), 863 images, 658 patients, without 005_3FL.jpeg | **FL MAE** | **0.8636** | - | `docs/results/femur_campaign/femur_eval_tables.json` | `scripts/femur_eval_campaign.py`<br>`docs/FEMUR_FINAL.md` | `63849e77e155...` |
 
 ## head (4 metrics)
 

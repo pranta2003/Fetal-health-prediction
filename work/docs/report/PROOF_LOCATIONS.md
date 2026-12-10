@@ -2,7 +2,7 @@
 
 This document maps every empirical claim and metric across the thesis/report to its exact on-disk artifact, producing script or notebook, and git commit provenance.
 
-**Total Numbers Mapped**: 251 | **Verified Files on Disk**: 251 | **Missing Files**: 0
+**Total Numbers Mapped**: 261 | **Verified Files on Disk**: 261 | **Missing Files**: 0
 
 ---
 
@@ -176,41 +176,6 @@ This document maps every empirical claim and metric across the thesis/report to 
 | `ac_bootstrap_4seed_avg_vs_2seed_avg_delta_mae` | AC 4-Seed Ensemble vs 2-Seed Ensemble: mean(s42..s45) vs mean(s42, s43) - Delta MAE (mm) | **-0.0752 [-0.1986, 0.0564]** | `docs/results/ac_campaign/ac_4seed_comparison.json` | `scripts/86_eval_ac_seeds_and_4seed_ensemble.py` | `master` | EXISTS |
 | `ac_bootstrap_s44_vs_s42_delta_mae` | AC Seed Noise: baseline s44 vs s42 - Delta MAE (mm) | **0.0632 [-0.2787, 0.3995]** | `docs/results/ac_campaign/ac_4seed_comparison.json` | `scripts/86_eval_ac_seeds_and_4seed_ensemble.py` | `master` | EXISTS |
 | `ac_bootstrap_s45_vs_s42_delta_mae` | AC Seed Noise: baseline s45 vs s42 - Delta MAE (mm) | **0.1476 [-0.182, 0.4801]** | `docs/results/ac_campaign/ac_4seed_comparison.json` | `scripts/86_eval_ac_seeds_and_4seed_ensemble.py` | `master` | EXISTS |
-| `ac_convnext_s42_ac_mae` | ac-convnext-s42 (NEGATIVE RESULT) - AC MAE | **6.0657** | `docs/results/ac_campaign/ac_convnext_s42.json` | `scripts/87_eval_ac_convnext_hrnet_and_blends.py` | `master` | EXISTS |
-| `ac_convnext_s42_vs_4seed_delta_mae` | ac-convnext-s42 vs 4-Seed Avg (NEGATIVE RESULT) - Delta MAE (mm) | **+1.6629 [+1.1094, +2.2822]** | `docs/results/ac_campaign/ac_convnext_s42.json` | `scripts/87_eval_ac_convnext_hrnet_and_blends.py` | `master` | EXISTS |
-| `ac_convnext_lr1e4_s42_ac_mae` | ac-convnext-lr1e4-s42 (lr=1e-4, NEGATIVE RESULT) - AC MAE | **4.8551** | `docs/results/ac_campaign/ac_convnext_lr1e4_s42.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_convnext_lr1e4_s42_vs_4seed_delta_mae` | ac-convnext-lr1e4-s42 vs 4-Seed Avg (NEGATIVE RESULT) - Delta MAE (mm) | **+0.4523 [+0.1736, +0.7379]** | `docs/results/ac_campaign/ac_convnext_lr1e4_s42.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_repvit_s42_ac_mae` | ac-repvit-s42 (tu-repvit_m1_1, lr=1e-4, NEGATIVE RESULT) - AC MAE | **5.7041** | `docs/results/ac_campaign/ac_repvit_s42.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_repvit_s42_vs_4seed_delta_mae` | ac-repvit-s42 vs 4-Seed Avg (NEGATIVE RESULT) - Delta MAE (mm) | **+1.3013 [+0.8227, +1.7988]** | `docs/results/ac_campaign/ac_repvit_s42.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_convnextv2_s42_ac_mae` | ac-convnextv2-s42 (tu-convnextv2_tiny, lr=1e-4, NEGATIVE RESULT) - AC MAE | **12.5138** | `docs/results/ac_campaign/ac_convnextv2_s42.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_convnextv2_s42_vs_4seed_delta_mae` | ac-convnextv2-s42 vs 4-Seed Avg (NEGATIVE RESULT) - Delta MAE (mm) | **+8.1110 [+6.7689, +9.5118]** | `docs/results/ac_campaign/ac_convnextv2_s42.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_tf_efficientnetv2_s_s42_ac_mae` | ac-tf-efficientnetv2-s-s42 (tu-tf_efficientnetv2_s, lr=2e-4, NEGATIVE RESULT) - AC MAE | **6.2557** | `docs/results/ac_campaign/ac_tf_efficientnetv2_s_s42.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_tf_efficientnetv2_s_s42_vs_4seed_delta_mae` | ac-tf-efficientnetv2-s-s42 vs 4-Seed Avg (NEGATIVE RESULT) - Delta MAE (mm) | **+1.8529 [+1.1130, +2.6765]** | `docs/results/ac_campaign/ac_tf_efficientnetv2_s_s42.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_tf_efficientnetv2_s_s43_ac_mae` | ac-tf-efficientnetv2-s-s43 (tu-tf_efficientnetv2_s, lr=2e-4, NEGATIVE RESULT) - AC MAE | **5.0453** | `docs/results/ac_campaign/ac_tf_efficientnetv2_s_s43.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_tf_efficientnetv2_s_s43_vs_4seed_delta_mae` | ac-tf-efficientnetv2-s-s43 vs 4-Seed Avg (NEGATIVE RESULT) - Delta MAE (mm) | **+0.6425 [+0.3085, +0.9935]** | `docs/results/ac_campaign/ac_tf_efficientnetv2_s_s43.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_tf_efficientnetv2_s_2seed_avg_ac_mae` | ac-tf-efficientnetv2-s-2seed-avg (mean s42, s43, NEGATIVE RESULT) - AC MAE | **5.0573** | `docs/results/ac_campaign/ac_effnetv2_2seed_and_mambaout_blend.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_mambaout_s42_ac_mae` | ac-mambaout-s42 (tu-mambaout_tiny, lr=1e-4, NEGATIVE RESULT vs 4-seed: CI includes 0) - AC MAE | **4.6226** | `docs/results/ac_campaign/ac_mambaout_s42.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_mambaout_s42_vs_4seed_delta_mae` | ac-mambaout-s42 vs 4-Seed Avg (NEGATIVE RESULT: CI includes 0) - Delta MAE (mm) | **+0.2198 [-0.0929, +0.5509]** | `docs/results/ac_campaign/ac_mambaout_s42.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_blend_d_5model_ac_mae` | Blend d 5-model 1/5 (s42..s45 + MambaOut s42, NEGATIVE RESULT: CI includes 0) - AC MAE | **4.3342** | `docs/results/ac_campaign/ac_effnetv2_2seed_and_mambaout_blend.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_blend_d_vs_4seed_delta_mae` | Blend d vs 4-Seed Avg (NEGATIVE RESULT: CI includes 0) - Delta MAE (mm) | **-0.0687 [-0.1374, +0.0050]** | `docs/results/ac_campaign/ac_effnetv2_2seed_and_mambaout_blend.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_mambaout_s43_ac_mae` | ac-mambaout-s43 (tu-mambaout_tiny, lr=1e-4, NEGATIVE RESULT) - AC MAE | **4.7592** | `docs/results/ac_campaign/ac_mambaout_s43.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_mambaout_s43_vs_4seed_delta_mae` | ac-mambaout-s43 vs 4-Seed Avg (NEGATIVE RESULT) - Delta MAE (mm) | **+0.3564 [+0.0481, +0.6845]** | `docs/results/ac_campaign/ac_mambaout_s43.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_mambaout_s44_ac_mae` | ac-mambaout-s44 (tu-mambaout_tiny, lr=1e-4, NEGATIVE RESULT) - AC MAE | **4.7515** | `docs/results/ac_campaign/ac_mambaout_s44.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_mambaout_s44_vs_4seed_delta_mae` | ac-mambaout-s44 vs 4-Seed Avg (NEGATIVE RESULT) - Delta MAE (mm) | **+0.3487 [+0.0451, +0.6739]** | `docs/results/ac_campaign/ac_mambaout_s44.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_mambaout_3seed_avg_ac_mae` | ac-mambaout-3seed-avg (mean s42..s44, NEGATIVE RESULT: CI includes 0) - AC MAE | **4.4944** | `docs/results/ac_campaign/ac_mambaout_3seed_and_blends.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_mambaout_3seed_avg_vs_4seed_delta_mae` | ac-mambaout-3seed-avg vs 4-Seed Avg (NEGATIVE RESULT: CI includes 0) - Delta MAE (mm) | **+0.0916 [-0.1514, +0.3432]** | `docs/results/ac_campaign/ac_mambaout_3seed_and_blends.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_blend_e_50_50_ac_mae` | Blend e 50/50 4-seed EffNet-B4 + 3-seed MambaOut (NEGATIVE RESULT: CI includes 0) - AC MAE | **4.3193** | `docs/results/ac_campaign/ac_mambaout_3seed_and_blends.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_blend_e_vs_4seed_delta_mae` | Blend e vs 4-Seed Avg (NEGATIVE RESULT: CI includes 0) - Delta MAE (mm) | **-0.0835 [-0.2209, +0.0593]** | `docs/results/ac_campaign/ac_mambaout_3seed_and_blends.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_blend_f_7model_ac_mae` | Blend f 7-model 1/7 (4 EffNet-B4 + 3 MambaOut, NEGATIVE RESULT: CI includes 0) - AC MAE | **4.3177** | `docs/results/ac_campaign/ac_mambaout_3seed_and_blends.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_blend_f_vs_4seed_delta_mae` | Blend f vs 4-Seed Avg (NEGATIVE RESULT: CI includes 0) - Delta MAE (mm) | **-0.0851 [-0.2043, +0.0384]** | `docs/results/ac_campaign/ac_mambaout_3seed_and_blends.json` | `scripts/88_eval_ac_modern_kernel.py` | `master` | EXISTS |
-| `ac_hrnet_s42_ac_mae` | ac-hrnet-s42 (NEGATIVE RESULT) - AC MAE | **4.9298** | `docs/results/ac_campaign/ac_hrnet_s42.json` | `scripts/87_eval_ac_convnext_hrnet_and_blends.py` | `master` | EXISTS |
-| `ac_hrnet_s42_vs_4seed_delta_mae` | ac-hrnet-s42 vs 4-Seed Avg (NEGATIVE RESULT) - Delta MAE (mm) | **+0.5270 [+0.0797, +1.0503]** | `docs/results/ac_campaign/ac_hrnet_s42.json` | `scripts/87_eval_ac_convnext_hrnet_and_blends.py` | `master` | EXISTS |
-| `ac_blend_a_5model_ac_mae` | Blend a 5-model 1/5 (NEGATIVE RESULT: CI includes 0) - AC MAE | **4.3820** | `docs/results/ac_campaign/ac_heterogeneous_blends.json` | `scripts/87_eval_ac_convnext_hrnet_and_blends.py` | `master` | EXISTS |
-| `ac_blend_a_vs_4seed_delta_mae` | Blend a vs 4-Seed Avg (NEGATIVE RESULT: CI includes 0) - Delta MAE (mm) | **-0.0208 [-0.1102, +0.0825]** | `docs/results/ac_campaign/ac_heterogeneous_blends.json` | `scripts/87_eval_ac_convnext_hrnet_and_blends.py` | `master` | EXISTS |
-| `ac_blend_b_50_50_ac_mae` | Blend b 50/50 4-seed + HRNet (NEGATIVE RESULT) - AC MAE | **4.5169** | `docs/results/ac_campaign/ac_heterogeneous_blends.json` | `scripts/87_eval_ac_convnext_hrnet_and_blends.py` | `master` | EXISTS |
-| `ac_blend_b_vs_4seed_delta_mae` | Blend b vs 4-Seed Avg (NEGATIVE RESULT) - Delta MAE (mm) | **+0.1141 [-0.1054, +0.3727]** | `docs/results/ac_campaign/ac_heterogeneous_blends.json` | `scripts/87_eval_ac_convnext_hrnet_and_blends.py` | `master` | EXISTS |
-| `ac_blend_c_6model_ac_mae` | Blend c 6-model 1/6 (NEGATIVE RESULT: CI includes 0) - AC MAE | **4.3815** | `docs/results/ac_campaign/ac_heterogeneous_blends.json` | `scripts/87_eval_ac_convnext_hrnet_and_blends.py` | `master` | EXISTS |
-| `ac_blend_c_vs_4seed_delta_mae` | Blend c vs 4-Seed Avg (NEGATIVE RESULT: CI includes 0) - Delta MAE (mm) | **-0.0213 [-0.1514, +0.1094]** | `docs/results/ac_campaign/ac_heterogeneous_blends.json` | `scripts/87_eval_ac_convnext_hrnet_and_blends.py` | `master` | EXISTS |
 | `ac_nnunet_prep_num_training_images` | nnU-Net AC Dataset Prep (Dataset502_AC) - Number of Training Images | **642** | `docs/results/ac_campaign/ac_nnunet_prep_summary.json` | `scripts/83_ac_to_nnunet.py` | `master` | EXISTS |
 | `ac_nnunet_prep_bad_fits_count` | nnU-Net AC Dataset Prep (Dataset502_AC) - Bad Ellipse Fits Count | **0** | `docs/results/ac_campaign/ac_nnunet_prep_summary.json` | `scripts/83_ac_to_nnunet.py` | `master` | EXISTS |
 | `ac_nnunet_prep_mean_signed_diff_mm` | nnU-Net AC Dataset Prep (Dataset502_AC) - Mean Signed Difference (mask - ref) (mm) | **-0.0951** | `docs/results/ac_campaign/ac_nnunet_prep_summary.json` | `scripts/83_ac_to_nnunet.py` | `master` | EXISTS |
@@ -259,13 +224,23 @@ This document maps every empirical claim and metric across the thesis/report to 
 
 ---
 
-## FEMUR Domain Claims (3 metrics)
+## FEMUR Domain Claims (13 metrics)
 
 | ID | Report Claim | Value | Result File Path | Producing Script / Notebook | Git Commit | File Status |
 |---|---|:---:|---|---|:---:|:---:|
 | `pub_femur_fl_nme` | Published: BiometryNet FL (arXiv 2512.16710) - FL NME | **0.03** | `docs/results/published_refs.json` | `docs/results/published_refs.json` | `a6d1a58` | EXISTS |
 | `femur_r4_ensemble_fl_mae` | Row R4: 3-seed median ensemble (Round 2 best) - FL MAE | **1.1179 [0.856, 1.4588]** | `docs/results/femur_round2/femur_round2_results.json` | `notebooks/benchmarks/femur_round2.ipynb` | `a6d1a58` | EXISTS |
 | `femur_r4_ensemble_fl_nme` | Row R4: 3-seed median ensemble (Round 2 best) - FL NME | **0.033** | `docs/results/femur_round2/femur_round2_results.json` | `notebooks/benchmarks/femur_round2.ipynb` | `a6d1a58` | EXISTS |
+| `femur_cv_fl_baseline_3seed_avg_fl_mae_with_outlier` | Baseline EffNet-B4 3-seed ensemble (5-fold CV) - FL MAE | **0.974** | `docs/results/femur_campaign/femur_eval_tables.json` | `docs/FEMUR_FINAL.md` | `01d7e9e` | EXISTS |
+| `femur_cv_fl_baseline_3seed_avg_fl_mae_without_outlier` | Baseline EffNet-B4 3-seed ensemble (5-fold CV) - FL MAE | **0.9505** | `docs/results/femur_campaign/femur_eval_tables.json` | `docs/FEMUR_FINAL.md` | `01d7e9e` | EXISTS |
+| `femur_cv_fl_mambaout_3seed_avg_fl_mae_with_outlier` | Chosen Final: MambaOut-Tiny 3-seed ensemble (5-fold CV) - FL MAE | **0.8818** | `docs/results/femur_campaign/femur_eval_tables.json` | `docs/FEMUR_FINAL.md` | `01d7e9e` | EXISTS |
+| `femur_cv_fl_mambaout_3seed_avg_fl_mae_without_outlier` | Chosen Final: MambaOut-Tiny 3-seed ensemble (5-fold CV) - FL MAE | **0.8713** | `docs/results/femur_campaign/femur_eval_tables.json` | `docs/FEMUR_FINAL.md` | `01d7e9e` | EXISTS |
+| `femur_cv_fl_hrnet_3seed_avg_fl_mae_with_outlier` | HRNet-W32 3-seed ensemble (5-fold CV) - FL MAE | **0.9339** | `docs/results/femur_campaign/femur_eval_tables.json` | `docs/FEMUR_FINAL.md` | `01d7e9e` | EXISTS |
+| `femur_cv_fl_hrnet_3seed_avg_fl_mae_without_outlier` | HRNet-W32 3-seed ensemble (5-fold CV) - FL MAE | **0.8885** | `docs/results/femur_campaign/femur_eval_tables.json` | `docs/FEMUR_FINAL.md` | `01d7e9e` | EXISTS |
+| `femur_cv_fl_mixed_mamba3_hrnet3_fl_mae_with_outlier` | Mixed MambaOut+HRNet 6-model ensemble (5-fold CV) - FL MAE | **0.8753** | `docs/results/femur_campaign/femur_eval_tables.json` | `docs/FEMUR_FINAL.md` | `01d7e9e` | EXISTS |
+| `femur_cv_fl_mixed_mamba3_hrnet3_fl_mae_without_outlier` | Mixed MambaOut+HRNet 6-model ensemble (5-fold CV) - FL MAE | **0.8474** | `docs/results/femur_campaign/femur_eval_tables.json` | `docs/FEMUR_FINAL.md` | `01d7e9e` | EXISTS |
+| `femur_cv_fl_mixed_all9_fl_mae_with_outlier` | Mixed All-3 9-model ensemble (5-fold CV) - FL MAE | **0.89** | `docs/results/femur_campaign/femur_eval_tables.json` | `docs/FEMUR_FINAL.md` | `01d7e9e` | EXISTS |
+| `femur_cv_fl_mixed_all9_fl_mae_without_outlier` | Mixed All-3 9-model ensemble (5-fold CV) - FL MAE | **0.8636** | `docs/results/femur_campaign/femur_eval_tables.json` | `docs/FEMUR_FINAL.md` | `01d7e9e` | EXISTS |
 
 ---
 
