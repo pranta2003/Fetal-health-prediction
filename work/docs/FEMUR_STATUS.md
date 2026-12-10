@@ -1,6 +1,6 @@
 # Femur Length (FL) Campaign Status & Audit
 
-**Last Updated**: 2026-12-08  
+**Last Updated**: 2026-12-10  
 **Audit Sources**: [docs/CODE_MAP.md](file:///C:/fetal-github-clone/work/docs/CODE_MAP.md), [docs/results/RESULTS_LEDGER.md](file:///C:/fetal-github-clone/work/docs/results/RESULTS_LEDGER.md), [docs/MODEL_SELECTION_TABLES.md](file:///C:/fetal-github-clone/work/docs/MODEL_SELECTION_TABLES.md), [docs/results/femur_ablation/femur_ablation_results.json](file:///C:/fetal-github-clone/work/docs/results/femur_ablation/femur_ablation_results.json), [docs/results/femur_round2/femur_round2_results.json](file:///C:/fetal-github-clone/work/docs/results/femur_round2/femur_round2_results.json), [docs/results/femur_round2/baseline_sensitivity.json](file:///C:/fetal-github-clone/work/docs/results/femur_round2/baseline_sensitivity.json)
 
 ---
@@ -24,7 +24,7 @@
 
 ---
 
-- **Current 5-Fold CV Interim Leader (`fl-mambaout-3seed-avg`, `folds_v1.csv`, `N=864` / `658` pts)**: **`0.8818 mm`** OOF MAE w/ `005_3FL.jpeg` (**`0.8713 mm`** w/o `005_3FL.jpeg`), beating `fl-baseline-3seed-avg` (`0.9740` / `0.9505 mm`) with fair seed-avg bootstrap CI `[-0.2092, -0.0213]` (`p=0.0144`) w/ outlier and `[-0.1910, -0.0098]` (`p=0.0284`) w/o. Final model lock-in awaits `fl-hrnet-s43`/`s44` (`QUEUED` on Kaggle).
+- **Chosen Final Femur Model (5-Fold CV Campaign CLOSED, `docs/FEMUR_FINAL.md`)**: **`fl-mambaout-3seed-avg`** (`smp.Unet` `tu-mambaout_tiny`, seeds `42, 43, 44` × 5 folds = 15 checkpoints; **`0.8818 mm`** OOF MAE w/ `005_3FL.jpeg`, **`0.8713 mm`** w/o `005_3FL.jpeg`). Beats `fl-baseline-3seed-avg` (`0.9740` / `0.9505 mm`) with 95% CI `[-0.1870, -0.0093]` (`p=0.0296`) w/ outlier; mixed ensembles (`fl-mixed-mamba3-hrnet3` CI `[-0.0592, +0.0537]`, `fl-mixed-all9` CI `[-0.0473, +0.0737]`) do not exclude zero vs `fl-mambaout-3seed-avg`. Backed up to `E:\fetal_backup\femur_final`.
 
 ## 2. Current Best Femur Model (LEGACY Fixed Split)
 

@@ -307,13 +307,21 @@ Audit of ground-truth reference definitions across ladder rows from `docs/result
 | 2026-12-09 | `fl-mambaout-3seed-avg` (mean of MambaOut s42–s44 preds) | 5-fold CV (`folds_v1.csv`) | 864 (658) | **0.8818** | 0.4848 | **0.8713** | 0.4847 | `18d796369f1ebdc4c14188077d28902150ff8fb37fbd68c6e6ab97e0e983eb15` |
 | 2026-12-09 | `fl-mixed-base3-mamba3` (6-model: 3 EffB4 + 3 MambaOut preds) | 5-fold CV (`folds_v1.csv`) | 864 (658) | 0.9042 | 0.5175 | 0.8872 | 0.5168 | `18d796369f1ebdc4c14188077d28902150ff8fb37fbd68c6e6ab97e0e983eb15` |
 | 2026-12-09 | `fl-hrnet-s42` (`tu-hrnet_w32`, seed 42, pretrained verified) | 5-fold CV (`folds_v1.csv`) | 864 (658) | 0.9925 | 0.4890 | 0.9898 | 0.4869 | `7565fce19663ec3c3487c1d191de74c77967df6a89340b4b92e6ec76fe2d1c30` |
+| 2026-12-10 | `fl-hrnet-s43` (`tu-hrnet_w32`, seed 43; `005_3FL` err 115.62 mm) | 5-fold CV (`folds_v1.csv`) | 864 (658) | 1.0562 | 0.4927 | 0.9235 | 0.4927 | `dc9b611c3fdab96e4e96fff31f65ffc089cf753d464bf8574d0735d006f0f8f1` |
+| 2026-12-10 | `fl-hrnet-s44` (`tu-hrnet_w32`, seed 44) | 5-fold CV (`folds_v1.csv`) | 864 (658) | 0.8681 | 0.4547 | 0.8676 | 0.4538 | `d8889a180743d589a3d68febf0cbca7374b7f9f2123f3e40990c58d635860f66` |
+| 2026-12-10 | `fl-hrnet-3seed-avg` (mean of HRNet s42–s44 preds) | 5-fold CV (`folds_v1.csv`) | 864 (658) | 0.9339 | 0.4810 | 0.8885 | 0.4801 | `18d796369f1ebdc4c14188077d28902150ff8fb37fbd68c6e6ab97e0e983eb15` |
+| 2026-12-10 | `fl-mixed-mamba3-hrnet3` (6-model: 3 MambaOut + 3 HRNet) — **CI vs MambaOut3 incl. 0** | 5-fold CV (`folds_v1.csv`) | 864 (658) | 0.8753 | 0.4758 | 0.8474 | 0.4757 | `18d796369f1ebdc4c14188077d28902150ff8fb37fbd68c6e6ab97e0e983eb15` |
+| 2026-12-10 | `fl-mixed-all9` (9-model: all 3 architectures) — **CI vs MambaOut3 incl. 0** | 5-fold CV (`folds_v1.csv`) | 864 (658) | 0.8900 | 0.4780 | 0.8636 | 0.4776 | `18d796369f1ebdc4c14188077d28902150ff8fb37fbd68c6e6ab97e0e983eb15` |
 
+- **Chosen Final Femur Model (`docs/FEMUR_FINAL.md`)**: **`fl-mambaout-3seed-avg`** (`0.8818 mm` w/ outlier, `0.8713 mm` w/o `005_3FL.jpeg`; beats `fl-baseline-3seed-avg` with CI `[-0.1870, -0.0093]` w/ outlier, `p=0.0296`; mixed ensembles do not beat `fl-mambaout-3seed-avg` with CI excluding zero).
 - **Winner-Rule Threshold**: `1.0210 + 0.05 = 1.0710 mm` (3-seed baseline MAE mean without `005_3FL.jpeg` + `0.05 mm`). Both `fl-mambaout-s42` (`1.0082 mm`) and `fl-hrnet-s42` (`0.9898 mm`) **PASS** and earn seeds `43` & `44`.
-- **Per-Seed Paired (`MambaOut k - Baseline k`)**: s42 `-0.1192` / `-0.0621`, s43 `-0.1131` / `-0.1239`, s44 `-0.0983` / `-0.1055` mm -> Mean±SD **`-0.1102 ± 0.0107`** (w/ outlier), **`-0.0972 ± 0.0318 mm`** (w/o `005_3FL`).
+- **Per-Seed Paired**: MambaOut `-0.1102 ± 0.0107 mm` w/ outlier (`-0.0972 ± 0.0318 mm` w/o); HRNet `-0.0721 ± 0.0813 mm` w/ outlier (`-0.0940 ± 0.0190 mm` w/o).
 - **Paired Patient Bootstrap (`5000` resamples, seed `42`)**:
-  - Fair seed-averaged error (`MambaOut` vs `Baseline`): w/ outlier `-0.1102 mm` CI `[-0.2092, -0.0213]` ($p=0.0144$); w/o `005_3FL` `-0.0972 mm` CI `[-0.1910, -0.0098]` ($p=0.0284$) — **excludes zero**.
-  - 3-seed prediction-average ensemble (`fl-mambaout-3seed-avg` vs `fl-baseline-3seed-avg`): w/ outlier `-0.0922 mm` CI `[-0.1870, -0.0093]` ($p=0.0296$, excludes zero); w/o `005_3FL` `-0.0791 mm` CI `[-0.1729, +0.0012]` ($p=0.0544$).
-  - 6-model mixed ensemble (`fl-mixed-base3-mamba3` vs `fl-baseline-3seed-avg`): w/ outlier `-0.0698 mm` CI `[-0.1189, -0.0269]` ($p=0.0000$); w/o `005_3FL` `-0.0633 mm` CI `[-0.1106, -0.0219]` ($p=0.0004$).
+  - Fair seed-averaged error (`MambaOut` vs `Baseline`): w/ outlier `-0.1102 mm` CI `[-0.2092, -0.0213]` ($p=0.0144$); w/o `005_3FL` `-0.0972 mm` CI `[-0.1910, -0.0098]` ($p=0.0284$).
+  - Fair seed-averaged error (`HRNet` vs `Baseline`): w/ outlier `-0.0721 mm` CI `[-0.1550, +0.0165]` ($p=0.1052$); w/o `005_3FL` `-0.0940 mm` CI `[-0.1685, -0.0168]` ($p=0.0208$).
+  - 3-seed prediction-average ensemble (`fl-mambaout-3seed-avg` vs `fl-baseline-3seed-avg`): w/ outlier `-0.0922 mm` CI `[-0.1870, -0.0093]` ($p=0.0296$); w/o `005_3FL` `-0.0791 mm` CI `[-0.1729, +0.0012]` ($p=0.0544$).
+  - 3-seed prediction-average ensemble (`fl-hrnet-3seed-avg` vs `fl-baseline-3seed-avg`): w/ outlier `-0.0401 mm` CI `[-0.1224, +0.0477]` ($p=0.3512$); w/o `005_3FL` `-0.0620 mm` CI `[-0.1379, +0.0202]` ($p=0.1292$).
+  - Mixed vs `fl-mambaout-3seed-avg`: `fl-mixed-mamba3-hrnet3` `-0.0065 mm` CI `[-0.0592, +0.0537]` w/ outlier, `-0.0240 mm` CI `[-0.0704, +0.0267]` w/o; `fl-mixed-all9` `+0.0082 mm` CI `[-0.0473, +0.0737]` w/ outlier, `-0.0078 mm` CI `[-0.0592, +0.0492]` w/o.
 
 
 

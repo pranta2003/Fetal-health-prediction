@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/pranta2003/Fetal-health-prediction/actions/workflows/check.yml"><img src="https://github.com/pranta2003/Fetal-health-prediction/actions/workflows/check.yml/badge.svg" alt="CI"></a>
-  <a href="work/docs/report/REPORT_NUMBERS.md"><img src="https://img.shields.io/badge/Report%20Numbers-286%20Verified-brightgreen" alt="Report Numbers"></a>
+  <a href="work/docs/report/REPORT_NUMBERS.md"><img src="https://img.shields.io/badge/Report%20Numbers-261%20Verified-brightgreen" alt="Report Numbers"></a>
   <a href="work/docs/report/PROOF_LOCATIONS.md"><img src="https://img.shields.io/badge/Proof%20Claims-0%20Missing-success" alt="Proof Claims"></a>
   <a href="work/pyproject.toml"><img src="https://img.shields.io/badge/Python-%3E%3D3.10-3776AB" alt="Python >=3.10"></a>
   <a href="work/requirements.txt"><img src="https://img.shields.io/badge/PyTorch-%3E%3D2.0.0-EE4C2C" alt="PyTorch >=2.0.0"></a>
@@ -123,7 +123,7 @@ All reported metrics are tracked in [`work/docs/results/RESULTS_LEDGER.md`](work
     ├── docs/
     │   ├── CLEANUP_PLAN.md        <- Audit trail for repo reorganization
     │   ├── report/
-    │   │   ├── REPORT_NUMBERS.json<- 286 machine-verified metrics
+    │   │   ├── REPORT_NUMBERS.json<- 261 machine-verified metrics
     │   │   ├── REPORT_NUMBERS.md  <- Markdown table of verified numbers
     │   │   └── PROOF_LOCATIONS.md <- Source-to-claim proof location index
     │   └── results/
@@ -170,7 +170,7 @@ pytest -v
 ### 5.3 Automated Verification of All Report Numbers
 Run the independent verification pipeline to validate every claim and number against raw source files:
 ```bash
-# Build the verified report numbers ledger (286 numbers)
+# Build the verified report numbers ledger (261 numbers)
 python scripts/56_build_report_numbers.py
 
 # Verify all numbers against disk files (asserts 0 errors)
