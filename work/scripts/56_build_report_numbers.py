@@ -2030,6 +2030,67 @@ def build_numbers():
             "source_sha256": femur_camp_sha,
         })
 
+    # Femur NME & Clinical Metrics (OOF re-inference)
+    nme_eval_path = "docs/results/femur_campaign/nme_eval/nme_summary.json"
+    nme_eval = load_json(nme_eval_path)
+    nme_eval_sha = get_sha256(nme_eval_path)
+    for run_id, label in [
+        ("fl-mambaout-3seed-avg", "Chosen Final: MambaOut-Tiny 3-seed ensemble (re-inference)"),
+        ("fl-baseline-3seed-avg", "Baseline EffNet-B4 3-seed ensemble (re-inference)"),
+    ]:
+        slug_clean = run_id.replace("-", "_")
+        a864 = nme_eval["runs"][run_id]["all_864"]
+        t348 = nme_eval["runs"][run_id]["official_test_348"]
+        for split_key, split_label, metrics_dict in [
+            ("all_864", "5-fold OOF re-inference, 864 images", a864),
+            ("test_348", "5-fold OOF re-inference, official-test subset 348 images", t348),
+        ]:
+            rows.append({
+                "id": f"femur_reinf_{slug_clean}_{split_key}_nme",
+                "field": "femur",
+                "system": 1,
+                "approach": label,
+                "protocol": split_label,
+                "metric": "FL NME",
+                "value": round(float(metrics_dict["nme_mean"]), 4),
+                "ci": None,
+                "source_file": nme_eval_path,
+                "script": "scripts/femur_nme_eval.py",
+                "notebook": "docs/FEMUR_COMPARISON.md",
+                "pr_commit": "0637529",
+                "source_sha256": nme_eval_sha,
+            })
+        rows.append({
+            "id": f"femur_reinf_{slug_clean}_within_2mm_pct",
+            "field": "femur",
+            "system": 1,
+            "approach": label,
+            "protocol": "5-fold OOF re-inference, 864 images",
+            "metric": "Within 2 mm (%)",
+            "value": round(float(a864["within_2mm_frac"]) * 100.0, 2),
+            "ci": None,
+            "source_file": nme_eval_path,
+            "script": "scripts/femur_nme_eval.py",
+            "notebook": "docs/FEMUR_COMPARISON.md",
+            "pr_commit": "0637529",
+            "source_sha256": nme_eval_sha,
+        })
+        rows.append({
+            "id": f"femur_reinf_{slug_clean}_pct_err_mean",
+            "field": "femur",
+            "system": 1,
+            "approach": label,
+            "protocol": "5-fold OOF re-inference, 864 images",
+            "metric": "FL % Error (Mean)",
+            "value": round(float(a864["pct_err_mean"]), 2),
+            "ci": None,
+            "source_file": nme_eval_path,
+            "script": "scripts/femur_nme_eval.py",
+            "notebook": "docs/FEMUR_COMPARISON.md",
+            "pr_commit": "0637529",
+            "source_sha256": nme_eval_sha,
+        })
+
     # Head Landmark test results
     head_path = "docs/results/head_landmark/head_landmark_results.json"
     head_data = load_json(head_path)

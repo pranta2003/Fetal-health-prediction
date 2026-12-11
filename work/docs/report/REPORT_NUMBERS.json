@@ -3711,7 +3711,7 @@
     "script": "scripts/femur_eval_campaign.py",
     "notebook": "docs/FEMUR_FINAL.md",
     "pr_commit": "01d7e9e",
-    "source_sha256": "63849e77e1557cc2046b3c438811447b3f7052ae1edd2db94c025f2136c20173"
+    "source_sha256": "93c4b19c11d05f83bc5a2c705756efd2525b5f2223e73e6d7f3e7cb204e2eb54"
   },
   {
     "id": "femur_cv_fl_baseline_3seed_avg_fl_mae_without_outlier",
@@ -3726,7 +3726,7 @@
     "script": "scripts/femur_eval_campaign.py",
     "notebook": "docs/FEMUR_FINAL.md",
     "pr_commit": "01d7e9e",
-    "source_sha256": "63849e77e1557cc2046b3c438811447b3f7052ae1edd2db94c025f2136c20173"
+    "source_sha256": "93c4b19c11d05f83bc5a2c705756efd2525b5f2223e73e6d7f3e7cb204e2eb54"
   },
   {
     "id": "femur_cv_fl_mambaout_3seed_avg_fl_mae_with_outlier",
@@ -3741,7 +3741,7 @@
     "script": "scripts/femur_eval_campaign.py",
     "notebook": "docs/FEMUR_FINAL.md",
     "pr_commit": "01d7e9e",
-    "source_sha256": "63849e77e1557cc2046b3c438811447b3f7052ae1edd2db94c025f2136c20173"
+    "source_sha256": "93c4b19c11d05f83bc5a2c705756efd2525b5f2223e73e6d7f3e7cb204e2eb54"
   },
   {
     "id": "femur_cv_fl_mambaout_3seed_avg_fl_mae_without_outlier",
@@ -3756,7 +3756,7 @@
     "script": "scripts/femur_eval_campaign.py",
     "notebook": "docs/FEMUR_FINAL.md",
     "pr_commit": "01d7e9e",
-    "source_sha256": "63849e77e1557cc2046b3c438811447b3f7052ae1edd2db94c025f2136c20173"
+    "source_sha256": "93c4b19c11d05f83bc5a2c705756efd2525b5f2223e73e6d7f3e7cb204e2eb54"
   },
   {
     "id": "femur_cv_fl_hrnet_3seed_avg_fl_mae_with_outlier",
@@ -3771,7 +3771,7 @@
     "script": "scripts/femur_eval_campaign.py",
     "notebook": "docs/FEMUR_FINAL.md",
     "pr_commit": "01d7e9e",
-    "source_sha256": "63849e77e1557cc2046b3c438811447b3f7052ae1edd2db94c025f2136c20173"
+    "source_sha256": "93c4b19c11d05f83bc5a2c705756efd2525b5f2223e73e6d7f3e7cb204e2eb54"
   },
   {
     "id": "femur_cv_fl_hrnet_3seed_avg_fl_mae_without_outlier",
@@ -3786,7 +3786,7 @@
     "script": "scripts/femur_eval_campaign.py",
     "notebook": "docs/FEMUR_FINAL.md",
     "pr_commit": "01d7e9e",
-    "source_sha256": "63849e77e1557cc2046b3c438811447b3f7052ae1edd2db94c025f2136c20173"
+    "source_sha256": "93c4b19c11d05f83bc5a2c705756efd2525b5f2223e73e6d7f3e7cb204e2eb54"
   },
   {
     "id": "femur_cv_fl_mixed_mamba3_hrnet3_fl_mae_with_outlier",
@@ -3801,7 +3801,7 @@
     "script": "scripts/femur_eval_campaign.py",
     "notebook": "docs/FEMUR_FINAL.md",
     "pr_commit": "01d7e9e",
-    "source_sha256": "63849e77e1557cc2046b3c438811447b3f7052ae1edd2db94c025f2136c20173"
+    "source_sha256": "93c4b19c11d05f83bc5a2c705756efd2525b5f2223e73e6d7f3e7cb204e2eb54"
   },
   {
     "id": "femur_cv_fl_mixed_mamba3_hrnet3_fl_mae_without_outlier",
@@ -3816,7 +3816,7 @@
     "script": "scripts/femur_eval_campaign.py",
     "notebook": "docs/FEMUR_FINAL.md",
     "pr_commit": "01d7e9e",
-    "source_sha256": "63849e77e1557cc2046b3c438811447b3f7052ae1edd2db94c025f2136c20173"
+    "source_sha256": "93c4b19c11d05f83bc5a2c705756efd2525b5f2223e73e6d7f3e7cb204e2eb54"
   },
   {
     "id": "femur_cv_fl_mixed_all9_fl_mae_with_outlier",
@@ -3831,7 +3831,7 @@
     "script": "scripts/femur_eval_campaign.py",
     "notebook": "docs/FEMUR_FINAL.md",
     "pr_commit": "01d7e9e",
-    "source_sha256": "63849e77e1557cc2046b3c438811447b3f7052ae1edd2db94c025f2136c20173"
+    "source_sha256": "93c4b19c11d05f83bc5a2c705756efd2525b5f2223e73e6d7f3e7cb204e2eb54"
   },
   {
     "id": "femur_cv_fl_mixed_all9_fl_mae_without_outlier",
@@ -3846,7 +3846,127 @@
     "script": "scripts/femur_eval_campaign.py",
     "notebook": "docs/FEMUR_FINAL.md",
     "pr_commit": "01d7e9e",
-    "source_sha256": "63849e77e1557cc2046b3c438811447b3f7052ae1edd2db94c025f2136c20173"
+    "source_sha256": "93c4b19c11d05f83bc5a2c705756efd2525b5f2223e73e6d7f3e7cb204e2eb54"
+  },
+  {
+    "id": "femur_reinf_fl_mambaout_3seed_avg_all_864_nme",
+    "field": "femur",
+    "system": 1,
+    "approach": "Chosen Final: MambaOut-Tiny 3-seed ensemble (re-inference)",
+    "protocol": "5-fold OOF re-inference, 864 images",
+    "metric": "FL NME",
+    "value": 0.0289,
+    "ci": null,
+    "source_file": "docs/results/femur_campaign/nme_eval/nme_summary.json",
+    "script": "scripts/femur_nme_eval.py",
+    "notebook": "docs/FEMUR_COMPARISON.md",
+    "pr_commit": "0637529",
+    "source_sha256": "958fab41390c457cb69a4b6d7170a494fc7675395c162522fb23fdca714418b1"
+  },
+  {
+    "id": "femur_reinf_fl_mambaout_3seed_avg_test_348_nme",
+    "field": "femur",
+    "system": 1,
+    "approach": "Chosen Final: MambaOut-Tiny 3-seed ensemble (re-inference)",
+    "protocol": "5-fold OOF re-inference, official-test subset 348 images",
+    "metric": "FL NME",
+    "value": 0.0268,
+    "ci": null,
+    "source_file": "docs/results/femur_campaign/nme_eval/nme_summary.json",
+    "script": "scripts/femur_nme_eval.py",
+    "notebook": "docs/FEMUR_COMPARISON.md",
+    "pr_commit": "0637529",
+    "source_sha256": "958fab41390c457cb69a4b6d7170a494fc7675395c162522fb23fdca714418b1"
+  },
+  {
+    "id": "femur_reinf_fl_mambaout_3seed_avg_within_2mm_pct",
+    "field": "femur",
+    "system": 1,
+    "approach": "Chosen Final: MambaOut-Tiny 3-seed ensemble (re-inference)",
+    "protocol": "5-fold OOF re-inference, 864 images",
+    "metric": "Within 2 mm (%)",
+    "value": 91.78,
+    "ci": null,
+    "source_file": "docs/results/femur_campaign/nme_eval/nme_summary.json",
+    "script": "scripts/femur_nme_eval.py",
+    "notebook": "docs/FEMUR_COMPARISON.md",
+    "pr_commit": "0637529",
+    "source_sha256": "958fab41390c457cb69a4b6d7170a494fc7675395c162522fb23fdca714418b1"
+  },
+  {
+    "id": "femur_reinf_fl_mambaout_3seed_avg_pct_err_mean",
+    "field": "femur",
+    "system": 1,
+    "approach": "Chosen Final: MambaOut-Tiny 3-seed ensemble (re-inference)",
+    "protocol": "5-fold OOF re-inference, 864 images",
+    "metric": "FL % Error (Mean)",
+    "value": 2.37,
+    "ci": null,
+    "source_file": "docs/results/femur_campaign/nme_eval/nme_summary.json",
+    "script": "scripts/femur_nme_eval.py",
+    "notebook": "docs/FEMUR_COMPARISON.md",
+    "pr_commit": "0637529",
+    "source_sha256": "958fab41390c457cb69a4b6d7170a494fc7675395c162522fb23fdca714418b1"
+  },
+  {
+    "id": "femur_reinf_fl_baseline_3seed_avg_all_864_nme",
+    "field": "femur",
+    "system": 1,
+    "approach": "Baseline EffNet-B4 3-seed ensemble (re-inference)",
+    "protocol": "5-fold OOF re-inference, 864 images",
+    "metric": "FL NME",
+    "value": 0.0309,
+    "ci": null,
+    "source_file": "docs/results/femur_campaign/nme_eval/nme_summary.json",
+    "script": "scripts/femur_nme_eval.py",
+    "notebook": "docs/FEMUR_COMPARISON.md",
+    "pr_commit": "0637529",
+    "source_sha256": "958fab41390c457cb69a4b6d7170a494fc7675395c162522fb23fdca714418b1"
+  },
+  {
+    "id": "femur_reinf_fl_baseline_3seed_avg_test_348_nme",
+    "field": "femur",
+    "system": 1,
+    "approach": "Baseline EffNet-B4 3-seed ensemble (re-inference)",
+    "protocol": "5-fold OOF re-inference, official-test subset 348 images",
+    "metric": "FL NME",
+    "value": 0.0301,
+    "ci": null,
+    "source_file": "docs/results/femur_campaign/nme_eval/nme_summary.json",
+    "script": "scripts/femur_nme_eval.py",
+    "notebook": "docs/FEMUR_COMPARISON.md",
+    "pr_commit": "0637529",
+    "source_sha256": "958fab41390c457cb69a4b6d7170a494fc7675395c162522fb23fdca714418b1"
+  },
+  {
+    "id": "femur_reinf_fl_baseline_3seed_avg_within_2mm_pct",
+    "field": "femur",
+    "system": 1,
+    "approach": "Baseline EffNet-B4 3-seed ensemble (re-inference)",
+    "protocol": "5-fold OOF re-inference, 864 images",
+    "metric": "Within 2 mm (%)",
+    "value": 90.62,
+    "ci": null,
+    "source_file": "docs/results/femur_campaign/nme_eval/nme_summary.json",
+    "script": "scripts/femur_nme_eval.py",
+    "notebook": "docs/FEMUR_COMPARISON.md",
+    "pr_commit": "0637529",
+    "source_sha256": "958fab41390c457cb69a4b6d7170a494fc7675395c162522fb23fdca714418b1"
+  },
+  {
+    "id": "femur_reinf_fl_baseline_3seed_avg_pct_err_mean",
+    "field": "femur",
+    "system": 1,
+    "approach": "Baseline EffNet-B4 3-seed ensemble (re-inference)",
+    "protocol": "5-fold OOF re-inference, 864 images",
+    "metric": "FL % Error (Mean)",
+    "value": 2.65,
+    "ci": null,
+    "source_file": "docs/results/femur_campaign/nme_eval/nme_summary.json",
+    "script": "scripts/femur_nme_eval.py",
+    "notebook": "docs/FEMUR_COMPARISON.md",
+    "pr_commit": "0637529",
+    "source_sha256": "958fab41390c457cb69a4b6d7170a494fc7675395c162522fb23fdca714418b1"
   },
   {
     "id": "head_landmark_ensemble_bpd_nme",

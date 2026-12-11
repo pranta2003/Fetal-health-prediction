@@ -4,6 +4,17 @@ Newest entries appear at the top. Every metric cites its source file path in the
 
 ---
 
+## 2026-12-11 — Femur NME Comparison vs Dataset Authors, Tail Analysis & Failure-Fix Audit
+
+- **Split Check (`work/docs/FEMUR_COMPARISON.md`, `work/docs/FEMUR_STATUS.md`)**: Confirmed `femur_dataset.py` (`516 train / 348 test` = `864`) is the exact official `Femur_Train.csv` / `Femur_Test.csv` (`533/362` = `895`) minus `31` uncalibrated images without `px_to_mm_rate` (`14` UCL train, `14` UCL test, `3` FP train); AC test `n=147` vs authors' `n=161` is the same `14` uncalibrated UCL test images.
+- **Femur NME & Clinical Metrics (`work/docs/results/femur_campaign/nme_eval/nme_summary.json`, `tail_analysis.md`, `worst_failures_6.png`, re-inference on Kaggle GPU `fl-nme-oof-eval`)**:
+  - `fl-mambaout-3seed-avg`: NME **`0.0289 +- 0.0888`** (med `0.0149`) all `864`, **`0.0268 +- 0.0877`** (med `0.0149`) official-test `348` vs BiometryNet M-C -> M-C **`0.03 +- 0.09`**; `% error`: **`2.37%` mean / `1.22%` med**; within `1/2/3 mm`: **`78.01% / 91.78% / 95.14%`**; Bland-Altman: **`+0.1376 mm [-3.2523, +3.5275]`** (`+0.56% [-9.97%, +11.10%]`).
+  - `fl-baseline-3seed-avg`: NME **`0.0309 +- 0.0928`** (med `0.0153`) all `864`, **`0.0301 +- 0.1012`** (med `0.0147`) official-test `348`.
+- **Offline Failure-Fix Variants**: `mask_only` (worsened `114_FL.jpeg` by `+1.3722 mm` in `s44`) and `joint_range_only` (max worse `+67.17 mm`) both failed the `<= 1 mm` keep rule and were **rejected**.
+- **Official-Protocol Run (`516` train -> `348` test, 3 seeds)**: Estimated at ~`9.2 min` (`0.15 h`) per seed, **~`28 min` (`0.46 h`) total**; awaiting approval before pushing.
+
+---
+
 ## 2026-12-10 — Femur Campaign CLOSED (`fl-mambaout-3seed-avg` Chosen)
 
 - **HRNet `s43`/`s44` Archived (`work/docs/results/femur_campaign/`)**: `fl-hrnet-s43` `1.0562 mm` w/ outlier (`0.9235 mm` w/o `005_3FL`, `115.62 mm` outlier failure, `5,388.8 s`); `fl-hrnet-s44` `0.8681 mm` w/ outlier (`0.8676 mm` w/o, `7,367.2 s`); `fl-hrnet-3seed-avg` `0.9339 mm` (`0.8885 mm` w/o).
