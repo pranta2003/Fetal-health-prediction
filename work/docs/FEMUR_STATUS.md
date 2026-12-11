@@ -8,7 +8,7 @@
 ## 1. Dataset, Calibration & Split Integrity
 
 - **Datasets**: FP (`C:\fetal-data\FP\annotations\Femur.csv`, `Femur_Train.csv`, `Femur_Test.csv`) + UCL (`C:\fetal-data\UCL\annotations\px_to_mm\Femur.csv`, excluding patient `125` per AC convention). Packaged for Kaggle in `C:\fetal-data\kaggle_femur_dataset\femur_data.zip`.
-- **Total Calibrated Images**: **864 images** across **658 patients** (3 uncalibrated FP images with `NaN` `px_to_mm_rate` dropped by `build_femur_data(drop_missing_rate=True)` in [src/fetal/data/femur_dataset.py](file:///C:/fetal-github-clone/work/src/fetal/data/femur_dataset.py)).
+- **Total Calibrated Images**: **864 images** across **658 patients** (exact official `Femur_Train.csv` / `Femur_Test.csv` `533 train / 362 test` = `895` images minus **31 uncalibrated images** without `px_to_mm_rate`: `14` UCL train + `14` UCL test absent from `UCL/annotations/px_to_mm/`, and `3` FP train images `Patient00888_Plane5_1_of_1.png`, `Patient01319_Plane5_1_of_1.png`, `Patient01423_Plane5_1_of_1.png` with `NaN` `px_to_mm_rate` dropped by `build_femur_data(drop_missing_rate=True)` in [src/fetal/data/femur_dataset.py](file:///C:/fetal-github-clone/work/src/fetal/data/femur_dataset.py)).
   - **Official Train**: **516 images** across **392 patients** (`434` FP + `82` UCL).
   - **Official Test**: **348 images** across **266 patients** (`323` FP / `261` patients + `25` UCL / `5` patients).
   - **Train vs Test Patient Overlap**: **0 patients**.

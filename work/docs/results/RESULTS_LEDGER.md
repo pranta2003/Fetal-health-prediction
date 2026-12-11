@@ -322,6 +322,10 @@ Audit of ground-truth reference definitions across ladder rows from `docs/result
   - 3-seed prediction-average ensemble (`fl-mambaout-3seed-avg` vs `fl-baseline-3seed-avg`): w/ outlier `-0.0922 mm` CI `[-0.1870, -0.0093]` ($p=0.0296$); w/o `005_3FL` `-0.0791 mm` CI `[-0.1729, +0.0012]` ($p=0.0544$).
   - 3-seed prediction-average ensemble (`fl-hrnet-3seed-avg` vs `fl-baseline-3seed-avg`): w/ outlier `-0.0401 mm` CI `[-0.1224, +0.0477]` ($p=0.3512$); w/o `005_3FL` `-0.0620 mm` CI `[-0.1379, +0.0202]` ($p=0.1292$).
   - Mixed vs `fl-mambaout-3seed-avg`: `fl-mixed-mamba3-hrnet3` `-0.0065 mm` CI `[-0.0592, +0.0537]` w/ outlier, `-0.0240 mm` CI `[-0.0704, +0.0267]` w/o; `fl-mixed-all9` `+0.0082 mm` CI `[-0.0473, +0.0737]` w/ outlier, `-0.0078 mm` CI `[-0.0592, +0.0492]` w/o.
+- **Authors' NME & Clinical Comparison (`docs/FEMUR_COMPARISON.md`, `docs/results/femur_campaign/nme_eval/nme_summary.json`, re-inference)**:
+  - `fl-mambaout-3seed-avg` (all 864): NME `0.0289 +- 0.0888` (med `0.0149`), `% err` `2.37%` (med `1.22%`), within `1/2/3 mm` `78.01% / 91.78% / 95.14%`, Bland-Altman `+0.1376 mm [-3.2523, +3.5275]`; official-test `348`: NME `0.0268 +- 0.0877` (vs BiometryNet M-C -> M-C `0.03 +- 0.09`).
+  - `fl-baseline-3seed-avg` (all 864): NME `0.0309 +- 0.0928` (med `0.0153`), `% err` `2.65%` (med `1.32%`), within `2 mm` `90.6%`; official-test `348`: NME `0.0301 +- 0.1012`.
+  - Offline decoding variants (`mask_only`, `joint_range_only`) rejected (`> 1 mm` worst-case degradation).
 
 
 
