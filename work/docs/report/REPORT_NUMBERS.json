@@ -3861,7 +3861,7 @@
     "script": "scripts/femur_nme_eval.py",
     "notebook": "docs/FEMUR_COMPARISON.md",
     "pr_commit": "0637529",
-    "source_sha256": "958fab41390c457cb69a4b6d7170a494fc7675395c162522fb23fdca714418b1"
+    "source_sha256": "b884a7377c65b6f6dc269ed16853d8c4adeb6f1354065675b51c05ee3df95dd3"
   },
   {
     "id": "femur_reinf_fl_mambaout_3seed_avg_test_348_nme",
@@ -3876,7 +3876,7 @@
     "script": "scripts/femur_nme_eval.py",
     "notebook": "docs/FEMUR_COMPARISON.md",
     "pr_commit": "0637529",
-    "source_sha256": "958fab41390c457cb69a4b6d7170a494fc7675395c162522fb23fdca714418b1"
+    "source_sha256": "b884a7377c65b6f6dc269ed16853d8c4adeb6f1354065675b51c05ee3df95dd3"
   },
   {
     "id": "femur_reinf_fl_mambaout_3seed_avg_within_2mm_pct",
@@ -3891,7 +3891,7 @@
     "script": "scripts/femur_nme_eval.py",
     "notebook": "docs/FEMUR_COMPARISON.md",
     "pr_commit": "0637529",
-    "source_sha256": "958fab41390c457cb69a4b6d7170a494fc7675395c162522fb23fdca714418b1"
+    "source_sha256": "b884a7377c65b6f6dc269ed16853d8c4adeb6f1354065675b51c05ee3df95dd3"
   },
   {
     "id": "femur_reinf_fl_mambaout_3seed_avg_pct_err_mean",
@@ -3906,7 +3906,7 @@
     "script": "scripts/femur_nme_eval.py",
     "notebook": "docs/FEMUR_COMPARISON.md",
     "pr_commit": "0637529",
-    "source_sha256": "958fab41390c457cb69a4b6d7170a494fc7675395c162522fb23fdca714418b1"
+    "source_sha256": "b884a7377c65b6f6dc269ed16853d8c4adeb6f1354065675b51c05ee3df95dd3"
   },
   {
     "id": "femur_reinf_fl_baseline_3seed_avg_all_864_nme",
@@ -3921,7 +3921,7 @@
     "script": "scripts/femur_nme_eval.py",
     "notebook": "docs/FEMUR_COMPARISON.md",
     "pr_commit": "0637529",
-    "source_sha256": "958fab41390c457cb69a4b6d7170a494fc7675395c162522fb23fdca714418b1"
+    "source_sha256": "b884a7377c65b6f6dc269ed16853d8c4adeb6f1354065675b51c05ee3df95dd3"
   },
   {
     "id": "femur_reinf_fl_baseline_3seed_avg_test_348_nme",
@@ -3936,7 +3936,7 @@
     "script": "scripts/femur_nme_eval.py",
     "notebook": "docs/FEMUR_COMPARISON.md",
     "pr_commit": "0637529",
-    "source_sha256": "958fab41390c457cb69a4b6d7170a494fc7675395c162522fb23fdca714418b1"
+    "source_sha256": "b884a7377c65b6f6dc269ed16853d8c4adeb6f1354065675b51c05ee3df95dd3"
   },
   {
     "id": "femur_reinf_fl_baseline_3seed_avg_within_2mm_pct",
@@ -3951,7 +3951,7 @@
     "script": "scripts/femur_nme_eval.py",
     "notebook": "docs/FEMUR_COMPARISON.md",
     "pr_commit": "0637529",
-    "source_sha256": "958fab41390c457cb69a4b6d7170a494fc7675395c162522fb23fdca714418b1"
+    "source_sha256": "b884a7377c65b6f6dc269ed16853d8c4adeb6f1354065675b51c05ee3df95dd3"
   },
   {
     "id": "femur_reinf_fl_baseline_3seed_avg_pct_err_mean",
@@ -3966,7 +3966,7 @@
     "script": "scripts/femur_nme_eval.py",
     "notebook": "docs/FEMUR_COMPARISON.md",
     "pr_commit": "0637529",
-    "source_sha256": "958fab41390c457cb69a4b6d7170a494fc7675395c162522fb23fdca714418b1"
+    "source_sha256": "b884a7377c65b6f6dc269ed16853d8c4adeb6f1354065675b51c05ee3df95dd3"
   },
   {
     "id": "head_landmark_ensemble_bpd_nme",

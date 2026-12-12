@@ -504,6 +504,115 @@ def femur_heatmap_loss(
     return js + bce
 
 
+def femur_linehead_loss(
+    logits: torch.Tensor,
+    gt_pts: torch.Tensor,
+    S: int,
+    sigma: float = 4.0,
+    line_sigma: float = config.FEMUR_LINE_SIGMA,
+    line_weight: float = config.FEMUR_LINE_LOSS_WEIGHT,
+) -> torch.Tensor:
+    """Joint loss for 2-channel model: endpoint heatmap loss + fixed-weight BCE/Dice line mask loss."""
+    assert logits.shape[1] == 2, f"Expected 2 channels (heatmap, line_mask), got {logits.shape[1]}"
+    hm_loss = femur_heatmap_loss(logits[:, 0:1], gt_pts, S=S, sigma=sigma)
+
+    scaled_line_sigma = line_sigma * S / 384.0
+    line_target = generate_femur_boneline(gt_pts, S=S, sigma=scaled_line_sigma)
+    line_logits = logits[:, 1:2]
+    bce = F.binary_cross_entropy_with_logits(line_logits, line_target)
+
+    probs = torch.sigmoid(line_logits.float())
+    inter = (probs * line_target).sum(dim=(1, 2, 3))
+    denom = probs.sum(dim=(1, 2, 3)) + line_target.sum(dim=(1, 2, 3)) + 1e-6
+    dice = (1.0 - (2.0 * inter + 1e-6) / denom).mean()
+    return hm_loss + line_weight * (0.5 * bce + 0.5 * dice)
+
+
+def decode_femur_line_peaks(
+    hm_logits: torch.Tensor,
+    line_logits: torch.Tensor,
+    scales: torch.Tensor | list[float],
+    px_to_mm_rates: torch.Tensor | list[float],
+    top_k: int = config.FEMUR_LINE_TOP_K,
+    min_fl_mm: float = config.FEMUR_PLAUSIBLE_FL_MIN_MM,
+    max_fl_mm: float = config.FEMUR_PLAUSIBLE_FL_MAX_MM,
+    k: int = 9,
+    r: int = 8,
+    min_dist: float = 8.0,
+    n_samples: int = 32,
+) -> torch.Tensor:
+    """Decode endpoint pair using top-K heatmap peaks scored by mean(peak) * mean(line_mask along segment)."""
+    B, C, H, W = hm_logits.shape
+    assert C == 1 and line_logits.shape == (B, 1, H, W)
+
+    prob_hm = torch.softmax(hm_logits.float().reshape(B, -1), dim=-1).reshape(B, 1, H, W)
+    prob_line = torch.sigmoid(line_logits.float())
+    hmax = F.max_pool2d(prob_hm, kernel_size=k, stride=1, padding=k // 2)
+    peaks_mask = prob_hm == hmax
+    ts = torch.linspace(0.0, 1.0, steps=n_samples, device=hm_logits.device, dtype=torch.float32)
+
+    batch_pts = []
+    for b in range(B):
+        p_b = prob_hm[b, 0]
+        l_b = prob_line[b, 0]
+        sc = float(scales[b])
+        mmpp = float(px_to_mm_rates[b])
+        coords = torch.nonzero(peaks_mask[b, 0])  # (N, 2) in (y, x)
+
+        chosen = None
+        if len(coords) >= 2:
+            vals = p_b[coords[:, 0], coords[:, 1]]
+            k_sel = min(len(coords), top_k)
+            top_idx = torch.topk(vals, k_sel).indices
+            top_coords = coords[top_idx]
+            top_vals = vals[top_idx]
+
+            best_score = -1.0
+            best_pair = None
+            for i in range(k_sel):
+                for j in range(i + 1, k_sel):
+                    y1, x1 = float(top_coords[i, 0]), float(top_coords[i, 1])
+                    y2, x2 = float(top_coords[j, 0]), float(top_coords[j, 1])
+                    dist_lb = float((torch.tensor(x2 - x1) ** 2 + torch.tensor(y2 - y1) ** 2).sqrt().item())
+                    if dist_lb < min_dist:
+                        continue
+                    fl_mm = (dist_lb / max(sc, 1e-6)) * mmpp
+                    if not (min_fl_mm <= fl_mm <= max_fl_mm):
+                        continue
+                    # Sample line-mask values along the segment [p_i, p_j]
+                    xs = torch.clamp(torch.round(x1 + ts * (x2 - x1)).long(), 0, W - 1)
+                    ys = torch.clamp(torch.round(y1 + ts * (y2 - y1)).long(), 0, H - 1)
+                    mean_line = float(l_b[ys, xs].mean().item())
+                    mean_peak = 0.5 * float(top_vals[i].item() + top_vals[j].item())
+                    score = mean_peak * mean_line
+                    if score > best_score:
+                        best_score = score
+                        best_pair = [top_coords[i], top_coords[j]]
+            if best_pair is not None:
+                chosen = best_pair
+
+        if chosen is None:
+            pts_fallback = decode_femur_peaks(hm_logits[b : b + 1], S=H, k=k, r=r, min_dist=min_dist)[0]
+            batch_pts.append(pts_fallback)
+            continue
+
+        refined = []
+        for cy, cx in chosen:
+            cy_i, cx_i = int(cy), int(cx)
+            y_min, y_max = max(0, cy_i - r), min(H, cy_i + r + 1)
+            x_min, x_max = max(0, cx_i - r), min(W, cx_i + r + 1)
+            win = p_b[y_min:y_max, x_min:x_max]
+            w_sum = win.sum() + 1e-12
+            wx = torch.arange(x_min, x_max, dtype=torch.float32, device=p_b.device)
+            wy = torch.arange(y_min, y_max, dtype=torch.float32, device=p_b.device)
+            sub_x = (win.sum(0) * wx).sum() / w_sum
+            sub_y = (win.sum(1) * wy).sum() / w_sum
+            refined.append(torch.stack([sub_x, sub_y]))
+        batch_pts.append(torch.stack(refined))
+
+    return torch.stack(batch_pts)
+
+
 @torch.no_grad()
 def predict_femur_batch(
     model: nn.Module,
