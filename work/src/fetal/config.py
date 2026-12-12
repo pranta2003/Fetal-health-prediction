@@ -107,3 +107,10 @@ else:
 
 NUM_WORKERS = _env_cfg.get("num_workers_win", 0) if IS_WIN else _env_cfg.get("num_workers_posix", 2)
 SMOKE = os.environ.get("AC_SMOKE") == "1"
+
+# Femur auxiliary line-mask head & pair-scoring decoder (pre-specified, not tuned on OOF)
+FEMUR_LINE_SIGMA: float = 3.0
+FEMUR_LINE_LOSS_WEIGHT: float = 1.0
+FEMUR_LINE_TOP_K: int = 6
+FEMUR_PLAUSIBLE_FL_MIN_MM: float = 5.0
+FEMUR_PLAUSIBLE_FL_MAX_MM: float = 90.0
