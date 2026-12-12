@@ -112,7 +112,7 @@ def build_official_kernel(
         "enable_gpu": True,
         "enable_internet": True,
         "accelerator": "gpu",
-        "machine_shape": "NvidiaTeslaP100",
+        "machine_shape": "NvidiaTeslaT4",
         "dataset_sources": [
             "prantakumerpandit390/fetal-femur-eval-data",
             "prantakumerpandit390/fetal-code-snapshot",
