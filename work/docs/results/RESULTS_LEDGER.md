@@ -326,6 +326,8 @@ Audit of ground-truth reference definitions across ladder rows from `docs/result
   - `fl-mambaout-3seed-avg` (all 864): NME `0.0289 +- 0.0888` (med `0.0149`), `% err` `2.37%` (med `1.22%`), within `1/2/3 mm` `78.01% / 91.78% / 95.14%`, Bland-Altman `+0.1376 mm [-3.2523, +3.5275]`; official-test `348`: NME `0.0268 +- 0.0877` (vs BiometryNet M-C -> M-C `0.03 +- 0.09`).
   - `fl-baseline-3seed-avg` (all 864): NME `0.0309 +- 0.0928` (med `0.0153`), `% err` `2.65%` (med `1.32%`), within `2 mm` `90.6%`; official-test `348`: NME `0.0301 +- 0.1012`.
   - Offline decoding variants (`mask_only`, `joint_range_only`) rejected (`> 1 mm` worst-case degradation).
+- **Official-Protocol (`516 -> 348`, `docs/results/femur_campaign/official_protocol/official_summary.json`)**: `D1` 3-seed NME `0.0334 +- 0.1021` (med `0.0159`), MAE `0.9953 mm`, `>0.25=7`; `s42/43/44` NME `0.0315 / 0.0404 / 0.0331`; seed-disagreement flag at `q=90%` (`0.0233`) keeps `278/348` (`79.89%`), NME `0.0179`, `>0.25=1`.
+- **Line-Head `s42` Pilot (`docs/results/femur_campaign/fl-mambaout-linehead-s42/linehead_s42_eval.json`)**: `LineDecode` NME `0.0295 +- 0.1003`, MAE `1.2002 mm`, `>0.25=11` (**FAILS**); `OrigDecode` NME `0.0290 +- 0.0962`, MAE `0.8668 mm`, `>0.25=10` (post-hoc confirmation `s43`/`s44` queued/pending).
 
 
 
