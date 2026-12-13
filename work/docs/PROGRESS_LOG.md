@@ -4,6 +4,17 @@ Newest entries appear at the top. Every metric cites its source file path in the
 
 ---
 
+## 2026-12-13 — Official-Protocol 348-Test Confirmation & Line-Head `s42` Pilot
+
+- **Official-Protocol (`516` train -> `348` test, seeds `42, 43, 44`, `work/docs/results/femur_campaign/official_protocol/official_summary.json`)**:
+  - `D1` 3-seed ensemble: NME **`0.0334 +- 0.1021`** (med `0.0159`), `>0.1=15`, `>0.25=7`, `>0.5=5`, MAE **`0.9953 mm`**, `% err` `2.42%`, within `1/2/3 mm`: `74.7% / 91.4% / 93.7%` vs BiometryNet M-C -> M-C **`0.03 +- 0.09`** (`362` images). (`D3` logits avg: `0.0300 +- 0.1021`, `0.9308 mm`).
+  - **Seed-Disagreement Flag Confirmation**: Thresholds fixed on `516` train-side OOF applied to `348` test: `q=95%` (`0.0371`) keeps `315/348` (`90.52%`), MAE `0.7574 mm`, NME `0.0241`, `>0.25=3`; `q=90%` (`0.0233`) keeps `278/348` (`79.89%`), MAE `0.7493 mm`, NME **`0.0179`**, `>0.25=1`.
+- **Line-Head `s42` Pilot (`864` OOF, `work/docs/results/femur_campaign/fl-mambaout-linehead-s42/linehead_s42_eval.json`)**:
+  - `LineDecode`: NME `0.0295 +- 0.1003`, `>0.25=11`, MAE `1.2002 mm` (`+0.1811 mm` vs `MambaOut s42`, **FAILS** pre-specified rule; shortens segment by `-0.3568 mm` signed err, `19` imgs `|diff|>3 mm`).
+  - `OrigDecode` (post-hoc finding): NME **`0.0290 +- 0.0962`**, `>0.25=10`, MAE **`0.8668 mm`** (`-0.1524 mm` CI `[-0.2857, -0.0296]`, NME `-0.0041` CI `[-0.0078, -0.0009]`). `fl-mambaout-linehead-s43` pushed (`QUEUED`; `s44` blocked by 2-GPU-session cap) for post-hoc confirmation.
+
+---
+
 ## 2026-12-11 — Femur NME Comparison vs Dataset Authors, Tail Analysis & Failure-Fix Audit
 
 - **Split Check (`work/docs/FEMUR_COMPARISON.md`, `work/docs/FEMUR_STATUS.md`)**: Confirmed `femur_dataset.py` (`516 train / 348 test` = `864`) is the exact official `Femur_Train.csv` / `Femur_Test.csv` (`533/362` = `895`) minus `31` uncalibrated images without `px_to_mm_rate` (`14` UCL train, `14` UCL test, `3` FP train); AC test `n=147` vs authors' `n=161` is the same `14` uncalibrated UCL test images.

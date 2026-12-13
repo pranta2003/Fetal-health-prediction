@@ -2091,6 +2091,61 @@ def build_numbers():
             "source_sha256": nme_eval_sha,
         })
 
+    # Femur Official-Protocol 348 Test (D1 3-seed MambaOut)
+    off_path = "docs/results/femur_campaign/official_protocol/official_summary.json"
+    off_data = load_json(off_path)
+    off_sha = get_sha256(off_path)
+    off_d1 = off_data["decoders_348"]["D1_mean_3mamba"]["all_348"]
+    for m_id, m_name, val in [
+        ("femur_official_3seed_d1_nme", "FL NME", round(float(off_d1["nme_mean"]), 4)),
+        ("femur_official_3seed_d1_mae", "FL MAE", round(float(off_d1["fl_mae_mm"]), 4)),
+    ]:
+        rows.append({
+            "id": m_id,
+            "field": "femur",
+            "system": 1,
+            "approach": "MambaOut-Tiny 3-seed official protocol (D1)",
+            "protocol": "Official Train (516) -> Official Test (348), 266 patients",
+            "metric": m_name,
+            "value": val,
+            "ci": None,
+            "source_file": off_path,
+            "script": "scripts/femur_prompt17_eval.py",
+            "notebook": "docs/FEMUR_COMPARISON.md",
+            "pr_commit": "22d32c5",
+            "source_sha256": off_sha,
+        })
+
+    # Femur Line-Head s42 Pilot (LineDecode vs OrigDecode)
+    lh42_path = "docs/results/femur_campaign/fl-mambaout-linehead-s42/linehead_s42_eval.json"
+    lh42_data = load_json(lh42_path)
+    lh42_sha = get_sha256(lh42_path)
+    for dec_key, dec_label in [
+        ("LineHead_s42_LineDecode", "Line-Head MambaOut s42 (LineDecode)"),
+        ("LineHead_s42_OrigDecode", "Line-Head MambaOut s42 (OrigDecode, post-hoc)"),
+    ]:
+        dm = lh42_data["metrics"][dec_key]
+        slug_d = dec_key.lower()
+        for m_suf, m_name, val in [
+            ("nme", "FL NME", round(float(dm["nme_mean"]), 4)),
+            ("mae", "FL MAE", round(float(dm["fl_mae_mm"]), 4)),
+        ]:
+            rows.append({
+                "id": f"femur_{slug_d}_{m_suf}",
+                "field": "femur",
+                "system": 1,
+                "approach": dec_label,
+                "protocol": "5-fold CV (folds_v1.csv), 864 images, 658 patients",
+                "metric": m_name,
+                "value": val,
+                "ci": None,
+                "source_file": lh42_path,
+                "script": "scripts/femur_prompt17_eval.py",
+                "notebook": "docs/FEMUR_LINEHEAD_DESIGN.md",
+                "pr_commit": "48fac17",
+                "source_sha256": lh42_sha,
+            })
+
     # Head Landmark test results
     head_path = "docs/results/head_landmark/head_landmark_results.json"
     head_data = load_json(head_path)
