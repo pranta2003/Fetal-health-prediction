@@ -1,6 +1,7 @@
 # Femur Length (FL) Campaign Status & Audit
 
-**Last Updated**: 2026-12-10  
+**Status**: **CLOSED** (`2026-12-14`)  
+**Last Updated**: 2026-12-14  
 **Audit Sources**: [docs/CODE_MAP.md](file:///C:/fetal-github-clone/work/docs/CODE_MAP.md), [docs/results/RESULTS_LEDGER.md](file:///C:/fetal-github-clone/work/docs/results/RESULTS_LEDGER.md), [docs/MODEL_SELECTION_TABLES.md](file:///C:/fetal-github-clone/work/docs/MODEL_SELECTION_TABLES.md), [docs/results/femur_ablation/femur_ablation_results.json](file:///C:/fetal-github-clone/work/docs/results/femur_ablation/femur_ablation_results.json), [docs/results/femur_round2/femur_round2_results.json](file:///C:/fetal-github-clone/work/docs/results/femur_round2/femur_round2_results.json), [docs/results/femur_round2/baseline_sensitivity.json](file:///C:/fetal-github-clone/work/docs/results/femur_round2/baseline_sensitivity.json)
 
 ---
@@ -64,3 +65,26 @@
 | `Row R3` *(FAILED)* | `Row-A Net` + Bone Line + Length Loss (`min_dist=50px`) | **47.505** [44.820, 50.539] | 46.231 | [docs/results/femur_round2/femur_round2_results.json](file:///C:/fetal-github-clone/work/docs/results/femur_round2/femur_round2_results.json) |
 | `Row R4` *(Val-selected best)* | `Row-A Net` + Strong Ultrasound Aug, 384 px | **1.118** [0.856, 1.459] | 0.538 | [docs/results/femur_round2/femur_round2_results.json](file:///C:/fetal-github-clone/work/docs/results/femur_round2/femur_round2_results.json) |
 | `Row R6` (9-model ens) | Mean/median ensemble of Round-2 `Row A` + `R2` + `R4` | **1.196** [0.919, 1.537] | 0.578 | [docs/results/femur_round2/femur_round2_results.json](file:///C:/fetal-github-clone/work/docs/results/femur_round2/femur_round2_results.json) |
+
+---
+
+## 5. Full Femur Report Numbers & Proof Paths (CLOSED)
+
+1. **Final Model (`fl-mambaout-3seed-avg`, 15 checkpoints: 3 seeds × 5 folds)**:
+   - Official 5-fold OOF MAE: **`0.8818 mm`** (median `0.4848 mm`, RMSE `1.7016 mm`) with `005_3FL.jpeg`; **`0.8713 mm`** (median `0.4847 mm`, RMSE `1.6736 mm`) without `005_3FL.jpeg` — [docs/FEMUR_FINAL.md](file:///C:/fetal-github-clone/work/docs/FEMUR_FINAL.md), [docs/results/femur_campaign/femur_eval_tables.json](file:///C:/fetal-github-clone/work/docs/results/femur_campaign/femur_eval_tables.json).
+   - Beats `fl-baseline-3seed-avg` (`0.9740` / `0.9505 mm`): `Delta = -0.0922 mm` 95% CI `[-0.1870, -0.0093]` (`p=0.0296`) with outlier; fair seed-avg CI `[-0.2092, -0.0213]` w/ and `[-0.1910, -0.0098]` w/o — [docs/results/femur_campaign/femur_eval_tables.json](file:///C:/fetal-github-clone/work/docs/results/femur_campaign/femur_eval_tables.json).
+   - Clinical & Bland-Altman (re-inference, 864 OOF): `% err` **`2.37%` mean / `1.22%` median**, within `1/2/3 mm`: **`78.01% / 91.78% / 95.14%`**, BA **`+0.1376 mm [-3.2523, +3.5275]`** (`+0.56% [-9.97%, +11.10%]`) — [docs/results/femur_campaign/nme_eval/nme_summary.json](file:///C:/fetal-github-clone/work/docs/results/femur_campaign/nme_eval/nme_summary.json).
+   - Backup: `E:\fetal_backup\femur_final\SHA256SUMS.txt` (`15` checkpoints, `1,595,821,845` bytes).
+2. **Comparison with Dataset Authors (BiometryNet, `0.03 +- 0.09`, M-C -> M-C, 362 test)**:
+   - 5-fold OOF re-inference (`fl-mambaout-3seed-avg`): NME **`0.0289 +- 0.0888`** (med `0.0149`) all `864`; **`0.0268 +- 0.0877`** (med `0.0149`) official-test `348` — [docs/results/femur_campaign/nme_eval/nme_summary.json](file:///C:/fetal-github-clone/work/docs/results/femur_campaign/nme_eval/nme_summary.json), [docs/FEMUR_COMPARISON.md](file:///C:/fetal-github-clone/work/docs/FEMUR_COMPARISON.md).
+   - Official-protocol (`516` train -> `348` test, 3 seeds `D1`): NME **`0.0334 +- 0.1021`** (med `0.0159`), MAE **`0.9953 mm`**, `% err 2.42%`, within `1/2/3 mm` `74.7% / 91.4% / 93.7%` (`D3` avg logits: `0.0300 +- 0.1021`, `0.9308 mm`) — [docs/results/femur_campaign/official_protocol/official_summary.json](file:///C:/fetal-github-clone/work/docs/results/femur_campaign/official_protocol/official_summary.json).
+3. **Uncertainty Flag (`seed_disagree_frac`)**:
+   - 864 OOF (`90%` coverage, `778/864`): MAE `0.7381 mm`, NME `0.0177`, `NME > 0.25` drops `10 -> 1` — [docs/results/femur_campaign/nme_eval/robust_and_uncertainty.json](file:///C:/fetal-github-clone/work/docs/results/femur_campaign/nme_eval/robust_and_uncertainty.json).
+   - 348 official-test confirmation (fixed `516` train threshold `0.0233`): keeps `278/348` (`79.89%`), MAE `0.7493 mm`, NME `0.0179`, `NME > 0.25` drops `7 -> 1` — [docs/results/femur_campaign/official_protocol/official_summary.json](file:///C:/fetal-github-clone/work/docs/results/femur_campaign/official_protocol/official_summary.json).
+4. **Tail Analysis & Persistent Failures**:
+   - `fl-mambaout-3seed-avg` (864 OOF): `P90=0.0312`, `P95=0.0544`, `P99=0.2667`, `>0.1=29 (3.36%)`, `>0.25=10 (1.16%)`, `>0.5=6 (0.69%)`; `30` distinct images `NME > 0.25` in any run, `6` persistent FP failures (second bone / bright linear structure, GT correct) — [docs/results/femur_campaign/nme_eval/tail_analysis.md](file:///C:/fetal-github-clone/work/docs/results/femur_campaign/nme_eval/tail_analysis.md), [persistent_failures_6.png](file:///C:/fetal-github-clone/work/docs/results/femur_campaign/nme_eval/persistent_failures_6.png).
+5. **Negative Results (Excluded from Final Model)**:
+   - Mixed ensembles (`fl-mixed-mamba3-hrnet3` CI `[-0.0592, +0.0537]`, `fl-mixed-all9` CI `[-0.0473, +0.0737]` vs `fl-mambaout-3seed-avg`) — [docs/results/femur_campaign/femur_eval_tables.json](file:///C:/fetal-github-clone/work/docs/results/femur_campaign/femur_eval_tables.json).
+   - Offline decoding variants (`mask_only` max worse `+1.3722 mm` in `s44`; `joint_range_only` `1.1192 mm` MAE) — [docs/results/femur_campaign/nme_eval/tail_analysis.md](file:///C:/fetal-github-clone/work/docs/results/femur_campaign/nme_eval/tail_analysis.md).
+   - Robust decoders `D2`/`D3`/`D4` on `516` train OOF (all failed to reduce `>0.25` below `7`) — [docs/results/femur_campaign/nme_eval/robust_and_uncertainty.json](file:///C:/fetal-github-clone/work/docs/results/femur_campaign/nme_eval/robust_and_uncertainty.json).
+   - Auxiliary line-head (`fl-mambaout-linehead` `s42/43/44`): `LineDecode` `1.1955 mm` MAE (`-0.3568 mm` signed shortening on `s42`); post-hoc `OrigDecode` `0.8824 mm` MAE / `0.0290 +- 0.0904` NME (`Delta = +0.0000 mm [-0.0534, +0.0586]`, `NME +0.0002 [-0.0015, +0.0020]` vs `fl-mambaout-3seed-avg`, `PASS=False`) — [docs/results/femur_campaign/fl-mambaout-linehead_confirm.json](file:///C:/fetal-github-clone/work/docs/results/femur_campaign/fl-mambaout-linehead_confirm.json), [docs/FEMUR_LINEHEAD_DESIGN.md](file:///C:/fetal-github-clone/work/docs/FEMUR_LINEHEAD_DESIGN.md). Backup: `E:\fetal_backup\femur_linehead\SHA256SUMS.txt` (`21` files, `1,597,254,659` bytes).

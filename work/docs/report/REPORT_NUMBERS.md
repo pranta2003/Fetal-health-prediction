@@ -1,6 +1,6 @@
 # Master Evidence & Numbers Ledger for Dissertation Report
 
-Total verified numbers: **275**
+Total verified numbers: **279**
 
 > [!IMPORTANT]
 > Every number in this ledger is programmatically extracted and cryptographically linked
@@ -257,7 +257,7 @@ Total verified numbers: **275**
 | `pub_stream3_early_selu_auc` | Published (2) | Published: SELU Early Stillbirth (Koivu & Sairanen 2020) | CDC NVSS 2013-2016, random split 70/10/10/10 | **Test AUC** | **0.75** | - | `docs/results/published_refs.json` | `docs/results/published_refs.json` | `9c97107f9db8...` |
 | `pub_stream3_early_lightgbm_auc` | Published (2) | Published: LightGBM Early Stillbirth (Koivu & Sairanen 2020) | CDC NVSS 2013-2016, random split 70/10/10/10 | **Test AUC** | **0.75** | - | `docs/results/published_refs.json` | `docs/results/published_refs.json` | `9c97107f9db8...` |
 
-## femur (27 metrics)
+## femur (31 metrics)
 
 | ID | System | Approach | Protocol | Metric | Value | CI (95%) | Source File | Script / Notebook | Source SHA-256 |
 |:---|:---:|:---|:---|:---|:---:|:---:|:---|:---|:---:|
@@ -282,12 +282,16 @@ Total verified numbers: **275**
 | `femur_reinf_fl_baseline_3seed_avg_test_348_nme` | Ours (1) | Baseline EffNet-B4 3-seed ensemble (re-inference) | 5-fold OOF re-inference, official-test subset 348 images | **FL NME** | **0.0301** | - | `docs/results/femur_campaign/nme_eval/nme_summary.json` | `scripts/femur_nme_eval.py`<br>`docs/FEMUR_COMPARISON.md` | `b884a7377c65...` |
 | `femur_reinf_fl_baseline_3seed_avg_within_2mm_pct` | Ours (1) | Baseline EffNet-B4 3-seed ensemble (re-inference) | 5-fold OOF re-inference, 864 images | **Within 2 mm (%)** | **90.62** | - | `docs/results/femur_campaign/nme_eval/nme_summary.json` | `scripts/femur_nme_eval.py`<br>`docs/FEMUR_COMPARISON.md` | `b884a7377c65...` |
 | `femur_reinf_fl_baseline_3seed_avg_pct_err_mean` | Ours (1) | Baseline EffNet-B4 3-seed ensemble (re-inference) | 5-fold OOF re-inference, 864 images | **FL % Error (Mean)** | **2.65** | - | `docs/results/femur_campaign/nme_eval/nme_summary.json` | `scripts/femur_nme_eval.py`<br>`docs/FEMUR_COMPARISON.md` | `b884a7377c65...` |
-| `femur_official_3seed_d1_nme` | Ours (1) | MambaOut-Tiny 3-seed official protocol (D1) | Official Train (516) -> Official Test (348), 266 patients | **FL NME** | **0.0334** | - | `docs/results/femur_campaign/official_protocol/official_summary.json` | `scripts/femur_prompt17_eval.py`<br>`docs/FEMUR_COMPARISON.md` | `25832cc1e1d0...` |
-| `femur_official_3seed_d1_mae` | Ours (1) | MambaOut-Tiny 3-seed official protocol (D1) | Official Train (516) -> Official Test (348), 266 patients | **FL MAE** | **0.9953** | - | `docs/results/femur_campaign/official_protocol/official_summary.json` | `scripts/femur_prompt17_eval.py`<br>`docs/FEMUR_COMPARISON.md` | `25832cc1e1d0...` |
-| `femur_linehead_s42_linedecode_nme` | Ours (1) | Line-Head MambaOut s42 (LineDecode) | 5-fold CV (folds_v1.csv), 864 images, 658 patients | **FL NME** | **0.0295** | - | `docs/results/femur_campaign/fl-mambaout-linehead-s42/linehead_s42_eval.json` | `scripts/femur_prompt17_eval.py`<br>`docs/FEMUR_LINEHEAD_DESIGN.md` | `a53cc6de536e...` |
-| `femur_linehead_s42_linedecode_mae` | Ours (1) | Line-Head MambaOut s42 (LineDecode) | 5-fold CV (folds_v1.csv), 864 images, 658 patients | **FL MAE** | **1.2002** | - | `docs/results/femur_campaign/fl-mambaout-linehead-s42/linehead_s42_eval.json` | `scripts/femur_prompt17_eval.py`<br>`docs/FEMUR_LINEHEAD_DESIGN.md` | `a53cc6de536e...` |
-| `femur_linehead_s42_origdecode_nme` | Ours (1) | Line-Head MambaOut s42 (OrigDecode, post-hoc) | 5-fold CV (folds_v1.csv), 864 images, 658 patients | **FL NME** | **0.029** | - | `docs/results/femur_campaign/fl-mambaout-linehead-s42/linehead_s42_eval.json` | `scripts/femur_prompt17_eval.py`<br>`docs/FEMUR_LINEHEAD_DESIGN.md` | `a53cc6de536e...` |
-| `femur_linehead_s42_origdecode_mae` | Ours (1) | Line-Head MambaOut s42 (OrigDecode, post-hoc) | 5-fold CV (folds_v1.csv), 864 images, 658 patients | **FL MAE** | **0.8668** | - | `docs/results/femur_campaign/fl-mambaout-linehead-s42/linehead_s42_eval.json` | `scripts/femur_prompt17_eval.py`<br>`docs/FEMUR_LINEHEAD_DESIGN.md` | `a53cc6de536e...` |
+| `femur_official_3seed_d1_nme` | Ours (1) | MambaOut-Tiny 3-seed official protocol (D1) | Official Train (516) -> Official Test (348), 266 patients | **FL NME** | **0.0334** | - | `docs/results/femur_campaign/official_protocol/official_summary.json` | `scripts/femur_prompt17_eval.py`<br>`docs/FEMUR_COMPARISON.md` | `ee6b20481c21...` |
+| `femur_official_3seed_d1_mae` | Ours (1) | MambaOut-Tiny 3-seed official protocol (D1) | Official Train (516) -> Official Test (348), 266 patients | **FL MAE** | **0.9953** | - | `docs/results/femur_campaign/official_protocol/official_summary.json` | `scripts/femur_prompt17_eval.py`<br>`docs/FEMUR_COMPARISON.md` | `ee6b20481c21...` |
+| `femur_linehead_s42_linedecode_nme` | Ours (1) | Line-Head MambaOut s42 (LineDecode) | 5-fold CV (folds_v1.csv), 864 images, 658 patients | **FL NME** | **0.0295** | - | `docs/results/femur_campaign/fl-mambaout-linehead-s42/linehead_s42_eval.json` | `scripts/femur_prompt17_eval.py`<br>`docs/FEMUR_LINEHEAD_DESIGN.md` | `29efdfaea1a4...` |
+| `femur_linehead_s42_linedecode_mae` | Ours (1) | Line-Head MambaOut s42 (LineDecode) | 5-fold CV (folds_v1.csv), 864 images, 658 patients | **FL MAE** | **1.2002** | - | `docs/results/femur_campaign/fl-mambaout-linehead-s42/linehead_s42_eval.json` | `scripts/femur_prompt17_eval.py`<br>`docs/FEMUR_LINEHEAD_DESIGN.md` | `29efdfaea1a4...` |
+| `femur_linehead_s42_origdecode_nme` | Ours (1) | Line-Head MambaOut s42 (OrigDecode, post-hoc) | 5-fold CV (folds_v1.csv), 864 images, 658 patients | **FL NME** | **0.029** | - | `docs/results/femur_campaign/fl-mambaout-linehead-s42/linehead_s42_eval.json` | `scripts/femur_prompt17_eval.py`<br>`docs/FEMUR_LINEHEAD_DESIGN.md` | `29efdfaea1a4...` |
+| `femur_linehead_s42_origdecode_mae` | Ours (1) | Line-Head MambaOut s42 (OrigDecode, post-hoc) | 5-fold CV (folds_v1.csv), 864 images, 658 patients | **FL MAE** | **0.8668** | - | `docs/results/femur_campaign/fl-mambaout-linehead-s42/linehead_s42_eval.json` | `scripts/femur_prompt17_eval.py`<br>`docs/FEMUR_LINEHEAD_DESIGN.md` | `29efdfaea1a4...` |
+| `femur_linehead_3seed_origdecode_nme` | Ours (1) | Line-Head MambaOut 3-seed (OrigDecode, negative result) | 5-fold CV (folds_v1.csv), 864 images, 658 patients, with 005_3FL.jpeg | **FL NME** | **0.029** | - | `docs/results/femur_campaign/fl-mambaout-linehead_confirm.json` | `scripts/femur_linehead_confirm.py`<br>`docs/FEMUR_LINEHEAD_DESIGN.md` | `878dd977486c...` |
+| `femur_linehead_3seed_origdecode_mae` | Ours (1) | Line-Head MambaOut 3-seed (OrigDecode, negative result) | 5-fold CV (folds_v1.csv), 864 images, 658 patients, with 005_3FL.jpeg | **FL MAE** | **0.8824** | - | `docs/results/femur_campaign/fl-mambaout-linehead_confirm.json` | `scripts/femur_linehead_confirm.py`<br>`docs/FEMUR_LINEHEAD_DESIGN.md` | `878dd977486c...` |
+| `femur_linehead_3seed_linedecode_nme` | Ours (1) | Line-Head MambaOut 3-seed (LineDecode, negative result) | 5-fold CV (folds_v1.csv), 864 images, 658 patients, with 005_3FL.jpeg | **FL NME** | **0.0296** | - | `docs/results/femur_campaign/fl-mambaout-linehead_confirm.json` | `scripts/femur_linehead_confirm.py`<br>`docs/FEMUR_LINEHEAD_DESIGN.md` | `878dd977486c...` |
+| `femur_linehead_3seed_linedecode_mae` | Ours (1) | Line-Head MambaOut 3-seed (LineDecode, negative result) | 5-fold CV (folds_v1.csv), 864 images, 658 patients, with 005_3FL.jpeg | **FL MAE** | **1.1955** | - | `docs/results/femur_campaign/fl-mambaout-linehead_confirm.json` | `scripts/femur_linehead_confirm.py`<br>`docs/FEMUR_LINEHEAD_DESIGN.md` | `878dd977486c...` |
 
 ## head (4 metrics)
 

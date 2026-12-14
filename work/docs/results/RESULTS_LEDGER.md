@@ -328,6 +328,7 @@ Audit of ground-truth reference definitions across ladder rows from `docs/result
   - Offline decoding variants (`mask_only`, `joint_range_only`) rejected (`> 1 mm` worst-case degradation).
 - **Official-Protocol (`516 -> 348`, `docs/results/femur_campaign/official_protocol/official_summary.json`)**: `D1` 3-seed NME `0.0334 +- 0.1021` (med `0.0159`), MAE `0.9953 mm`, `>0.25=7`; `s42/43/44` NME `0.0315 / 0.0404 / 0.0331`; seed-disagreement flag at `q=90%` (`0.0233`) keeps `278/348` (`79.89%`), NME `0.0179`, `>0.25=1`.
 - **Line-Head `s42` Pilot (`docs/results/femur_campaign/fl-mambaout-linehead-s42/linehead_s42_eval.json`)**: `LineDecode` NME `0.0295 +- 0.1003`, MAE `1.2002 mm`, `>0.25=11` (**FAILS**); `OrigDecode` NME `0.0290 +- 0.0962`, MAE `0.8668 mm`, `>0.25=10` (post-hoc confirmation `s43`/`s44` queued/pending).
+- **Line-Head 3-Seed Confirmation (`docs/results/femur_campaign/fl-mambaout-linehead_confirm.json`, NEGATIVE RESULT)**: `linehead-3seed` `LineDecode` MAE `1.1955 mm` (`1.1936` w/o `005_3FL`), NME `0.0296 +- 0.0931` (`>0.1=28`, `>0.25=13`, `>0.5=8`); `linehead-3seed` `OrigDecode` MAE `0.8824 mm` (`0.8716` w/o), NME `0.0290 +- 0.0904` (`>0.1=25`, `>0.25=13`, `>0.5=6`). Paired bootstrap vs `fl-mambaout-3seed-avg`: MAE `+0.0000 mm [-0.0534, +0.0586]` (`p=0.9864`), NME `+0.0002 [-0.0015, +0.0020]` (`p=0.8656`) -> **`PASS=False`** (`fl-mambaout-3seed-avg` stays final model).
 
 
 

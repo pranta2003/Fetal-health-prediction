@@ -3981,7 +3981,7 @@
     "script": "scripts/femur_prompt17_eval.py",
     "notebook": "docs/FEMUR_COMPARISON.md",
     "pr_commit": "22d32c5",
-    "source_sha256": "25832cc1e1d0b573d2992fc8254a41374123a52905660fab0bc10a2ea27539e9"
+    "source_sha256": "ee6b20481c21b720ae4b4bfe4b96c67e0bb5dcf41b83ab43fce02eed3d605666"
   },
   {
     "id": "femur_official_3seed_d1_mae",
@@ -3996,7 +3996,7 @@
     "script": "scripts/femur_prompt17_eval.py",
     "notebook": "docs/FEMUR_COMPARISON.md",
     "pr_commit": "22d32c5",
-    "source_sha256": "25832cc1e1d0b573d2992fc8254a41374123a52905660fab0bc10a2ea27539e9"
+    "source_sha256": "ee6b20481c21b720ae4b4bfe4b96c67e0bb5dcf41b83ab43fce02eed3d605666"
   },
   {
     "id": "femur_linehead_s42_linedecode_nme",
@@ -4011,7 +4011,7 @@
     "script": "scripts/femur_prompt17_eval.py",
     "notebook": "docs/FEMUR_LINEHEAD_DESIGN.md",
     "pr_commit": "48fac17",
-    "source_sha256": "a53cc6de536e33f4e6fd96f81c8bc6d5a9e92e684f0e5ed71788ce1e9e1cbe2a"
+    "source_sha256": "29efdfaea1a430d217b6961c1df144954ff7cd671659dd6821926e871df240e7"
   },
   {
     "id": "femur_linehead_s42_linedecode_mae",
@@ -4026,7 +4026,7 @@
     "script": "scripts/femur_prompt17_eval.py",
     "notebook": "docs/FEMUR_LINEHEAD_DESIGN.md",
     "pr_commit": "48fac17",
-    "source_sha256": "a53cc6de536e33f4e6fd96f81c8bc6d5a9e92e684f0e5ed71788ce1e9e1cbe2a"
+    "source_sha256": "29efdfaea1a430d217b6961c1df144954ff7cd671659dd6821926e871df240e7"
   },
   {
     "id": "femur_linehead_s42_origdecode_nme",
@@ -4041,7 +4041,7 @@
     "script": "scripts/femur_prompt17_eval.py",
     "notebook": "docs/FEMUR_LINEHEAD_DESIGN.md",
     "pr_commit": "48fac17",
-    "source_sha256": "a53cc6de536e33f4e6fd96f81c8bc6d5a9e92e684f0e5ed71788ce1e9e1cbe2a"
+    "source_sha256": "29efdfaea1a430d217b6961c1df144954ff7cd671659dd6821926e871df240e7"
   },
   {
     "id": "femur_linehead_s42_origdecode_mae",
@@ -4056,7 +4056,67 @@
     "script": "scripts/femur_prompt17_eval.py",
     "notebook": "docs/FEMUR_LINEHEAD_DESIGN.md",
     "pr_commit": "48fac17",
-    "source_sha256": "a53cc6de536e33f4e6fd96f81c8bc6d5a9e92e684f0e5ed71788ce1e9e1cbe2a"
+    "source_sha256": "29efdfaea1a430d217b6961c1df144954ff7cd671659dd6821926e871df240e7"
+  },
+  {
+    "id": "femur_linehead_3seed_origdecode_nme",
+    "field": "femur",
+    "system": 1,
+    "approach": "Line-Head MambaOut 3-seed (OrigDecode, negative result)",
+    "protocol": "5-fold CV (folds_v1.csv), 864 images, 658 patients, with 005_3FL.jpeg",
+    "metric": "FL NME",
+    "value": 0.029,
+    "ci": null,
+    "source_file": "docs/results/femur_campaign/fl-mambaout-linehead_confirm.json",
+    "script": "scripts/femur_linehead_confirm.py",
+    "notebook": "docs/FEMUR_LINEHEAD_DESIGN.md",
+    "pr_commit": "e8064bd",
+    "source_sha256": "878dd977486cab47e735bfe77857f6456d45d2ef4fc89fa0c076037a7d428093"
+  },
+  {
+    "id": "femur_linehead_3seed_origdecode_mae",
+    "field": "femur",
+    "system": 1,
+    "approach": "Line-Head MambaOut 3-seed (OrigDecode, negative result)",
+    "protocol": "5-fold CV (folds_v1.csv), 864 images, 658 patients, with 005_3FL.jpeg",
+    "metric": "FL MAE",
+    "value": 0.8824,
+    "ci": null,
+    "source_file": "docs/results/femur_campaign/fl-mambaout-linehead_confirm.json",
+    "script": "scripts/femur_linehead_confirm.py",
+    "notebook": "docs/FEMUR_LINEHEAD_DESIGN.md",
+    "pr_commit": "e8064bd",
+    "source_sha256": "878dd977486cab47e735bfe77857f6456d45d2ef4fc89fa0c076037a7d428093"
+  },
+  {
+    "id": "femur_linehead_3seed_linedecode_nme",
+    "field": "femur",
+    "system": 1,
+    "approach": "Line-Head MambaOut 3-seed (LineDecode, negative result)",
+    "protocol": "5-fold CV (folds_v1.csv), 864 images, 658 patients, with 005_3FL.jpeg",
+    "metric": "FL NME",
+    "value": 0.0296,
+    "ci": null,
+    "source_file": "docs/results/femur_campaign/fl-mambaout-linehead_confirm.json",
+    "script": "scripts/femur_linehead_confirm.py",
+    "notebook": "docs/FEMUR_LINEHEAD_DESIGN.md",
+    "pr_commit": "e8064bd",
+    "source_sha256": "878dd977486cab47e735bfe77857f6456d45d2ef4fc89fa0c076037a7d428093"
+  },
+  {
+    "id": "femur_linehead_3seed_linedecode_mae",
+    "field": "femur",
+    "system": 1,
+    "approach": "Line-Head MambaOut 3-seed (LineDecode, negative result)",
+    "protocol": "5-fold CV (folds_v1.csv), 864 images, 658 patients, with 005_3FL.jpeg",
+    "metric": "FL MAE",
+    "value": 1.1955,
+    "ci": null,
+    "source_file": "docs/results/femur_campaign/fl-mambaout-linehead_confirm.json",
+    "script": "scripts/femur_linehead_confirm.py",
+    "notebook": "docs/FEMUR_LINEHEAD_DESIGN.md",
+    "pr_commit": "e8064bd",
+    "source_sha256": "878dd977486cab47e735bfe77857f6456d45d2ef4fc89fa0c076037a7d428093"
   },
   {
     "id": "head_landmark_ensemble_bpd_nme",
