@@ -4,6 +4,15 @@ Newest entries appear at the top. Every metric cites its source file path in the
 
 ---
 
+## 2026-12-14 — Femur Line-Head Close-Out (Negative Result) & `FEMUR_STATUS.md` CLOSED
+
+- **3-Seed Line-Head Confirmation (`work/docs/results/femur_campaign/fl-mambaout-linehead_confirm.json`)**:
+  - `s42/43/44` `OrigDecode`: `0.8668 / 0.9658 / 0.9596 mm` MAE (`0.0290 / 0.0301 / 0.0311` NME); `LineDecode`: `1.2002 / 1.2977 / 1.1995 mm` MAE (`0.0295 / 0.0322 / 0.0294` NME).
+  - 3-seed `OrigDecode`: MAE **`0.8824 mm`** (`0.8716` w/o `005_3FL`), NME **`0.0290 +- 0.0904`** (`>0.1=25`, `>0.25=13`, `>0.5=6`). Paired bootstrap vs `fl-mambaout-3seed-avg`: `MAE Delta = +0.0000 mm [-0.0534, +0.0586]` (`p=0.9864`), `NME Delta = +0.0002 [-0.0015, +0.0020]` (`p=0.8656`) -> **FAIL (`PASS=False`)**. Seed 42 alone looked significant (`-0.152 mm`), but 3-seed confirmation did not hold, and `LineDecode` shortens the segment (`1.1955 mm` 3-seed MAE).
+  - `work/docs/FEMUR_FINAL.md` (`fl-mambaout-3seed-avg`) stays unchanged; `work/docs/FEMUR_STATUS.md` marked **CLOSED** with all cited femur report numbers and file paths; line-head OOF CSVs & checkpoints backed up to `E:\fetal_backup\femur_linehead\SHA256SUMS.txt` (`21` files, `1,597,254,659` bytes).
+
+---
+
 ## 2026-12-13 — Official-Protocol 348-Test Confirmation & Line-Head `s42` Pilot
 
 - **Official-Protocol (`516` train -> `348` test, seeds `42, 43, 44`, `work/docs/results/femur_campaign/official_protocol/official_summary.json`)**:

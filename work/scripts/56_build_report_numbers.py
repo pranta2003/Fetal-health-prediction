@@ -2146,6 +2146,36 @@ def build_numbers():
                 "source_sha256": lh42_sha,
             })
 
+    # Femur Line-Head 3-Seed Confirmation (negative result)
+    lhc_path = "docs/results/femur_campaign/fl-mambaout-linehead_confirm.json"
+    lhc_data = load_json(lhc_path)
+    lhc_sha = get_sha256(lhc_path)
+    for ens_key, ens_label in [
+        ("linehead_3seed_OrigDecode", "Line-Head MambaOut 3-seed (OrigDecode, negative result)"),
+        ("linehead_3seed_LineDecode", "Line-Head MambaOut 3-seed (LineDecode, negative result)"),
+    ]:
+        em = lhc_data["ensembles"][ens_key]["with_outlier"]
+        slug_e = ens_key.lower()
+        for m_suf, m_name, val in [
+            ("nme", "FL NME", round(float(em["nme_mean"]), 4)),
+            ("mae", "FL MAE", round(float(em["fl_mae_mm"]), 4)),
+        ]:
+            rows.append({
+                "id": f"femur_{slug_e}_{m_suf}",
+                "field": "femur",
+                "system": 1,
+                "approach": ens_label,
+                "protocol": "5-fold CV (folds_v1.csv), 864 images, 658 patients, with 005_3FL.jpeg",
+                "metric": m_name,
+                "value": val,
+                "ci": None,
+                "source_file": lhc_path,
+                "script": "scripts/femur_linehead_confirm.py",
+                "notebook": "docs/FEMUR_LINEHEAD_DESIGN.md",
+                "pr_commit": "e8064bd",
+                "source_sha256": lhc_sha,
+            })
+
     # Head Landmark test results
     head_path = "docs/results/head_landmark/head_landmark_results.json"
     head_data = load_json(head_path)

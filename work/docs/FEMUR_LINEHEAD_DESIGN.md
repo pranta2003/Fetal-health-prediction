@@ -1,6 +1,6 @@
 # Femur Auxiliary Line-Mask Head & Instance-Aware Pairing Design
 
-**Status**: Pilot `fl-mambaout-linehead-s42` complete; `s43`/`s44` queued as **post-hoc confirmation** of `OrigDecode` (2026-12-13).
+**Status**: **CLOSED — NEGATIVE RESULT (`PASS=False`)** (2026-12-14). `docs/FEMUR_FINAL.md` (`fl-mambaout-3seed-avg`) stays unchanged.
 
 ---
 
@@ -15,6 +15,27 @@
 - **Label**: **Post-hoc confirmation** (not pre-specified).
 - **Hypothesis**: *"The 2-channel line-head model decoded with the ORIGINAL two-peak decoder (`OrigDecode`) beats the `fl-mambaout-3seed-avg` ensemble."*
 - **Rule**: 3-seed ensemble (`s42, s43, s44`), paired patient-level bootstrap (`5000`, seed `42`) vs `fl-mambaout-3seed-avg`; a gain counts **only if the 95% CI excludes zero for BOTH MAE and NME**. Keep `fl-mambaout-3seed-avg` as final model unless this passes. Do not change the decoder or any setting after seeing results.
+
+## 5. 3-Seed Confirmation Result (`docs/results/femur_campaign/fl-mambaout-linehead_confirm.json`)
+
+> **Verdict**: **FAIL (`PASS=False`)** — Seed 42 alone looked significant (`MAE -0.1524 mm`, `NME -0.0041`), but the 3-seed confirmation did not hold (`MAE +0.0000 mm`, `NME +0.0002`, both CIs span zero). `LineDecode` also systematically shortens the femur segment (`-0.3568 mm` signed error on `s42`, `19` images `|diff| > 3 mm`) and fails (`1.1955 mm` 3-seed MAE). **`fl-mambaout-3seed-avg` (`docs/FEMUR_FINAL.md`) remains unchanged.**
+
+| Run / Ensemble | Decoding | MAE w/ `005_3FL` (mm) | MAE w/o `005_3FL` (mm) | NME Mean +- SD | NME Med | >0.1 | >0.25 | >0.5 |
+|---|---|---:|---:|---|---:|---:|---:|---:|
+| `fl-mambaout-linehead-s42` | `LineDecode` | 1.2002 | 1.1974 | 0.0295 +- 0.1003 | 0.0151 | 23 | 11 | 7 |
+| `fl-mambaout-linehead-s42` | `OrigDecode` | 0.8668 | 0.8586 | 0.0290 +- 0.0962 | 0.0151 | 21 | 10 | 9 |
+| `fl-mambaout-linehead-s43` | `LineDecode` | 1.2977 | 1.2938 | 0.0322 +- 0.1066 | 0.0160 | 26 | 16 | 8 |
+| `fl-mambaout-linehead-s43` | `OrigDecode` | 0.9658 | 0.9518 | 0.0301 +- 0.0956 | 0.0159 | 23 | 13 | 9 |
+| `fl-mambaout-linehead-s44` | `LineDecode` | 1.1995 | 1.1897 | 0.0294 +- 0.0920 | 0.0156 | 21 | 13 | 8 |
+| `fl-mambaout-linehead-s44` | `OrigDecode` | 0.9596 | 0.9495 | 0.0311 +- 0.0983 | 0.0156 | 22 | 16 | 11 |
+| `linehead-3seed` | `LineDecode` | 1.1955 | 1.1936 | 0.0296 +- 0.0931 | 0.0152 | 28 | 13 | 8 |
+| **`linehead-3seed`** | **`OrigDecode`** | **0.8824** | **0.8716** | **0.0290 +- 0.0904** | **0.0151** | **25** | **13** | **6** |
+| `fl-mambaout-3seed-avg` *(ref)* | `OrigDecode` | 0.8824 | 0.8719 | 0.0289 +- 0.0888 | 0.0149 | 29 | 10 | 6 |
+
+- **Paired Bootstrap (`linehead-3seed OrigDecode` vs `fl-mambaout-3seed-avg`, 5000 resamples, seed 42)**:
+  - With `005_3FL.jpeg`: MAE `Delta = +0.0000 mm` `[-0.0534, +0.0586]` (`p = 0.9864`), NME `Delta = +0.0002` `[-0.0015, +0.0020]` (`p = 0.8656`).
+  - Without `005_3FL.jpeg`: MAE `Delta = -0.0003 mm` `[-0.0540, +0.0585]` (`p = 0.9776`), NME `Delta = +0.0002` `[-0.0015, +0.0020]` (`p = 0.8668`).
+- **Backup**: Checkpoints & OOF CSVs (`21` files, `1,597,254,659` bytes) backed up to `E:\fetal_backup\femur_linehead\SHA256SUMS.txt`.
 
 ---
 
