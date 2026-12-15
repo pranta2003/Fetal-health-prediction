@@ -4,6 +4,13 @@ Newest entries appear at the top. Every metric cites its source file path in the
 
 ---
 
+## 2026-12-15 — AC Final & Tabular Backups Verified (`E:\fetal_backup`)
+
+- **AC Final (`E:\fetal_backup\ac_final\SHA256SUMS.txt`)**: Copied `s1..s4/best.pt`, `results.json`, and `ensemble_test_predictions.csv` (`6` files, `326,795,438` bytes) from `C:\fetal-models\ac_v3_ens` (`4.4693 mm` test ensemble). `ac_baseline_s43/s44/s45` exist in `C:\fetal-data\kaggle_outputs\`, while `ac_baseline_s42` is not in `kaggle_outputs`.
+- **Tabular (`E:\fetal_backup\tabular_final\SHA256SUMS.txt`)**: Copied `archive/legacy_models/stream3_clinical_xgb.json` and the `stream3_bench` / `stream3_modern` result JSONs (`3` files, `600,507` bytes). Neither `18_bench_stream3.py` nor `62_train_stream3_modern.py` saved model binaries, and `stream3_pipeline_v2.joblib` / `stream3_clinical_xgb_v2.json` (`07_audit_clinical.py`) are missing locally (club PC needed if those v2 binaries are wanted).
+
+---
+
 ## 2026-12-14 — Femur Line-Head Close-Out (Negative Result) & `FEMUR_STATUS.md` CLOSED
 
 - **3-Seed Line-Head Confirmation (`work/docs/results/femur_campaign/fl-mambaout-linehead_confirm.json`)**:
