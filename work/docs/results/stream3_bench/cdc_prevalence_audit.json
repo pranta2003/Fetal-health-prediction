@@ -1,0 +1,80 @@
+{
+  "formula": "stillbirths_ge20w_cleaned / (stillbirths_ge20w_cleaned + raw_live_births)",
+  "cleaning": "fetal.clinical.data.load_clean() + COMBGEST >= 20",
+  "per_year": [
+    {
+      "year": 2016,
+      "stillbirths_ge20w_cleaned": 23816,
+      "raw_live_births": 3956112,
+      "rate": 0.005984,
+      "per_1000": 5.98
+    },
+    {
+      "year": 2017,
+      "stillbirths_ge20w_cleaned": 22850,
+      "raw_live_births": 3864754,
+      "rate": 0.005878,
+      "per_1000": 5.88
+    },
+    {
+      "year": 2018,
+      "stillbirths_ge20w_cleaned": 22453,
+      "raw_live_births": 3801534,
+      "rate": 0.005872,
+      "per_1000": 5.87
+    },
+    {
+      "year": 2019,
+      "stillbirths_ge20w_cleaned": 21449,
+      "raw_live_births": 3757582,
+      "rate": 0.005676,
+      "per_1000": 5.68
+    },
+    {
+      "year": 2020,
+      "stillbirths_ge20w_cleaned": 20917,
+      "raw_live_births": 3619826,
+      "rate": 0.005745,
+      "per_1000": 5.75
+    },
+    {
+      "year": 2021,
+      "stillbirths_ge20w_cleaned": 21119,
+      "raw_live_births": 3669928,
+      "rate": 0.005722,
+      "per_1000": 5.72
+    },
+    {
+      "year": 2022,
+      "stillbirths_ge20w_cleaned": 20258,
+      "raw_live_births": 3676029,
+      "rate": 0.005481,
+      "per_1000": 5.48
+    },
+    {
+      "year": 2023,
+      "stillbirths_ge20w_cleaned": 19963,
+      "raw_live_births": 3605081,
+      "rate": 0.005507,
+      "per_1000": 5.51
+    }
+  ],
+  "summary_2022_2023": {
+    "stillbirths_ge20w_cleaned": 40221,
+    "raw_live_births": 7281110,
+    "rate": 0.005494,
+    "per_1000": 5.49
+  },
+  "summary_2016_2023": {
+    "stillbirths_ge20w_cleaned": 172825,
+    "raw_live_births": 29950846,
+    "rate": 0.005737,
+    "per_1000": 5.74
+  },
+  "cdc_published_crosscheck": {
+    "source_title": "CDC NCHS: Fetal Mortality: United States, 2022 & NCHS Data Brief No. 530 (Perinatal Mortality in the United States, 2022 and 2023)",
+    "source_url": "https://www.cdc.gov/nchs/products/index.htm",
+    "published_2022_per_1000": 5.48,
+    "published_2023_per_1000": 5.53
+  }
+}
