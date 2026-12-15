@@ -1,0 +1,442 @@
+{
+  "residual_counts": {
+    "hc_mm": 999,
+    "ac_mm": 642,
+    "fl_mm": 864,
+    "bpd_mm": 915
+  },
+  "n_draws": 10000,
+  "default_reference": "CDC live-birth bands (unchanged)",
+  "vectors": [
+    {
+      "id": "V01_22w0d_AGA",
+      "efw_g": 469.8995184922059,
+      "ga_weeks": 22,
+      "ga_days": 0,
+      "ga_exact_weeks": 22.0,
+      "cdc_band": "p10_to_p90",
+      "cdc_sga": false,
+      "cdc_z": -0.3381360819883199,
+      "cdc_percentile_norm": 36.76303203898898,
+      "cdc_p10": 375.6,
+      "cdc_p50": 501.0,
+      "cdc_p90": 719.5,
+      "hadlock_mean_g": 477.53621501108285,
+      "hadlock_sd_g": 60.64709930640752,
+      "hadlock_z": -0.12592022712074039,
+      "hadlock_percentile": 44.98975355957058,
+      "hadlock_band": "p10_to_p90",
+      "hadlock_sga": false,
+      "percentile_diff_hadlock_minus_cdc": 8.226721520581599,
+      "ga_minus_1w_hadlock_pct": 91.92580446706118,
+      "ga_plus_1w_hadlock_pct": 8.773336075770471,
+      "ga_minus_1w_cdc_band": "p10_to_p90",
+      "ga_plus_1w_cdc_band": "p10_to_p90",
+      "mc": {
+        "n_draws": 10000,
+        "efw_median_g": 471.61054802838044,
+        "efw_ci90_g": [
+          428.5303298496328,
+          519.699406781525
+        ],
+        "cdc_percentile_ci90": [
+          31.56116615457782,
+          43.35455337614836
+        ],
+        "cdc_prob_sga": 0.0094,
+        "hadlock_percentile_ci90": [
+          20.953095857939775,
+          75.65418646537546
+        ],
+        "hadlock_prob_sga": 0.0212
+      }
+    },
+    {
+      "id": "V02_25w3d_SGA",
+      "efw_g": 621.7946772051633,
+      "ga_weeks": 25,
+      "ga_days": 3,
+      "ga_exact_weeks": 25.428571428571427,
+      "cdc_band": "p10_to_p90",
+      "cdc_sga": false,
+      "cdc_z": -0.5631334490253775,
+      "cdc_percentile_norm": 28.66720080498467,
+      "cdc_p10": 535.5,
+      "cdc_p50": 793.5,
+      "cdc_p90": 2055.0,
+      "hadlock_mean_g": 838.2181320177856,
+      "hadlock_sd_g": 106.45370276625877,
+      "hadlock_z": -2.033028905418395,
+      "hadlock_percentile": 2.1024801384031586,
+      "hadlock_band": "below_p10",
+      "hadlock_sga": true,
+      "percentile_diff_hadlock_minus_cdc": -26.56472066658151,
+      "ga_minus_1w_hadlock_pct": 14.679217597807053,
+      "ga_plus_1w_hadlock_pct": 0.22648079723469058,
+      "ga_minus_1w_cdc_band": "p10_to_p90",
+      "ga_plus_1w_cdc_band": "below_p10",
+      "mc": {
+        "n_draws": 10000,
+        "efw_median_g": 623.9868284609651,
+        "efw_ci90_g": [
+          569.8049071156233,
+          684.4624373148039
+        ],
+        "cdc_percentile_ci90": [
+          25.793482700130944,
+          32.320442212981526
+        ],
+        "cdc_prob_sga": 0.0221,
+        "hadlock_percentile_ci90": [
+          0.5844310802721727,
+          7.43212126650336
+        ],
+        "hadlock_prob_sga": 0.9677
+      }
+    },
+    {
+      "id": "V03_28w4d_AGA",
+      "efw_g": 1211.7582912748694,
+      "ga_weeks": 28,
+      "ga_days": 4,
+      "ga_exact_weeks": 28.571428571428573,
+      "cdc_band": "p10_to_p90",
+      "cdc_sga": false,
+      "cdc_z": -0.33721190323657635,
+      "cdc_percentile_norm": 36.797858239328576,
+      "cdc_p10": 740.0,
+      "cdc_p50": 1191.0,
+      "cdc_p90": 3095.2,
+      "hadlock_mean_g": 1304.9478631466432,
+      "hadlock_sd_g": 165.7283786196237,
+      "hadlock_z": -0.5623030445839363,
+      "hadlock_percentile": 28.695478216392935,
+      "hadlock_band": "p10_to_p90",
+      "hadlock_sga": false,
+      "percentile_diff_hadlock_minus_cdc": -8.102380022935641,
+      "ga_minus_1w_hadlock_pct": 68.43550478602694,
+      "ga_plus_1w_hadlock_pct": 7.649857562246027,
+      "ga_minus_1w_cdc_band": "p10_to_p90",
+      "ga_plus_1w_cdc_band": "p10_to_p90",
+      "mc": {
+        "n_draws": 10000,
+        "efw_median_g": 1215.4438656006419,
+        "efw_ci90_g": [
+          1124.3979275174727,
+          1317.5733495093486
+        ],
+        "cdc_percentile_ci90": [
+          32.93405073440482,
+          41.6596358624604
+        ],
+        "cdc_prob_sga": 0.0001,
+        "hadlock_percentile_ci90": [
+          13.798153471289593,
+          53.03627693109667
+        ],
+        "hadlock_prob_sga": 0.0319
+      }
+    },
+    {
+      "id": "V04_30w0d_1403g",
+      "efw_g": 1402.9752187555016,
+      "ga_weeks": 30,
+      "ga_days": 0,
+      "ga_exact_weeks": 30.0,
+      "cdc_band": "p10_to_p90",
+      "cdc_sga": false,
+      "cdc_z": -0.6225848602324296,
+      "cdc_percentile_norm": 26.67786813494104,
+      "cdc_p10": 1091.0,
+      "cdc_p50": 1616.0,
+      "cdc_p90": 3240.0,
+      "hadlock_mean_g": 1559.3120353618508,
+      "hadlock_sd_g": 198.03262849095506,
+      "hadlock_z": -0.789449788136755,
+      "hadlock_percentile": 21.49245830218842,
+      "hadlock_band": "p10_to_p90",
+      "hadlock_sga": false,
+      "percentile_diff_hadlock_minus_cdc": -5.185409832752619,
+      "ga_minus_1w_hadlock_pct": 55.52477654032598,
+      "ga_plus_1w_hadlock_pct": 5.870196200982113,
+      "ga_minus_1w_cdc_band": "p10_to_p90",
+      "ga_plus_1w_cdc_band": "p10_to_p90",
+      "mc": {
+        "n_draws": 10000,
+        "efw_median_g": 1407.1813858922455,
+        "efw_ci90_g": [
+          1304.9723014532763,
+          1522.3319026507322
+        ],
+        "cdc_percentile_ci90": [
+          22.937179607864675,
+          31.61581859258748
+        ],
+        "cdc_prob_sga": 0.0022,
+        "hadlock_percentile_ci90": [
+          9.951282641523518,
+          42.593319708010355
+        ],
+        "hadlock_prob_sga": 0.0505
+      }
+    },
+    {
+      "id": "V05_32w2d_SGA",
+      "efw_g": 1412.9344038850925,
+      "ga_weeks": 32,
+      "ga_days": 2,
+      "ga_exact_weeks": 32.285714285714285,
+      "cdc_band": "below_p10",
+      "cdc_sga": true,
+      "cdc_z": -1.066409949562297,
+      "cdc_percentile_norm": 14.31191829854166,
+      "cdc_p10": 1442.0,
+      "cdc_p50": 1984.0,
+      "cdc_p90": 3345.0,
+      "hadlock_mean_g": 2011.9843134513358,
+      "hadlock_sd_g": 255.52200780831964,
+      "hadlock_z": -2.344416102176302,
+      "hadlock_percentile": 0.9528448718426112,
+      "hadlock_band": "below_p10",
+      "hadlock_sga": true,
+      "percentile_diff_hadlock_minus_cdc": -13.359073426699048,
+      "ga_minus_1w_hadlock_pct": 4.269817106029313,
+      "ga_plus_1w_hadlock_pct": 0.20522788890447244,
+      "ga_minus_1w_cdc_band": "p10_to_p90",
+      "ga_plus_1w_cdc_band": "below_p10",
+      "mc": {
+        "n_draws": 10000,
+        "efw_median_g": 1417.1324773886804,
+        "efw_ci90_g": [
+          1314.5839095089368,
+          1531.017420527637
+        ],
+        "cdc_percentile_ci90": [
+          11.489554876322924,
+          18.274860340819657
+        ],
+        "cdc_prob_sga": 0.7096,
+        "hadlock_percentile_ci90": [
+          0.3173289061939786,
+          2.9898229990824183
+        ],
+        "hadlock_prob_sga": 0.9921
+      }
+    },
+    {
+      "id": "V06_34w5d_AGA",
+      "efw_g": 2383.4936541921375,
+      "ga_weeks": 34,
+      "ga_days": 5,
+      "ga_exact_weeks": 34.714285714285715,
+      "cdc_band": "p10_to_p90",
+      "cdc_sga": false,
+      "cdc_z": -0.2004039780384755,
+      "cdc_percentile_norm": 42.05823242862978,
+      "cdc_p10": 1800.0,
+      "cdc_p50": 2410.0,
+      "cdc_p90": 3370.0,
+      "hadlock_mean_g": 2532.985378424694,
+      "hadlock_sd_g": 321.6891430599361,
+      "hadlock_z": -0.46470864018156677,
+      "hadlock_percentile": 32.10700600430886,
+      "hadlock_band": "p10_to_p90",
+      "hadlock_sga": false,
+      "percentile_diff_hadlock_minus_cdc": -9.951226424320922,
+      "ga_minus_1w_hadlock_pct": 59.13951317738372,
+      "ga_plus_1w_hadlock_pct": 14.624189990036879,
+      "ga_minus_1w_cdc_band": "p10_to_p90",
+      "ga_plus_1w_cdc_band": "p10_to_p90",
+      "mc": {
+        "n_draws": 10000,
+        "efw_median_g": 2389.7235831728017,
+        "efw_ci90_g": [
+          2246.0459412556393,
+          2550.525752821383
+        ],
+        "cdc_percentile_ci90": [
+          33.512606526587945,
+          52.92994356605496
+        ],
+        "cdc_prob_sga": 0.0004,
+        "hadlock_percentile_ci90": [
+          18.620253003759355,
+          52.17418935569538
+        ],
+        "hadlock_prob_sga": 0.0137
+      }
+    },
+    {
+      "id": "V07_36w1d_LGA",
+      "efw_g": 3482.3209851799043,
+      "ga_weeks": 36,
+      "ga_days": 1,
+      "ga_exact_weeks": 36.142857142857146,
+      "cdc_band": "p10_to_p90",
+      "cdc_sga": false,
+      "cdc_z": 1.1520432915083458,
+      "cdc_percentile_norm": 87.53483579061884,
+      "cdc_p10": 2245.3,
+      "cdc_p50": 2860.0,
+      "cdc_p90": 3545.0,
+      "hadlock_mean_g": 2844.3928035343774,
+      "hadlock_sd_g": 361.23788604886596,
+      "hadlock_z": 1.7659503786356228,
+      "hadlock_percentile": 96.12979129292336,
+      "hadlock_band": "above_p90",
+      "hadlock_sga": false,
+      "percentile_diff_hadlock_minus_cdc": 8.594955502304515,
+      "ga_minus_1w_hadlock_pct": 99.48436716250023,
+      "ga_plus_1w_hadlock_pct": 86.24013460861084,
+      "ga_minus_1w_cdc_band": "p10_to_p90",
+      "ga_plus_1w_cdc_band": "p10_to_p90",
+      "mc": {
+        "n_draws": 10000,
+        "efw_median_g": 3490.223970082995,
+        "efw_ci90_g": [
+          3312.8744699685953,
+          3693.818335356997
+        ],
+        "cdc_percentile_ci90": [
+          79.5951299465822,
+          94.03174014244497
+        ],
+        "cdc_prob_sga": 0.0,
+        "hadlock_percentile_ci90": [
+          90.26635023710054,
+          99.06492910714911
+        ],
+        "hadlock_prob_sga": 0.0
+      }
+    },
+    {
+      "id": "V08_37w0d_SGA",
+      "efw_g": 1402.9752187555016,
+      "ga_weeks": 37,
+      "ga_days": 0,
+      "ga_exact_weeks": 37.0,
+      "cdc_band": "below_p10",
+      "cdc_sga": true,
+      "cdc_z": -3.4100429010002036,
+      "cdc_percentile_norm": 0.03247633074210626,
+      "cdc_p10": 2466.0,
+      "cdc_p50": 3033.0,
+      "cdc_p90": 3665.6,
+      "hadlock_mean_g": 3028.2494733967264,
+      "hadlock_sd_g": 384.58768312138426,
+      "hadlock_z": -4.22601743625849,
+      "hadlock_percentile": 0.0011893178432926244,
+      "hadlock_band": "below_p10",
+      "hadlock_sga": true,
+      "percentile_diff_hadlock_minus_cdc": -0.03128701289881364,
+      "ga_minus_1w_hadlock_pct": 0.003948974385111375,
+      "ga_plus_1w_hadlock_pct": 0.00040842566747890724,
+      "ga_minus_1w_cdc_band": "below_p10",
+      "ga_plus_1w_cdc_band": "below_p10",
+      "mc": {
+        "n_draws": 10000,
+        "efw_median_g": 1407.1813858922455,
+        "efw_ci90_g": [
+          1304.9723014532763,
+          1522.3319026507322
+        ],
+        "cdc_percentile_ci90": [
+          0.0151710843355694,
+          0.07790420977023874
+        ],
+        "cdc_prob_sga": 1.0,
+        "hadlock_percentile_ci90": [
+          0.00037174329906914164,
+          0.004507717513646829
+        ],
+        "hadlock_prob_sga": 1.0
+      }
+    },
+    {
+      "id": "V09_38w4d_AGA",
+      "efw_g": 3285.8747113666327,
+      "ga_weeks": 38,
+      "ga_days": 4,
+      "ga_exact_weeks": 38.57142857142857,
+      "cdc_band": "p10_to_p90",
+      "cdc_sga": false,
+      "cdc_z": 0.09087402330944494,
+      "cdc_percentile_norm": 53.62036544169445,
+      "cdc_p10": 2680.0,
+      "cdc_p50": 3232.0,
+      "cdc_p90": 3827.0,
+      "hadlock_mean_g": 3351.157958980384,
+      "hadlock_sd_g": 425.5970607905088,
+      "hadlock_z": -0.15339214864993095,
+      "hadlock_percentile": 43.90445180433522,
+      "hadlock_band": "p10_to_p90",
+      "hadlock_sga": false,
+      "percentile_diff_hadlock_minus_cdc": -9.715913637359236,
+      "ga_minus_1w_hadlock_pct": 63.464062693045996,
+      "ga_plus_1w_hadlock_pct": 28.457806699670147,
+      "ga_minus_1w_cdc_band": "p10_to_p90",
+      "ga_plus_1w_cdc_band": "p10_to_p90",
+      "mc": {
+        "n_draws": 10000,
+        "efw_median_g": 3293.214795097499,
+        "efw_ci90_g": [
+          3122.5641062126715,
+          3486.757729719069
+        ],
+        "cdc_percentile_ci90": [
+          39.63952801816495,
+          70.0479424328979
+        ],
+        "cdc_prob_sga": 0.0006,
+        "hadlock_percentile_ci90": [
+          29.559467401233924,
+          62.49891244985098
+        ],
+        "hadlock_prob_sga": 0.003
+      }
+    },
+    {
+      "id": "V10_40w3d_LGA",
+      "efw_g": 4203.818915425031,
+      "ga_weeks": 40,
+      "ga_days": 3,
+      "ga_exact_weeks": 40.42857142857143,
+      "cdc_band": "above_p90",
+      "cdc_sga": false,
+      "cdc_z": 1.6581587183315123,
+      "cdc_percentile_norm": 95.13572826668548,
+      "cdc_p10": 2945.0,
+      "cdc_p50": 3459.0,
+      "cdc_p90": 4030.0,
+      "hadlock_mean_g": 3693.2572883809926,
+      "hadlock_sd_g": 469.0436756243861,
+      "hadlock_z": 1.0885161736044822,
+      "hadlock_percentile": 86.18163497546311,
+      "hadlock_band": "p10_to_p90",
+      "hadlock_sga": false,
+      "percentile_diff_hadlock_minus_cdc": -8.954093291222364,
+      "ga_minus_1w_hadlock_pct": 93.84019040442097,
+      "ga_plus_1w_hadlock_pct": 76.36046225808248,
+      "ga_minus_1w_cdc_band": "above_p90",
+      "ga_plus_1w_cdc_band": "above_p90",
+      "mc": {
+        "n_draws": 10000,
+        "efw_median_g": 4212.74727968861,
+        "efw_ci90_g": [
+          4024.5570336768387,
+          4433.118859501438
+        ],
+        "cdc_percentile_ci90": [
+          89.45706618926025,
+          98.53231463302606
+        ],
+        "cdc_prob_sga": 0.0,
+        "hadlock_percentile_ci90": [
+          76.00086123335198,
+          94.26462998481301
+        ],
+        "hadlock_prob_sga": 0.0
+      }
+    }
+  ]
+}

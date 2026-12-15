@@ -4,6 +4,13 @@ Newest entries appear at the top. Every metric cites its source file path in the
 
 ---
 
+## 2026-12-15 — Hadlock 1991 vs CDC Reference Audit & MC Uncertainty (`growth_bridge.py`)
+
+- **Reference Comparison (`work/docs/results/fusion/hadlock_vs_cdc_audit.json`)**: Compared Hadlock 1991 EFW regression vs CDC live-birth bands on 10 test vectors (`22w+0d`..`40w+3d`), keeping CDC as the default in `assess_fetal_growth()`. Percentiles differ by up to `-26.6 pp` at `25w+3d` (`V02_25w3d_SGA`: CDC `p10_to_p90` / `28.7%` vs Hadlock `2.1%`).
+- **Monte Carlo Uncertainty & `weeks+days` (`work/src/fetal/fusion/growth_bridge.py`)**: Implemented `propagate_efw_uncertainty()` (`10,000` independent draws resampling measured OOF residuals: HC `n=999`, AC `n=642`, FL `n=864`, BPD `n=915`), outputting EFW median, 90% CI, percentile 90% CI, `P(SGA)`, and `+-1w` GA sensitivity (e.g. `V04_30w0d_1403g`: `1407 [1305, 1522] g`, Hadlock `21.5% [10.0, 42.6]`, `+-1w` shifts `55.5%` to `5.9%`). Verified by `work/tests/test_growth_bridge.py` (`5 passed`).
+
+---
+
 ## 2026-12-15 — CDC Sourced Stillbirth Prevalence (`derive_cdc_prevalence.py`)
 
 - **Derived Rate (`work/docs/results/stream3_bench/cdc_prevalence_audit.json`)**: Using `load_clean()` + `COMBGEST >= 20` on `C:\fetal-data\cdc\clinical_training_data.csv` and raw NVSS natality totals (`work/docs/DATA_INVENTORY.md`), 2022 = `0.005481` (`5.48/1,000`), 2023 = `0.005507` (`5.51/1,000`), combined **2022–2023 = `0.005494`** (`40,221 / (40,221 + 7,281,110)`, `5.49/1,000`), cross-checked against CDC NCHS (`https://www.cdc.gov/nchs/products/index.htm`: `5.48` in 2022, `5.53` in 2023).

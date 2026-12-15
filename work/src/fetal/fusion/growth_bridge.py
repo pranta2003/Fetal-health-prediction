@@ -4,26 +4,46 @@
 # USED BY: work/tests/test_growth_bridge.py, work/docs/FUSION_STATUS.md
 
 """Growth-bridge fusion module mapping ultrasound biometrics (HC, AC, FL, optional BPD)
-to Hadlock 4-parameter Estimated Fetal Weight (g) and CDC live-birth gestational
-percentile bands (below_p10, p10_to_p90, above_p90) for GA weeks 20..42.
+to Hadlock 4-parameter Estimated Fetal Weight (g), CDC live-birth gestational
+percentile bands (default), Hadlock 1991 EFW regression percentiles, and Monte Carlo
+EFW uncertainty propagation from measured OOF biometry residuals.
 """
 
 from __future__ import annotations
 
 import csv
 from functools import lru_cache
+import json
+import math
 from pathlib import Path
 from typing import Any
 
-from fetal.explain.hadlock import calculate_efw
+import numpy as np
+from scipy.stats import norm
 
-DEFAULT_PERCENTILES_CSV = (
-    Path(__file__).resolve().parents[3]
-    / "docs"
-    / "results"
-    / "fusion"
-    / "gestational_percentiles.csv"
+from fetal.explain.hadlock import (
+    calculate_efw,
+    growth_percentile,
+    hadlock_reference_mean_sd,
 )
+
+RESULTS_ROOT = Path(__file__).resolve().parents[3] / "docs" / "results"
+DEFAULT_PERCENTILES_CSV = RESULTS_ROOT / "fusion" / "gestational_percentiles.csv"
+
+
+def _validate_ga(ga_weeks: int | float, ga_days: int = 0) -> tuple[int, float]:
+    """Validate gestational age (weeks + days) and return (int_week, exact_weeks)."""
+    if ga_days < 0 or ga_days > 6:
+        raise ValueError(f"ga_days must be in [0, 6], got {ga_days}")
+    if ga_days == 0:
+        week = int(round(ga_weeks))
+        if abs(ga_weeks - week) > 1e-6 or week < 20 or week > 42:
+            raise ValueError(f"ga_weeks must be an integer week in [20, 42], got {ga_weeks}")
+        return week, float(week)
+    week = int(ga_weeks)
+    if ga_weeks != week or week < 20 or week > 42:
+        raise ValueError(f"ga_weeks must be an integer in [20, 42] when ga_days>0, got {ga_weeks}")
+    return week, float(week) + float(ga_days) / 7.0
 
 
 @lru_cache(maxsize=4)
@@ -58,6 +78,14 @@ def classify_percentile_band(efw_g: float, p10: float, p90: float) -> str:
     return "p10_to_p90"
 
 
+def _classify_pct(pct: float) -> str:
+    if pct < 10.0:
+        return "below_p10"
+    if pct > 90.0:
+        return "above_p90"
+    return "p10_to_p90"
+
+
 def assess_fetal_growth(
     hc_mm: float,
     ac_mm: float,
@@ -65,30 +93,10 @@ def assess_fetal_growth(
     ga_weeks: int,
     bpd_mm: float | None = None,
     percentiles_path: str | Path | None = None,
+    ga_days: int = 0,
 ) -> dict[str, Any]:
-    """Compute Hadlock 4-parameter EFW (g) and CDC live-birth percentile band.
-
-    Parameters
-    ----------
-    hc_mm, ac_mm, fl_mm : float
-        Head circumference, abdominal circumference, and femur length in mm.
-    ga_weeks : int
-        Completed gestational age in weeks (valid CDC range: 20 to 42 inclusive).
-    bpd_mm : float | None
-        Biparietal diameter in mm. If omitted, estimated via standard HC/3.5 ratio
-        (matching the 280 mm HC -> 80 mm BPD reference vector) for the 4-parameter formula.
-    percentiles_path : str | Path | None
-        Optional override path to gestational_percentiles.csv.
-
-    Returns
-    -------
-    dict
-        efw_g, bpd_mm_used, ga_weeks, band ('below_p10' | 'p10_to_p90' | 'above_p90'),
-        sga (bool), z_score, p10, p50, p90.
-    """
-    week = int(round(ga_weeks))
-    if abs(ga_weeks - week) > 1e-6 or week < 20 or week > 42:
-        raise ValueError(f"ga_weeks must be an integer week in [20, 42], got {ga_weeks}")
+    """Compute Hadlock 4-parameter EFW (g) and CDC live-birth percentile band (default)."""
+    week, exact_weeks = _validate_ga(ga_weeks, ga_days=ga_days)
 
     bpd_used = float(bpd_mm) if bpd_mm is not None else float(hc_mm) / 3.5
     efw_g = float(calculate_efw(hc_mm=hc_mm, bpd_mm=bpd_used, ac_mm=ac_mm, fl_mm=fl_mm))
@@ -105,10 +113,180 @@ def assess_fetal_growth(
         "efw_g": efw_g,
         "bpd_mm_used": bpd_used,
         "ga_weeks": week,
+        "ga_days": int(ga_days),
+        "ga_exact_weeks": exact_weeks,
         "band": band,
         "sga": band == "below_p10",
         "z_score": float(z_score),
         "p10": ref["p10"],
         "p50": ref["p50"],
         "p90": ref["p90"],
+    }
+
+
+def compare_percentile_references(
+    hc_mm: float,
+    ac_mm: float,
+    fl_mm: float,
+    ga_weeks: int,
+    ga_days: int = 0,
+    bpd_mm: float | None = None,
+    percentiles_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Compare CDC live-birth bands vs Hadlock 1991 EFW regression percentiles."""
+    cdc = assess_fetal_growth(
+        hc_mm=hc_mm,
+        ac_mm=ac_mm,
+        fl_mm=fl_mm,
+        ga_weeks=ga_weeks,
+        bpd_mm=bpd_mm,
+        percentiles_path=percentiles_path,
+        ga_days=ga_days,
+    )
+    efw_g = cdc["efw_g"]
+    exact_weeks = cdc["ga_exact_weeks"]
+    week = cdc["ga_weeks"]
+
+    had_pct, had_z = growth_percentile(efw_g, exact_weeks)
+    had_mean, had_sd = hadlock_reference_mean_sd(exact_weeks)
+    cdc_pct = float(norm.cdf(cdc["z_score"]) * 100.0)
+
+    table = load_cdc_percentiles(str(percentiles_path) if percentiles_path is not None else None)
+    had_pct_m1 = growth_percentile(efw_g, max(20.0, exact_weeks - 1.0))[0]
+    had_pct_p1 = growth_percentile(efw_g, min(42.0, exact_weeks + 1.0))[0]
+
+    w_m1 = max(20, week - 1)
+    w_p1 = min(42, week + 1)
+    cdc_band_m1 = classify_percentile_band(efw_g, table[w_m1]["p10"], table[w_m1]["p90"])
+    cdc_band_p1 = classify_percentile_band(efw_g, table[w_p1]["p10"], table[w_p1]["p90"])
+
+    return {
+        "efw_g": efw_g,
+        "ga_weeks": week,
+        "ga_days": int(ga_days),
+        "ga_exact_weeks": exact_weeks,
+        "cdc_band": cdc["band"],
+        "cdc_sga": cdc["sga"],
+        "cdc_z": cdc["z_score"],
+        "cdc_percentile_norm": cdc_pct,
+        "cdc_p10": cdc["p10"],
+        "cdc_p50": cdc["p50"],
+        "cdc_p90": cdc["p90"],
+        "hadlock_mean_g": float(had_mean),
+        "hadlock_sd_g": float(had_sd),
+        "hadlock_z": float(had_z),
+        "hadlock_percentile": float(had_pct),
+        "hadlock_band": _classify_pct(float(had_pct)),
+        "hadlock_sga": bool(had_pct < 10.0),
+        "percentile_diff_hadlock_minus_cdc": float(had_pct - cdc_pct),
+        "ga_minus_1w_hadlock_pct": float(had_pct_m1),
+        "ga_plus_1w_hadlock_pct": float(had_pct_p1),
+        "ga_minus_1w_cdc_band": cdc_band_m1,
+        "ga_plus_1w_cdc_band": cdc_band_p1,
+    }
+
+
+@lru_cache(maxsize=1)
+def load_empirical_residuals(results_root: str | Path | None = None) -> dict[str, np.ndarray]:
+    """Load signed (pred - true) measurement residuals in mm from OOF files."""
+    root = Path(results_root) if results_root is not None else RESULTS_ROOT
+
+    # 1. HC18 5-fold nnU-Net OOF (999 images)
+    hc_res: list[float] = []
+    for f_idx in range(5):
+        p = root / "hc18_nnunet" / f"f{f_idx}_eval.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        for row in data["per_image"]:
+            if "bias_fix_pred_minus_true" in row:
+                hc_res.append(float(row["bias_fix_pred_minus_true"]))
+            else:
+                hc_res.append(float(row["pred_HC_mm"]) - float(row["true_HC_mm"]))
+
+    # 2. AC 4-seed OOF (642 images)
+    ac_res: list[float] = []
+    with open(root / "ac_campaign" / "oof_predictions_4seed_avg.csv", "r", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            ac_res.append(float(row["ac_signed_4seed"]))
+
+    # 3. Femur MambaOut 3-seed OOF (864 images)
+    fl_by_img: dict[str, list[float]] = {}
+    for seed in (42, 43, 44):
+        p = root / "femur_campaign" / f"fl-mambaout-s{seed}" / "oof_predictions.csv"
+        with open(p, "r", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                err = float(row["fl_pred_mm"]) - float(row["fl_true_mm"])
+                fl_by_img.setdefault(row["image_name"], []).append(err)
+    fl_res = [float(np.mean(v)) for v in fl_by_img.values()]
+
+    # 4. BPD from Head Landmark (915 images)
+    bpd_res: list[float] = []
+    with open(root / "head_landmark" / "head_predictions.csv", "r", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            bpd_res.append(float(row["bpd_signed"]))
+
+    return {
+        "hc_mm": np.asarray(hc_res, dtype=np.float64),
+        "ac_mm": np.asarray(ac_res, dtype=np.float64),
+        "fl_mm": np.asarray(fl_res, dtype=np.float64),
+        "bpd_mm": np.asarray(bpd_res, dtype=np.float64),
+    }
+
+
+def propagate_efw_uncertainty(
+    hc_mm: float,
+    ac_mm: float,
+    fl_mm: float,
+    ga_weeks: int,
+    ga_days: int = 0,
+    bpd_mm: float | None = None,
+    n_draws: int = 10000,
+    seed: int = 42,
+    residuals: dict[str, np.ndarray] | None = None,
+    percentiles_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Monte Carlo EFW uncertainty propagation by resampling measured OOF residuals."""
+    week, exact_weeks = _validate_ga(ga_weeks, ga_days=ga_days)
+    res = residuals if residuals is not None else load_empirical_residuals()
+    rng = np.random.RandomState(seed)
+
+    e_hc = rng.choice(res["hc_mm"], size=n_draws, replace=True)
+    e_ac = rng.choice(res["ac_mm"], size=n_draws, replace=True)
+    e_fl = rng.choice(res["fl_mm"], size=n_draws, replace=True)
+    e_bpd = rng.choice(res["bpd_mm"], size=n_draws, replace=True)
+
+    bpd_base = float(bpd_mm) if bpd_mm is not None else float(hc_mm) / 3.5
+
+    # Observed = true + error => plausible true = observed - error
+    hc_d = np.clip(float(hc_mm) - e_hc, 50.0, 500.0)
+    ac_d = np.clip(float(ac_mm) - e_ac, 40.0, 500.0)
+    fl_d = np.clip(float(fl_mm) - e_fl, 10.0, 120.0)
+    bpd_d = np.clip(bpd_base - e_bpd, 15.0, 150.0)
+
+    efw_draws = calculate_efw(hc_d, bpd_d, ac_d, fl_d)
+    efw_med = float(np.median(efw_draws))
+    efw_ci90 = [float(np.percentile(efw_draws, 5.0)), float(np.percentile(efw_draws, 95.0))]
+
+    table = load_cdc_percentiles(str(percentiles_path) if percentiles_path is not None else None)
+    cdc_ref = table[week]
+    cdc_z_draws = (efw_draws - cdc_ref["mean"]) / cdc_ref["std"]
+    cdc_pct_draws = norm.cdf(cdc_z_draws) * 100.0
+
+    had_mean, had_sd = hadlock_reference_mean_sd(exact_weeks)
+    had_z_draws = (efw_draws - had_mean) / had_sd
+    had_pct_draws = norm.cdf(had_z_draws) * 100.0
+
+    return {
+        "n_draws": int(n_draws),
+        "efw_median_g": efw_med,
+        "efw_ci90_g": efw_ci90,
+        "cdc_percentile_ci90": [
+            float(np.percentile(cdc_pct_draws, 5.0)),
+            float(np.percentile(cdc_pct_draws, 95.0)),
+        ],
+        "cdc_prob_sga": float(np.mean(efw_draws < cdc_ref["p10"])),
+        "hadlock_percentile_ci90": [
+            float(np.percentile(had_pct_draws, 5.0)),
+            float(np.percentile(had_pct_draws, 95.0)),
+        ],
+        "hadlock_prob_sga": float(np.mean(had_pct_draws < 10.0)),
     }

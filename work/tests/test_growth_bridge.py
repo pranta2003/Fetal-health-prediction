@@ -5,7 +5,13 @@
 
 import pytest
 
-from fetal.fusion.growth_bridge import assess_fetal_growth, load_cdc_percentiles
+from fetal.fusion.growth_bridge import (
+    assess_fetal_growth,
+    compare_percentile_references,
+    load_cdc_percentiles,
+    load_empirical_residuals,
+    propagate_efw_uncertainty,
+)
 
 
 def test_hadlock_4param_1403g_vector_and_cdc_band():
@@ -61,3 +67,41 @@ def test_edge_weeks_20_and_42():
         assess_fetal_growth(hc_mm=280.0, ac_mm=250.0, fl_mm=55.0, ga_weeks=19)
     with pytest.raises(ValueError):
         assess_fetal_growth(hc_mm=280.0, ac_mm=250.0, fl_mm=55.0, ga_weeks=43)
+    with pytest.raises(ValueError):
+        assess_fetal_growth(hc_mm=280.0, ac_mm=250.0, fl_mm=55.0, ga_weeks=30, ga_days=7)
+
+
+def test_weeks_plus_days_and_reference_comparison():
+    """Verify weeks+days support, both percentile references, and +-1w sensitivity."""
+    cmp_res = compare_percentile_references(
+        hc_mm=280.0, ac_mm=250.0, fl_mm=55.0, ga_weeks=30, ga_days=3, bpd_mm=80.0
+    )
+    assert cmp_res["ga_weeks"] == 30
+    assert cmp_res["ga_days"] == 3
+    assert cmp_res["ga_exact_weeks"] == pytest.approx(30 + 3 / 7, abs=1e-6)
+    assert cmp_res["cdc_band"] == "p10_to_p90"
+    assert 0.0 < cmp_res["hadlock_percentile"] < 100.0
+    assert cmp_res["ga_minus_1w_hadlock_pct"] > cmp_res["hadlock_percentile"] > cmp_res["ga_plus_1w_hadlock_pct"]
+
+
+def test_monte_carlo_efw_uncertainty_propagation():
+    """Verify empirical residual loading and 10,000-draw MC EFW uncertainty propagation."""
+    res = load_empirical_residuals()
+    assert len(res["hc_mm"]) == 999
+    assert len(res["ac_mm"]) == 642
+    assert len(res["fl_mm"]) == 864
+    assert len(res["bpd_mm"]) == 915
+
+    mc_small = propagate_efw_uncertainty(
+        hc_mm=280.0, ac_mm=250.0, fl_mm=55.0, ga_weeks=37, bpd_mm=80.0, n_draws=10000, seed=42, residuals=res
+    )
+    assert mc_small["n_draws"] == 10000
+    assert mc_small["efw_ci90_g"][0] < mc_small["efw_median_g"] < mc_small["efw_ci90_g"][1]
+    assert mc_small["cdc_prob_sga"] > 0.99
+    assert mc_small["hadlock_prob_sga"] > 0.99
+
+    mc_large = propagate_efw_uncertainty(
+        hc_mm=350.0, ac_mm=360.0, fl_mm=76.0, ga_weeks=37, bpd_mm=98.0, n_draws=10000, seed=42, residuals=res
+    )
+    assert mc_large["cdc_prob_sga"] < 0.01
+    assert mc_large["hadlock_prob_sga"] < 0.01
