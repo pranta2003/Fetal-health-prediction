@@ -4,6 +4,14 @@ Newest entries appear at the top. Every metric cites its source file path in the
 
 ---
 
+## 2026-12-15 — Tabular E4 (+ E1) Tuning Campaign (`run_tabular_e4_campaign.py`)
+
+- **Protocol (`work/docs/results/stream3_e4_campaign/e4_campaign_results.json`)**: Temporal split (`train <= 2021`, `402,282` rows; `test >= 2022`, `130,110` rows; `COMBGEST >= 20`), inner validation (`<= 2020` / `2021`), `30` random-search trials per model (XGBoost, LightGBM, CatBoost), `2021`-fitted blend + isotonic calibration, `5000` paired bootstrap resamples (seed `42`).
+- **E4 Results (`work/docs/results/stream3_e4_campaign/e4_campaign_table.md`)**: Baseline XGBoost `0.7070` (`Brier 0.17916`); Tuned XGB `0.7070` (`+0.0001 [-0.0002, +0.0004]`), LGB `0.7068` (`-0.0002 [-0.0005, +0.0001]`), CB `0.7070` (`+0.0001 [-0.0003, +0.0004]`) — no single tuned model beat baseline; Blend (`0.4/0.3/0.3`) **`0.7073`** (`+0.0003 [+0.0001, +0.0005]`, `Brier 0.20610`); Calibrated Blend (isotonic) `0.7070` (`-0.0000 [-0.0003, +0.0002]`, `Brier 0.17903`).
+- **E1 Comparison**: Baseline `0.7381` (`Brier 0.17098`); Tuned XGB `0.7383` (`+0.0002 [+0.0000, +0.0004]`), LGB `0.7382`, CB `0.7381`; Blend (`0.5/0.3/0.2`) **`0.7384`** (`+0.0004 [+0.0001, +0.0006]`); Calibrated Blend (isotonic) `0.7382` (`Brier 0.17092`).
+
+---
+
 ## 2026-12-15 — AC Final & Tabular Backups Verified (`E:\fetal_backup`)
 
 - **AC Final (`E:\fetal_backup\ac_final\SHA256SUMS.txt`)**: Copied `s1..s4/best.pt`, `results.json`, and `ensemble_test_predictions.csv` (`6` files, `326,795,438` bytes) from `C:\fetal-models\ac_v3_ens` (`4.4693 mm` test ensemble). `ac_baseline_s43/s44/s45` exist in `C:\fetal-data\kaggle_outputs\`, while `ac_baseline_s42` is not in `kaggle_outputs`.
