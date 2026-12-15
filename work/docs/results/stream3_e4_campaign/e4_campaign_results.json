@@ -1,0 +1,603 @@
+{
+  "generated_at": "2026-12-15T16:40:53Z",
+  "protocol": "Temporal split (train <=2021, test >=2022; inner <=2020 / val 2021; COMBGEST >= 20)",
+  "n_trials": 30,
+  "n_boot": 5000,
+  "seed": 42,
+  "results": {
+    "E4": {
+      "setting": "E4",
+      "label": "E4 (Clinical-Only, >=20 wk)",
+      "train_rows": 402282,
+      "train_inner_rows": 336220,
+      "val_inner_rows": 66062,
+      "test_rows": 130110,
+      "blend_weights": {
+        "xgb": 0.4,
+        "lgb": 0.3,
+        "cb": 0.3
+      },
+      "calibration_selected": "isotonic",
+      "val_brier_isotonic": 0.182234,
+      "val_brier_platt": 0.182613,
+      "best_params": {
+        "xgb": {
+          "n_estimators": 350,
+          "max_depth": 6,
+          "learning_rate": 0.02,
+          "subsample": 0.8,
+          "colsample_bytree": 1.0,
+          "min_child_weight": 1,
+          "reg_lambda": 5.0,
+          "reg_alpha": 0.0
+        },
+        "lgb": {
+          "n_estimators": 350,
+          "max_depth": 6,
+          "num_leaves": 95,
+          "learning_rate": 0.05,
+          "subsample": 1.0,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.9,
+          "min_child_samples": 50,
+          "reg_lambda": 5.0
+        },
+        "cb": {
+          "iterations": 250,
+          "depth": 6,
+          "learning_rate": 0.1,
+          "l2_leaf_reg": 1.0,
+          "subsample": 0.7
+        }
+      },
+      "models": [
+        {
+          "model": "Baseline XGBoost",
+          "val_auc_2021": null,
+          "test_auc": 0.706956,
+          "auc_ci95": [
+            0.703816,
+            0.710112
+          ],
+          "delta_vs_baseline": 0.0,
+          "delta_ci95": [
+            0.0,
+            0.0
+          ],
+          "positive_gain": false,
+          "brier_test": 0.179161,
+          "calibration_curve": {
+            "prob_true": [
+              0.108108,
+              0.160331,
+              0.227566,
+              0.322407,
+              0.40586,
+              0.544023,
+              0.646721,
+              0.740528,
+              0.829561,
+              0.947175
+            ],
+            "prob_pred": [
+              0.092784,
+              0.173431,
+              0.245197,
+              0.343425,
+              0.439615,
+              0.547042,
+              0.650406,
+              0.740393,
+              0.847056,
+              0.952593
+            ]
+          }
+        },
+        {
+          "model": "Tuned XGBoost",
+          "val_auc_2021": 0.70483,
+          "test_auc": 0.707036,
+          "auc_ci95": [
+            0.70389,
+            0.710203
+          ],
+          "delta_vs_baseline": 7.9e-05,
+          "delta_ci95": [
+            -0.000185,
+            0.000353
+          ],
+          "positive_gain": false,
+          "brier_test": 0.206281,
+          "calibration_curve": {
+            "prob_true": [
+              0.111842,
+              0.133452,
+              0.196132,
+              0.264133,
+              0.345208,
+              0.459476,
+              0.59958,
+              0.746101,
+              0.892114
+            ],
+            "prob_pred": [
+              0.188681,
+              0.274411,
+              0.354739,
+              0.443832,
+              0.543753,
+              0.643498,
+              0.7468,
+              0.850745,
+              0.947858
+            ]
+          }
+        },
+        {
+          "model": "Tuned LightGBM",
+          "val_auc_2021": 0.70473,
+          "test_auc": 0.706794,
+          "auc_ci95": [
+            0.703613,
+            0.709942
+          ],
+          "delta_vs_baseline": -0.000162,
+          "delta_ci95": [
+            -0.000473,
+            0.000145
+          ],
+          "positive_gain": false,
+          "brier_test": 0.206126,
+          "calibration_curve": {
+            "prob_true": [
+              0.114123,
+              0.140841,
+              0.198251,
+              0.264352,
+              0.343442,
+              0.443685,
+              0.587222,
+              0.740187,
+              0.890678
+            ],
+            "prob_pred": [
+              0.178867,
+              0.27055,
+              0.352787,
+              0.445044,
+              0.544329,
+              0.64478,
+              0.745329,
+              0.850059,
+              0.95006
+            ]
+          }
+        },
+        {
+          "model": "Tuned CatBoost",
+          "val_auc_2021": 0.704761,
+          "test_auc": 0.707028,
+          "auc_ci95": [
+            0.703878,
+            0.710159
+          ],
+          "delta_vs_baseline": 7.1e-05,
+          "delta_ci95": [
+            -0.000272,
+            0.00041
+          ],
+          "positive_gain": false,
+          "brier_test": 0.206117,
+          "calibration_curve": {
+            "prob_true": [
+              0.0,
+              0.102999,
+              0.139146,
+              0.197298,
+              0.261736,
+              0.346946,
+              0.453788,
+              0.585213,
+              0.741953,
+              0.887359
+            ],
+            "prob_pred": [
+              0.075097,
+              0.179195,
+              0.270649,
+              0.352578,
+              0.444189,
+              0.544777,
+              0.643287,
+              0.742607,
+              0.851534,
+              0.949692
+            ]
+          }
+        },
+        {
+          "model": "Blend (val-weighted)",
+          "val_auc_2021": 0.705092,
+          "test_auc": 0.707275,
+          "auc_ci95": [
+            0.704126,
+            0.710436
+          ],
+          "delta_vs_baseline": 0.000319,
+          "delta_ci95": [
+            0.000115,
+            0.000523
+          ],
+          "positive_gain": true,
+          "brier_test": 0.206098,
+          "calibration_curve": {
+            "prob_true": [
+              0.107563,
+              0.136521,
+              0.196477,
+              0.263894,
+              0.346315,
+              0.451046,
+              0.58955,
+              0.746403,
+              0.889995
+            ],
+            "prob_pred": [
+              0.182678,
+              0.272059,
+              0.353601,
+              0.444261,
+              0.543968,
+              0.64287,
+              0.744139,
+              0.850841,
+              0.948861
+            ]
+          }
+        },
+        {
+          "model": "Calibrated Blend (isotonic)",
+          "val_auc_2021": 0.705092,
+          "test_auc": 0.70695,
+          "auc_ci95": [
+            0.703822,
+            0.710101
+          ],
+          "delta_vs_baseline": -6e-06,
+          "delta_ci95": [
+            -0.000251,
+            0.000245
+          ],
+          "positive_gain": false,
+          "brier_test": 0.179028,
+          "calibration_curve": {
+            "prob_true": [
+              0.108808,
+              0.162679,
+              0.231493,
+              0.330127,
+              0.439084,
+              0.541219,
+              0.613377,
+              0.752351,
+              0.839489,
+              0.938466
+            ],
+            "prob_pred": [
+              0.08504,
+              0.167547,
+              0.246992,
+              0.342507,
+              0.441913,
+              0.580013,
+              0.644782,
+              0.748191,
+              0.875939,
+              0.934778
+            ]
+          }
+        }
+      ]
+    },
+    "E1": {
+      "setting": "E1",
+      "label": "E1 (Primary, >=20 wk)",
+      "train_rows": 402282,
+      "train_inner_rows": 336220,
+      "val_inner_rows": 66062,
+      "test_rows": 130110,
+      "blend_weights": {
+        "xgb": 0.5,
+        "lgb": 0.3,
+        "cb": 0.2
+      },
+      "calibration_selected": "isotonic",
+      "val_brier_isotonic": 0.174286,
+      "val_brier_platt": 0.174638,
+      "best_params": {
+        "xgb": {
+          "n_estimators": 450,
+          "max_depth": 6,
+          "learning_rate": 0.03,
+          "subsample": 0.9,
+          "colsample_bytree": 0.6,
+          "min_child_weight": 1,
+          "reg_lambda": 0.5,
+          "reg_alpha": 1.0
+        },
+        "lgb": {
+          "n_estimators": 250,
+          "max_depth": 7,
+          "num_leaves": 63,
+          "learning_rate": 0.05,
+          "subsample": 0.9,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.75,
+          "min_child_samples": 20,
+          "reg_lambda": 1.0
+        },
+        "cb": {
+          "iterations": 350,
+          "depth": 7,
+          "learning_rate": 0.05,
+          "l2_leaf_reg": 1.0,
+          "subsample": 0.85
+        }
+      },
+      "models": [
+        {
+          "model": "Baseline XGBoost",
+          "val_auc_2021": null,
+          "test_auc": 0.738079,
+          "auc_ci95": [
+            0.734855,
+            0.741022
+          ],
+          "delta_vs_baseline": 0.0,
+          "delta_ci95": [
+            0.0,
+            0.0
+          ],
+          "positive_gain": false,
+          "brier_test": 0.17098,
+          "calibration_curve": {
+            "prob_true": [
+              0.074367,
+              0.15171,
+              0.226004,
+              0.31935,
+              0.430125,
+              0.545272,
+              0.623604,
+              0.742775,
+              0.837359,
+              0.950399
+            ],
+            "prob_pred": [
+              0.078438,
+              0.167921,
+              0.242972,
+              0.342166,
+              0.446792,
+              0.550008,
+              0.642851,
+              0.752988,
+              0.848239,
+              0.949194
+            ]
+          }
+        },
+        {
+          "model": "Tuned XGBoost",
+          "val_auc_2021": 0.737279,
+          "test_auc": 0.738313,
+          "auc_ci95": [
+            0.735072,
+            0.741237
+          ],
+          "delta_vs_baseline": 0.000235,
+          "delta_ci95": [
+            2.1e-05,
+            0.000437
+          ],
+          "positive_gain": true,
+          "brier_test": 0.195826,
+          "calibration_curve": {
+            "prob_true": [
+              0.036145,
+              0.087683,
+              0.140482,
+              0.192841,
+              0.264725,
+              0.347143,
+              0.45422,
+              0.586049,
+              0.735729,
+              0.893476
+            ],
+            "prob_pred": [
+              0.082299,
+              0.164553,
+              0.267453,
+              0.349377,
+              0.445711,
+              0.543094,
+              0.645321,
+              0.746214,
+              0.856543,
+              0.945419
+            ]
+          }
+        },
+        {
+          "model": "Tuned LightGBM",
+          "val_auc_2021": 0.737126,
+          "test_auc": 0.738238,
+          "auc_ci95": [
+            0.735027,
+            0.74118
+          ],
+          "delta_vs_baseline": 0.000159,
+          "delta_ci95": [
+            -0.000135,
+            0.000458
+          ],
+          "positive_gain": false,
+          "brier_test": 0.195804,
+          "calibration_curve": {
+            "prob_true": [
+              0.038889,
+              0.091577,
+              0.141258,
+              0.193508,
+              0.264947,
+              0.345797,
+              0.456083,
+              0.579806,
+              0.736295,
+              0.89193
+            ],
+            "prob_pred": [
+              0.074478,
+              0.163018,
+              0.266902,
+              0.349144,
+              0.446121,
+              0.543841,
+              0.646339,
+              0.745944,
+              0.855865,
+              0.945925
+            ]
+          }
+        },
+        {
+          "model": "Tuned CatBoost",
+          "val_auc_2021": 0.736865,
+          "test_auc": 0.738122,
+          "auc_ci95": [
+            0.734888,
+            0.741111
+          ],
+          "delta_vs_baseline": 4.3e-05,
+          "delta_ci95": [
+            -0.000277,
+            0.000356
+          ],
+          "positive_gain": false,
+          "brier_test": 0.195947,
+          "calibration_curve": {
+            "prob_true": [
+              0.018349,
+              0.08548,
+              0.139631,
+              0.191949,
+              0.264917,
+              0.349007,
+              0.455884,
+              0.593148,
+              0.733914,
+              0.894535
+            ],
+            "prob_pred": [
+              0.089545,
+              0.163377,
+              0.267388,
+              0.349405,
+              0.445396,
+              0.54327,
+              0.646988,
+              0.74405,
+              0.856863,
+              0.946765
+            ]
+          }
+        },
+        {
+          "model": "Blend (val-weighted)",
+          "val_auc_2021": 0.737347,
+          "test_auc": 0.73843,
+          "auc_ci95": [
+            0.735194,
+            0.741375
+          ],
+          "delta_vs_baseline": 0.000352,
+          "delta_ci95": [
+            0.000144,
+            0.000556
+          ],
+          "positive_gain": true,
+          "brier_test": 0.195783,
+          "calibration_curve": {
+            "prob_true": [
+              0.029412,
+              0.087152,
+              0.140799,
+              0.192354,
+              0.265448,
+              0.346942,
+              0.457508,
+              0.583986,
+              0.73786,
+              0.893929
+            ],
+            "prob_pred": [
+              0.08347,
+              0.163979,
+              0.267251,
+              0.349396,
+              0.445923,
+              0.543514,
+              0.646016,
+              0.745792,
+              0.856901,
+              0.945802
+            ]
+          }
+        },
+        {
+          "model": "Calibrated Blend (isotonic)",
+          "val_auc_2021": 0.737347,
+          "test_auc": 0.738223,
+          "auc_ci95": [
+            0.735011,
+            0.74116
+          ],
+          "delta_vs_baseline": 0.000144,
+          "delta_ci95": [
+            -0.000108,
+            0.000397
+          ],
+          "positive_gain": false,
+          "brier_test": 0.170924,
+          "calibration_curve": {
+            "prob_true": [
+              0.090118,
+              0.159626,
+              0.231705,
+              0.328555,
+              0.423804,
+              0.530326,
+              0.626982,
+              0.752165,
+              0.833696,
+              0.941849
+            ],
+            "prob_pred": [
+              0.076089,
+              0.166519,
+              0.24464,
+              0.346874,
+              0.44441,
+              0.56123,
+              0.648568,
+              0.747773,
+              0.847273,
+              0.940096
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
