@@ -8,7 +8,7 @@
 ## 1. What Is Built
 
 1. **Stage-1 Ultrasound Biometry Extractors**:
-   - **HC (and BPD)**: Final HC18 5-fold nnU-Net + EfficientNet-B4 blend (1.7226 mm official test MAE; standalone 5-fold nnU-Net: 1.7832 mm) and Head Landmark caliper model.
+   - **HC (and BPD)**: Final HC18 5-fold nnU-Net + EfficientNet-B4 blend (1.7226 mm platform-reported official test MAE, hidden labels; standalone 5-fold nnU-Net: 1.7832 mm) and Head Landmark caliper model.
    - **AC**: 4-seed `efficientnet-b4` Landmark U-Net ensemble (4.4028 mm 5-fold OOF MAE on 642 images).
    - **FL**: Femur diaphysis landmark model (`scripts/27_femur_round2.py`).
    - **3-Plane EFW Feasibility**: Validated on held-out 3-plane cohort (`scripts/26_hadlock_demo_step2.py`).

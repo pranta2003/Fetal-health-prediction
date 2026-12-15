@@ -1,6 +1,6 @@
 # HC18 Final Proof Chain
 
-> Note: `notebooks/benchmarks/hc18_final_chain.ipynb` does not exist in the repository (`not in files`). This document indexes the verified, existing HC18 official-test artifacts, scores, rank sources, and model weight/output paths.
+> Note: `notebooks/benchmarks/hc18_final_chain.ipynb` does not exist in the repository (`not in files`). Because the official HC18 test labels are hidden, `1.7226 mm` (and the other official-test scores below) are **platform-reported scores** from the HC18 Grand Challenge evaluation platform, not locally recomputed against ground truth. This document indexes the verified, existing HC18 official-test artifacts, scores, rank sources, and model weight/output paths. Exact blend reproduction from the stored per-model prediction CSVs (`submission_nnunet_f01234_measfix.csv` + `submission_ensemble_5fold_corrected_measfix.csv`) and canonical LF SHA-256 verification are enforced by `tests/test_hc18_proof_chain.py`.
 
 ---
 
