@@ -31,8 +31,9 @@ UNKNOWN_CODES = ["U", "9", "99", "Unknown"]
 # Variables only known at/after delivery -> must NEVER be used as model inputs during pregnancy
 OUTCOME_TIME_VARS = ["COMBGEST", "OEGest_Comb", "OBGEST_FLG", "DBWT", "BWTR4"]
 
-# about 5.5 fetal deaths per 1,000 live births + fetal deaths at 20+ weeks (NCHS data brief 530, US 2022-23); older years slightly higher
-TRUE_PREVALENCE = 0.0055
+# Derived from CDC NVSS 2022-2023 (>=20 weeks, load_clean): 40,221 / (40,221 + 7,281,110) = 0.005494 (5.49 per 1,000).
+# Cross-checked against CDC NCHS (https://www.cdc.gov/nchs/products/index.htm): 2022 = 5.48/1,000 (ours: 5.48/1,000), 2023 = 5.53/1,000 (ours: 5.51/1,000).
+TRUE_PREVALENCE = 0.005494
 
 # Defined feature sets for audit and production
 FEATURE_SETS = {

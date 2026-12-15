@@ -4,6 +4,13 @@ Newest entries appear at the top. Every metric cites its source file path in the
 
 ---
 
+## 2026-12-15 — CDC Sourced Stillbirth Prevalence (`derive_cdc_prevalence.py`)
+
+- **Derived Rate (`work/docs/results/stream3_bench/cdc_prevalence_audit.json`)**: Using `load_clean()` + `COMBGEST >= 20` on `C:\fetal-data\cdc\clinical_training_data.csv` and raw NVSS natality totals (`work/docs/DATA_INVENTORY.md`), 2022 = `0.005481` (`5.48/1,000`), 2023 = `0.005507` (`5.51/1,000`), combined **2022–2023 = `0.005494`** (`40,221 / (40,221 + 7,281,110)`, `5.49/1,000`), cross-checked against CDC NCHS (`https://www.cdc.gov/nchs/products/index.htm`: `5.48` in 2022, `5.53` in 2023).
+- **Single Sourced Constant**: Replaced both placeholders (`0.0055` in `work/src/fetal/clinical/constants.py` and `0.006` in `work/notebooks/S3_clinical_audit.ipynb`) with `TRUE_PREVALENCE = 0.005494`, verified by `work/tests/test_cdc_prevalence.py`.
+
+---
+
 ## 2026-12-15 — Tabular E4 (+ E1) Tuning Campaign (`run_tabular_e4_campaign.py`)
 
 - **Protocol (`work/docs/results/stream3_e4_campaign/e4_campaign_results.json`)**: Temporal split (`train <= 2021`, `402,282` rows; `test >= 2022`, `130,110` rows; `COMBGEST >= 20`), inner validation (`<= 2020` / `2021`), `30` random-search trials per model (XGBoost, LightGBM, CatBoost), `2021`-fitted blend + isotonic calibration, `5000` paired bootstrap resamples (seed `42`).
