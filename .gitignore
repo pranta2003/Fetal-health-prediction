@@ -1,5 +1,7 @@
 # Ignore all dataset files
 data/
+!work/src/fetal/data/
+!work/src/fetal/data/**
 
 
 # Ignore all CSV files
