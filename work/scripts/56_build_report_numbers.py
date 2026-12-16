@@ -29,14 +29,21 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DOCS_REPORT_DIR = REPO_ROOT / "docs" / "report"
 
 
+TEXT_EXTENSIONS = {".json", ".md", ".csv", ".txt", ".log", ".yaml", ".yml", ".py", ".ipynb"}
+
+
 def get_sha256(rel_path: str) -> str:
     full_path = REPO_ROOT / rel_path
     if not full_path.is_file():
         raise FileNotFoundError(f"Source file missing: {rel_path} (full: {full_path})")
     h = hashlib.sha256()
-    with open(full_path, "rb") as f:
-        while chunk := f.read(65536):
-            h.update(chunk)
+    if full_path.suffix.lower() in TEXT_EXTENSIONS:
+        with open(full_path, "rb") as f:
+            h.update(f.read().replace(b"\r\n", b"\n"))
+    else:
+        with open(full_path, "rb") as f:
+            while chunk := f.read(65536):
+                h.update(chunk)
     return h.hexdigest()
 
 

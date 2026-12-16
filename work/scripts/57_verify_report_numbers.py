@@ -24,11 +24,18 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 REPORT_JSON_PATH = REPO_ROOT / "docs" / "report" / "REPORT_NUMBERS.json"
 
 
+TEXT_EXTENSIONS = {".json", ".md", ".csv", ".txt", ".log", ".yaml", ".yml", ".py", ".ipynb"}
+
+
 def get_file_sha256(path: Path) -> str:
     h = hashlib.sha256()
-    with open(path, "rb") as f:
-        while chunk := f.read(65536):
-            h.update(chunk)
+    if path.suffix.lower() in TEXT_EXTENSIONS:
+        with open(path, "rb") as f:
+            h.update(f.read().replace(b"\r\n", b"\n"))
+    else:
+        with open(path, "rb") as f:
+            while chunk := f.read(65536):
+                h.update(chunk)
     return h.hexdigest()
 
 
