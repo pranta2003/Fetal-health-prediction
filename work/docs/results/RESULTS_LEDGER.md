@@ -114,8 +114,8 @@ Audit of ground-truth reference definitions across ladder rows from `docs/result
 | `candidates/submission_nnunet_f01234_raw.csv` | nnU-Net 5-fold ensemble (folds 0, 1, 2, 3, 4) raw | Mean HC: 176.0100 mm | 335 | `270136b25ce86fb3bd5e3ed053569540fba6e745a61f71d101b094c4f84e4fdc` | **DO NOT SUBMIT** (Built & verified locally) |
 | `candidates/submission_nnunet_f01234_measfix.csv` | nnU-Net 5-fold ensemble (folds 0, 1, 2, 3, 4) measfix | $\delta_r = 0.1134$ mm, Mean HC: 175.2998 mm | 335 | `b62f2a15d5b4d5d028aa5b4bd1b817594a537d8184891af63184a35b7d375ca5` | Submitted by user on 2026-11-22: **Official Rank 40 (MAE 1.7832 mm, Dice 98.08%, HD 1.1623 mm)** |
 | `candidates/submission_blend_nnunetf01234_ens5_measfix.csv` | Heterogeneous blend: nnU-Net f01234 measfix + 5-fold ensemble measfix | Mean HC: 175.3021 mm | 335 | `ca9acd5bc0caf79d03b08909a6ef140d974dbdb5500240af557a68833ac1349a` | **DO NOT SUBMIT** (Built & verified locally) |
-| `candidates/submission_ensemble_5fold_corrected_mult050_EXPLORATORY.csv` | Multiplicative scaling $\alpha = 0.50$ | 1.004065 | 335 | `1a1ff42eb8dcc9f417e69235fd9bbaa77d9b468cd56623825911e23afaae9b5d` | Submitted as probe on 2026-11-16 (negative result) |
-| `candidates/submission_ensemble_5fold_corrected_mult100_EXPLORATORY.csv` | Multiplicative scaling $\alpha = 1.00$ | 1.008129 | 335 | `ee568b5157ddd5ffc424f180fab22d52a765fa11ccac62d66f0883dba9c1f356` | **DO NOT SUBMIT** (Never submitted) |
+| `candidates/submission_ensemble_5fold_corrected_mult050_EXPLORATORY.csv` | Multiplicative scaling $\alpha = 0.50$ | 1.004065 | 335 | `1a1ff42eb8dcc9f417e69235fd9bbaa77d9b468cd56623825911e23afaae9b5d` | **not retained** in `candidates/` (submitted as probe on 2026-11-16, negative result) |
+| `candidates/submission_ensemble_5fold_corrected_mult100_EXPLORATORY.csv` | Multiplicative scaling $\alpha = 1.00$ | 1.008129 | 335 | `ee568b5157ddd5ffc424f180fab22d52a765fa11ccac62d66f0883dba9c1f356` | **not retained** in `candidates/` (**DO NOT SUBMIT**, never submitted) |
 
 ---
 
