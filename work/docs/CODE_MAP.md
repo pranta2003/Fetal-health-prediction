@@ -129,14 +129,17 @@ Fetal Abdominal Structures Segmentation Dataset (artery, liver, stomach, vein). 
 | `scripts/18_bench_stream3.py` | Benchmarks XGBoost against Logistic Regression, Random Forest, and LightGBM |
 | `scripts/53_make_stream3_modern_kernel.py` | Generates modern Optuna tuning kernel for CatBoost, LightGBM, and XGBoost on Kaggle CPU |
 | `scripts/62_train_stream3_modern.py` | Trains and evaluates modern tuned clinical models (LightGBM, XGBoost, CatBoost, Calibrated Blend) on 2022+ cohort |
+| `scripts/derive_cdc_prevalence.py` | Derives CDC NVSS 2022-2023 >=20w stillbirth prevalence (`0.005494`) and audits `constants.py` |
+| `scripts/run_tabular_e4_campaign.py` | Runs 30-trial E4 (+ E1) tuning campaign (XGBoost, LightGBM, CatBoost, blend, isotonic calibration) |
 | `notebooks/S3_clinical_audit.ipynb` | The same audit as a notebook |
 | `notebooks/benchmarks/stream3_bench.ipynb` | Executed notebook comparing Stream 3 tabular risk models and reproducing XGBoost |
-| `tests/test_clinical_*.py`, `tests/test_stream3_*.py` | Tests, including the guard against forbidden features and row consistency |
+| `tests/test_clinical_*.py`, `tests/test_stream3_*.py`, `tests/test_cdc_prevalence.py`, `tests/test_tabular_e4_campaign.py` | Tests, including the guard against forbidden features, prevalence constant, E4 campaign, and row consistency |
 | Results | `docs/results/stream3_bench/` | Stream 3 benchmark comparison metrics and markdown table |
 
 ## WEIGHT FORMULA (Hadlock) & GROWTH BRIDGE
 `src/fetal/explain/hadlock.py` turns HC, AC and FL into an estimated weight and a growth percentile. Tests: `tests/test_hadlock.py`.
 `src/fetal/fusion/growth_bridge.py` (`src/fetal/fusion/__init__.py`) maps HC, AC, FL, optional BPD, and GA weeks (20..42) to Hadlock 4-parameter EFW and CDC live-birth percentile bands (`docs/results/fusion/gestational_percentiles.csv`). Tests: `tests/test_growth_bridge.py`. Status: `docs/FUSION_STATUS.md`.
+`scripts/audit_hadlock_vs_cdc.py` audits Hadlock 1991 vs CDC live-birth percentiles and Monte Carlo EFW uncertainty across 10 test vectors (`docs/results/fusion/hadlock_vs_cdc_audit.json`, `docs/results/fusion/hadlock_vs_cdc_audit.md`).
 `scripts/23_three_plane_check.py` audits multi-plane subject overlap, metadata columns, and cross-plane split leakage between FP and UCL cohorts. Results: `docs/results/three_plane/three_plane_check.json`. Tests: `tests/test_three_plane.py`.
 `scripts/24_hadlock_demo_step1.py` audits usable 3-plane subjects and runs HC18 5-fold ensemble external validation on FP and UCL head ultrasound images. Results: `docs/results/hadlock_demo/hadlock_demo_step1.json`, `docs/results/hadlock_demo/head_external_table.md`, `docs/results/hadlock_demo/head_predictions.csv`. Tests: `tests/test_hadlock_demo.py`.
 `scripts/54_reconstruct_head_landmarks.py` reconstructs landmark coordinates and evaluates NME metrics for head ultrasound.
