@@ -72,9 +72,16 @@
     "per_1000": 5.74
   },
   "cdc_published_crosscheck": {
-    "source_title": "CDC NCHS: Fetal Mortality: United States, 2022 & NCHS Data Brief No. 530 (Perinatal Mortality in the United States, 2022 and 2023)",
-    "source_url": "https://www.cdc.gov/nchs/products/index.htm",
+    "source_title": "CDC NVSR Vol. 74, No. 8 (Fetal Mortality: United States, 2023), Table 1, p. 10",
+    "source_url": "https://www.cdc.gov/nchs/data/nvsr/nvsr74/nvsr-74-08.pdf",
+    "rate_definition": "fetal deaths >=20 weeks per 1,000 live births + fetal deaths",
+    "published_2022_fetal_deaths": 20202,
+    "published_2022_live_births": 3667758,
     "published_2022_per_1000": 5.48,
-    "published_2023_per_1000": 5.53
+    "published_2023_fetal_deaths": 20005,
+    "published_2023_live_births": 3596017,
+    "published_2023_per_1000": 5.53,
+    "published_2022_2023_fetal_deaths": 40207,
+    "published_2022_2023_live_births": 7263775
   }
 }

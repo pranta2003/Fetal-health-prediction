@@ -13,7 +13,7 @@ Newest entries appear at the top. Every metric cites its source file path in the
 
 ## 2026-12-15 — CDC Sourced Stillbirth Prevalence (`derive_cdc_prevalence.py`)
 
-- **Derived Rate (`work/docs/results/stream3_bench/cdc_prevalence_audit.json`)**: Using `load_clean()` + `COMBGEST >= 20` on `C:\fetal-data\cdc\clinical_training_data.csv` and raw NVSS natality totals (`work/docs/DATA_INVENTORY.md`), 2022 = `0.005481` (`5.48/1,000`), 2023 = `0.005507` (`5.51/1,000`), combined **2022–2023 = `0.005494`** (`40,221 / (40,221 + 7,281,110)`, `5.49/1,000`), cross-checked against CDC NCHS (`https://www.cdc.gov/nchs/products/index.htm`: `5.48` in 2022, `5.53` in 2023).
+- **Derived Rate (`work/docs/results/stream3_bench/cdc_prevalence_audit.json`)**: Using `load_clean()` + `COMBGEST >= 20` on `C:\fetal-data\cdc\clinical_training_data.csv` and raw NVSS natality totals (`work/docs/DATA_INVENTORY.md`), 2022 = `0.005481` (`5.48/1,000`), 2023 = `0.005507` (`5.51/1,000`), combined **2022–2023 = `0.005494`** (`40,221 / (40,221 + 7,281,110)`, `5.49/1,000`), cross-checked against CDC NVSR Vol. 74, No. 8 (`https://www.cdc.gov/nchs/data/nvsr/nvsr74/nvsr-74-08.pdf`, Table 1, p. 10; rate = fetal deaths >=20w per 1,000 live births + fetal deaths): 2022 `20,202` / `3,667,758` (`5.48`), 2023 `20,005` / `3,596,017` (`5.53`, `0.03/1,000` diff); combined ours `40,221` & `7,281,110` vs CDC `40,207` & `7,263,775`.
 - **Single Sourced Constant**: Replaced both placeholders (`0.0055` in `work/src/fetal/clinical/constants.py` and `0.006` in `work/notebooks/S3_clinical_audit.ipynb`) with `TRUE_PREVALENCE = 0.005494`, verified by `work/tests/test_cdc_prevalence.py`.
 
 ---
