@@ -1,0 +1,329 @@
+[{"stream_name":"stderr","time":7.730240578,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.730304528,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.730311196,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.730315522,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.314888639,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.314918707,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.314924254,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.314928839,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":16.348118145,"data":"GPU: Tesla T4\n"}
+,{"stream_name":"stdout","time":19.527296907,"data":"WORK_DIR: /kaggle/input/datasets/prantakumerpandit390/fetal-code-snapshot DATA_ROOT: /kaggle/input/datasets/prantakumerpandit390/fetal-femur-eval-data\n"}
+,{"stream_name":"stderr","time":35.010975892,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":35.213381607,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":35.213410988,"data":"\n"}
+,{"stream_name":"stderr","time":35.213415935,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":37.34856127,"data":"Seed=43 | InnerSplitSeed=42 | InnerValFrac=0.15 | Encoder=efficientnet-b4 | LR=0.0002 | Device=cuda | Rows=864\n"}
+,{"stream_name":"stdout","time":37.550673031,"data":"Seed=43 | InnerSplitSeed=42 | InnerValFrac=0.15 | Encoder=efficientnet-b4 | LR=0.0002 | Device=cuda | Rows=864\n"}
+,{"stream_name":"stdout","time":96.972453682,"data":"[Fold 1] Ep 1/80 | train_loss=0.8965 | inner_val_mae=1.6987 mm\n"}
+,{"stream_name":"stdout","time":97.177355408,"data":"[Fold 1] Ep 1/80 | train_loss=0.8965 | inner_val_mae=1.6987 mm\n"}
+,{"stream_name":"stdout","time":117.112424265,"data":"[Fold 1] Ep 2/80 | train_loss=0.4046 | inner_val_mae=1.3161 mm\n"}
+,{"stream_name":"stdout","time":117.317775657,"data":"[Fold 1] Ep 2/80 | train_loss=0.4046 | inner_val_mae=1.3161 mm\n"}
+,{"stream_name":"stdout","time":137.628457682,"data":"[Fold 1] Ep 3/80 | train_loss=0.2742 | inner_val_mae=0.9793 mm\n"}
+,{"stream_name":"stdout","time":137.837818995,"data":"[Fold 1] Ep 3/80 | train_loss=0.2742 | inner_val_mae=0.9793 mm\n"}
+,{"stream_name":"stdout","time":158.272361083,"data":"[Fold 1] Ep 4/80 | train_loss=0.2153 | inner_val_mae=1.2736 mm\n"}
+,{"stream_name":"stdout","time":158.475118924,"data":"[Fold 1] Ep 4/80 | train_loss=0.2153 | inner_val_mae=1.2736 mm\n"}
+,{"stream_name":"stdout","time":179.161089049,"data":"[Fold 1] Ep 5/80 | train_loss=0.1862 | inner_val_mae=2.4331 mm\n"}
+,{"stream_name":"stdout","time":179.365372385,"data":"[Fold 1] Ep 5/80 | train_loss=0.1862 | inner_val_mae=2.4331 mm\n"}
+,{"stream_name":"stdout","time":200.284570267,"data":"[Fold 1] Ep 6/80 | train_loss=0.1620 | inner_val_mae=2.0209 mm\n"}
+,{"stream_name":"stdout","time":200.48706196,"data":"[Fold 1] Ep 6/80 | train_loss=0.1620 | inner_val_mae=2.0209 mm\n"}
+,{"stream_name":"stdout","time":221.749117784,"data":"[Fold 1] Ep 7/80 | train_loss=0.1487 | inner_val_mae=1.9507 mm\n"}
+,{"stream_name":"stdout","time":221.953401883,"data":"[Fold 1] Ep 7/80 | train_loss=0.1487 | inner_val_mae=1.9507 mm\n"}
+,{"stream_name":"stdout","time":243.310175802,"data":"[Fold 1] Ep 8/80 | train_loss=0.1371 | inner_val_mae=1.9686 mm\n"}
+,{"stream_name":"stdout","time":243.513164093,"data":"[Fold 1] Ep 8/80 | train_loss=0.1371 | inner_val_mae=1.9686 mm\n"}
+,{"stream_name":"stdout","time":264.79921986,"data":"[Fold 1] Ep 9/80 | train_loss=0.1230 | inner_val_mae=1.8449 mm\n"}
+,{"stream_name":"stdout","time":265.008803098,"data":"[Fold 1] Ep 9/80 | train_loss=0.1230 | inner_val_mae=1.8449 mm\n"}
+,{"stream_name":"stdout","time":286.324521193,"data":"[Fold 1] Ep 10/80 | train_loss=0.1198 | inner_val_mae=0.8059 mm\n"}
+,{"stream_name":"stdout","time":286.528166625,"data":"[Fold 1] Ep 10/80 | train_loss=0.1198 | inner_val_mae=0.8059 mm\n"}
+,{"stream_name":"stdout","time":308.01916728,"data":"[Fold 1] Ep 11/80 | train_loss=0.1165 | inner_val_mae=0.6974 mm\n"}
+,{"stream_name":"stdout","time":308.224644755,"data":"[Fold 1] Ep 11/80 | train_loss=0.1165 | inner_val_mae=0.6974 mm\n"}
+,{"stream_name":"stdout","time":329.954569776,"data":"[Fold 1] Ep 12/80 | train_loss=0.1092 | inner_val_mae=0.6903 mm\n"}
+,{"stream_name":"stdout","time":330.156577156,"data":"[Fold 1] Ep 12/80 | train_loss=0.1092 | inner_val_mae=0.6903 mm\n"}
+,{"stream_name":"stdout","time":352.085833606,"data":"[Fold 1] Ep 13/80 | train_loss=0.1029 | inner_val_mae=0.6661 mm\n"}
+,{"stream_name":"stdout","time":352.290712065,"data":"[Fold 1] Ep 13/80 | train_loss=0.1029 | inner_val_mae=0.6661 mm\n"}
+,{"stream_name":"stdout","time":374.195464087,"data":"[Fold 1] Ep 14/80 | train_loss=0.1036 | inner_val_mae=0.6603 mm\n"}
+,{"stream_name":"stdout","time":374.398073207,"data":"[Fold 1] Ep 14/80 | train_loss=0.1036 | inner_val_mae=0.6603 mm\n"}
+,{"stream_name":"stdout","time":396.144151583,"data":"[Fold 1] Ep 15/80 | train_loss=0.1000 | inner_val_mae=0.6607 mm\n"}
+,{"stream_name":"stdout","time":396.353620701,"data":"[Fold 1] Ep 15/80 | train_loss=0.1000 | inner_val_mae=0.6607 mm\n"}
+,{"stream_name":"stdout","time":418.177701974,"data":"[Fold 1] Ep 16/80 | train_loss=0.0938 | inner_val_mae=0.7010 mm\n"}
+,{"stream_name":"stdout","time":418.381652699,"data":"[Fold 1] Ep 16/80 | train_loss=0.0938 | inner_val_mae=0.7010 mm\n"}
+,{"stream_name":"stdout","time":440.180413397,"data":"[Fold 1] Ep 17/80 | train_loss=0.0904 | inner_val_mae=0.6695 mm\n"}
+,{"stream_name":"stdout","time":440.387290811,"data":"[Fold 1] Ep 17/80 | train_loss=0.0904 | inner_val_mae=0.6695 mm\n"}
+,{"stream_name":"stdout","time":462.267062988,"data":"[Fold 1] Ep 18/80 | train_loss=0.0916 | inner_val_mae=0.6785 mm\n"}
+,{"stream_name":"stdout","time":462.471151574,"data":"[Fold 1] Ep 18/80 | train_loss=0.0916 | inner_val_mae=0.6785 mm\n"}
+,{"stream_name":"stdout","time":484.018317459,"data":"[Fold 1] Ep 19/80 | train_loss=0.0900 | inner_val_mae=0.6790 mm\n"}
+,{"stream_name":"stdout","time":484.22445461,"data":"[Fold 1] Ep 19/80 | train_loss=0.0900 | inner_val_mae=0.6790 mm\n"}
+,{"stream_name":"stdout","time":505.763368482,"data":"[Fold 1] Ep 20/80 | train_loss=0.0840 | inner_val_mae=0.6866 mm\n"}
+,{"stream_name":"stdout","time":505.966223865,"data":"[Fold 1] Ep 20/80 | train_loss=0.0840 | inner_val_mae=0.6866 mm\n"}
+,{"stream_name":"stdout","time":527.445303552,"data":"[Fold 1] Ep 21/80 | train_loss=0.0826 | inner_val_mae=0.6814 mm\n"}
+,{"stream_name":"stdout","time":527.651063501,"data":"[Fold 1] Ep 21/80 | train_loss=0.0826 | inner_val_mae=0.6814 mm\n"}
+,{"stream_name":"stdout","time":549.999637766,"data":"[Fold 1] Ep 22/80 | train_loss=0.0807 | inner_val_mae=1.7135 mm\n"}
+,{"stream_name":"stdout","time":550.203732361,"data":"[Fold 1] Ep 22/80 | train_loss=0.0807 | inner_val_mae=1.7135 mm\n"}
+,{"stream_name":"stdout","time":572.399499028,"data":"[Fold 1] Ep 23/80 | train_loss=0.0770 | inner_val_mae=0.6956 mm\n"}
+,{"stream_name":"stdout","time":572.604903581,"data":"[Fold 1] Ep 23/80 | train_loss=0.0770 | inner_val_mae=0.6956 mm\n"}
+,{"stream_name":"stdout","time":594.320130856,"data":"[Fold 1] Ep 24/80 | train_loss=0.0759 | inner_val_mae=0.6955 mm\n"}
+,{"stream_name":"stdout","time":594.524456046,"data":"[Fold 1] Ep 24/80 | train_loss=0.0759 | inner_val_mae=0.6955 mm\n"}
+,{"stream_name":"stdout","time":616.237616332,"data":"[Fold 1] Ep 25/80 | train_loss=0.0751 | inner_val_mae=0.6789 mm\n"}
+,{"stream_name":"stdout","time":616.444614104,"data":"[Fold 1] Ep 25/80 | train_loss=0.0751 | inner_val_mae=0.6789 mm\n"}
+,{"stream_name":"stdout","time":638.476691785,"data":"[Fold 1] Ep 26/80 | train_loss=0.0738 | inner_val_mae=0.6861 mm\n"}
+,{"stream_name":"stdout","time":638.679474323,"data":"[Fold 1] Ep 26/80 | train_loss=0.0738 | inner_val_mae=0.6861 mm\n"}
+,{"stream_name":"stdout","time":650.166135653,"data":"[Fold 1] Best ep=14 (inner_val=0.6603 mm) | OOF TTA MAE=0.8869 mm\n"}
+,{"stream_name":"stdout","time":650.376600483,"data":"[Fold 1] Best ep=14 (inner_val=0.6603 mm) | OOF TTA MAE=0.8869 mm\n"}
+,{"stream_name":"stdout","time":672.619512467,"data":"[Fold 2] Ep 1/80 | train_loss=1.1511 | inner_val_mae=1.6234 mm\n"}
+,{"stream_name":"stdout","time":672.822792862,"data":"[Fold 2] Ep 1/80 | train_loss=1.1511 | inner_val_mae=1.6234 mm\n"}
+,{"stream_name":"stdout","time":695.024175608,"data":"[Fold 2] Ep 2/80 | train_loss=0.5466 | inner_val_mae=1.1679 mm\n"}
+,{"stream_name":"stdout","time":695.230171345,"data":"[Fold 2] Ep 2/80 | train_loss=0.5466 | inner_val_mae=1.1679 mm\n"}
+,{"stream_name":"stdout","time":717.015438029,"data":"[Fold 2] Ep 3/80 | train_loss=0.3820 | inner_val_mae=1.2072 mm\n"}
+,{"stream_name":"stdout","time":717.21969299,"data":"[Fold 2] Ep 3/80 | train_loss=0.3820 | inner_val_mae=1.2072 mm\n"}
+,{"stream_name":"stdout","time":739.128969331,"data":"[Fold 2] Ep 4/80 | train_loss=0.3011 | inner_val_mae=1.0742 mm\n"}
+,{"stream_name":"stdout","time":739.335739251,"data":"[Fold 2] Ep 4/80 | train_loss=0.3011 | inner_val_mae=1.0742 mm\n"}
+,{"stream_name":"stdout","time":761.481383202,"data":"[Fold 2] Ep 5/80 | train_loss=0.2517 | inner_val_mae=1.0086 mm\n"}
+,{"stream_name":"stdout","time":761.68388921,"data":"[Fold 2] Ep 5/80 | train_loss=0.2517 | inner_val_mae=1.0086 mm\n"}
+,{"stream_name":"stdout","time":783.822428938,"data":"[Fold 2] Ep 6/80 | train_loss=0.2205 | inner_val_mae=0.9914 mm\n"}
+,{"stream_name":"stdout","time":784.029514789,"data":"[Fold 2] Ep 6/80 | train_loss=0.2205 | inner_val_mae=0.9914 mm\n"}
+,{"stream_name":"stdout","time":805.986111412,"data":"[Fold 2] Ep 7/80 | train_loss=0.1897 | inner_val_mae=0.9344 mm\n"}
+,{"stream_name":"stdout","time":806.189016988,"data":"[Fold 2] Ep 7/80 | train_loss=0.1897 | inner_val_mae=0.9344 mm\n"}
+,{"stream_name":"stdout","time":828.035589175,"data":"[Fold 2] Ep 8/80 | train_loss=0.1736 | inner_val_mae=0.9817 mm\n"}
+,{"stream_name":"stdout","time":828.242750069,"data":"[Fold 2] Ep 8/80 | train_loss=0.1736 | inner_val_mae=0.9817 mm\n"}
+,{"stream_name":"stdout","time":850.120177529,"data":"[Fold 2] Ep 9/80 | train_loss=0.1572 | inner_val_mae=1.0133 mm\n"}
+,{"stream_name":"stdout","time":850.323478373,"data":"[Fold 2] Ep 9/80 | train_loss=0.1572 | inner_val_mae=1.0133 mm\n"}
+,{"stream_name":"stdout","time":872.272426537,"data":"[Fold 2] Ep 10/80 | train_loss=0.1473 | inner_val_mae=1.0757 mm\n"}
+,{"stream_name":"stdout","time":872.478607847,"data":"[Fold 2] Ep 10/80 | train_loss=0.1473 | inner_val_mae=1.0757 mm\n"}
+,{"stream_name":"stdout","time":894.424561595,"data":"[Fold 2] Ep 11/80 | train_loss=0.1339 | inner_val_mae=0.9021 mm\n"}
+,{"stream_name":"stdout","time":894.627609212,"data":"[Fold 2] Ep 11/80 | train_loss=0.1339 | inner_val_mae=0.9021 mm\n"}
+,{"stream_name":"stdout","time":916.518085198,"data":"[Fold 2] Ep 12/80 | train_loss=0.1282 | inner_val_mae=1.1962 mm\n"}
+,{"stream_name":"stdout","time":916.726716498,"data":"[Fold 2] Ep 12/80 | train_loss=0.1282 | inner_val_mae=1.1962 mm\n"}
+,{"stream_name":"stdout","time":938.563304172,"data":"[Fold 2] Ep 13/80 | train_loss=0.1210 | inner_val_mae=1.0563 mm\n"}
+,{"stream_name":"stdout","time":938.767096071,"data":"[Fold 2] Ep 13/80 | train_loss=0.1210 | inner_val_mae=1.0563 mm\n"}
+,{"stream_name":"stdout","time":960.894829279,"data":"[Fold 2] Ep 14/80 | train_loss=0.1193 | inner_val_mae=0.8948 mm\n"}
+,{"stream_name":"stdout","time":961.101350331,"data":"[Fold 2] Ep 14/80 | train_loss=0.1193 | inner_val_mae=0.8948 mm\n"}
+,{"stream_name":"stdout","time":982.975500738,"data":"[Fold 2] Ep 15/80 | train_loss=0.1085 | inner_val_mae=1.2821 mm\n"}
+,{"stream_name":"stdout","time":983.178991572,"data":"[Fold 2] Ep 15/80 | train_loss=0.1085 | inner_val_mae=1.2821 mm\n"}
+,{"stream_name":"stdout","time":1005.245854874,"data":"[Fold 2] Ep 16/80 | train_loss=0.1085 | inner_val_mae=0.6666 mm\n"}
+,{"stream_name":"stdout","time":1005.4530166,"data":"[Fold 2] Ep 16/80 | train_loss=0.1085 | inner_val_mae=0.6666 mm\n"}
+,{"stream_name":"stdout","time":1027.304299854,"data":"[Fold 2] Ep 17/80 | train_loss=0.1001 | inner_val_mae=0.8628 mm\n"}
+,{"stream_name":"stdout","time":1027.506756896,"data":"[Fold 2] Ep 17/80 | train_loss=0.1001 | inner_val_mae=0.8628 mm\n"}
+,{"stream_name":"stdout","time":1049.099168472,"data":"[Fold 2] Ep 18/80 | train_loss=0.0977 | inner_val_mae=1.1348 mm\n"}
+,{"stream_name":"stdout","time":1049.306945495,"data":"[Fold 2] Ep 18/80 | train_loss=0.0977 | inner_val_mae=1.1348 mm\n"}
+,{"stream_name":"stdout","time":1070.806255286,"data":"[Fold 2] Ep 19/80 | train_loss=0.0915 | inner_val_mae=0.9706 mm\n"}
+,{"stream_name":"stdout","time":1071.01043078,"data":"[Fold 2] Ep 19/80 | train_loss=0.0915 | inner_val_mae=0.9706 mm\n"}
+,{"stream_name":"stdout","time":1092.621055997,"data":"[Fold 2] Ep 20/80 | train_loss=0.0899 | inner_val_mae=0.8637 mm\n"}
+,{"stream_name":"stdout","time":1092.827775888,"data":"[Fold 2] Ep 20/80 | train_loss=0.0899 | inner_val_mae=0.8637 mm\n"}
+,{"stream_name":"stdout","time":1114.282320006,"data":"[Fold 2] Ep 21/80 | train_loss=0.0900 | inner_val_mae=0.8765 mm\n"}
+,{"stream_name":"stdout","time":1114.484819227,"data":"[Fold 2] Ep 21/80 | train_loss=0.0900 | inner_val_mae=0.8765 mm\n"}
+,{"stream_name":"stdout","time":1135.955220143,"data":"[Fold 2] Ep 22/80 | train_loss=0.0814 | inner_val_mae=0.9401 mm\n"}
+,{"stream_name":"stdout","time":1136.16266657,"data":"[Fold 2] Ep 22/80 | train_loss=0.0814 | inner_val_mae=0.9401 mm\n"}
+,{"stream_name":"stdout","time":1157.656306024,"data":"[Fold 2] Ep 23/80 | train_loss=0.0777 | inner_val_mae=0.8235 mm\n"}
+,{"stream_name":"stdout","time":1157.859169705,"data":"[Fold 2] Ep 23/80 | train_loss=0.0777 | inner_val_mae=0.8235 mm\n"}
+,{"stream_name":"stdout","time":1179.363813035,"data":"[Fold 2] Ep 24/80 | train_loss=0.0762 | inner_val_mae=0.9473 mm\n"}
+,{"stream_name":"stdout","time":1179.575630473,"data":"[Fold 2] Ep 24/80 | train_loss=0.0762 | inner_val_mae=0.9473 mm\n"}
+,{"stream_name":"stdout","time":1201.026972166,"data":"[Fold 2] Ep 25/80 | train_loss=0.0731 | inner_val_mae=0.8449 mm\n"}
+,{"stream_name":"stdout","time":1201.230587487,"data":"[Fold 2] Ep 25/80 | train_loss=0.0731 | inner_val_mae=0.8449 mm\n"}
+,{"stream_name":"stdout","time":1222.617565009,"data":"[Fold 2] Ep 26/80 | train_loss=0.0705 | inner_val_mae=0.9704 mm\n"}
+,{"stream_name":"stdout","time":1222.824328237,"data":"[Fold 2] Ep 26/80 | train_loss=0.0705 | inner_val_mae=0.9704 mm\n"}
+,{"stream_name":"stdout","time":1244.352296253,"data":"[Fold 2] Ep 27/80 | train_loss=0.0679 | inner_val_mae=0.9032 mm\n"}
+,{"stream_name":"stdout","time":1244.555190024,"data":"[Fold 2] Ep 27/80 | train_loss=0.0679 | inner_val_mae=0.9032 mm\n"}
+,{"stream_name":"stdout","time":1266.491924824,"data":"[Fold 2] Ep 28/80 | train_loss=0.0666 | inner_val_mae=0.9263 mm\n"}
+,{"stream_name":"stdout","time":1266.702936228,"data":"[Fold 2] Ep 28/80 | train_loss=0.0666 | inner_val_mae=0.9263 mm\n"}
+,{"stream_name":"stdout","time":1270.80953792,"data":"[Fold 2] Best ep=16 (inner_val=0.6666 mm) | OOF TTA MAE=1.0695 mm\n"}
+,{"stream_name":"stdout","time":1271.016356689,"data":"[Fold 2] Best ep=16 (inner_val=0.6666 mm) | OOF TTA MAE=1.0695 mm\n"}
+,{"stream_name":"stdout","time":1293.541061654,"data":"[Fold 3] Ep 1/80 | train_loss=0.8750 | inner_val_mae=1.9696 mm\n"}
+,{"stream_name":"stdout","time":1293.743714655,"data":"[Fold 3] Ep 1/80 | train_loss=0.8750 | inner_val_mae=1.9696 mm\n"}
+,{"stream_name":"stdout","time":1316.441299926,"data":"[Fold 3] Ep 2/80 | train_loss=0.3840 | inner_val_mae=1.0670 mm\n"}
+,{"stream_name":"stdout","time":1316.649598538,"data":"[Fold 3] Ep 2/80 | train_loss=0.3840 | inner_val_mae=1.0670 mm\n"}
+,{"stream_name":"stdout","time":1338.932839752,"data":"[Fold 3] Ep 3/80 | train_loss=0.2570 | inner_val_mae=0.9323 mm\n"}
+,{"stream_name":"stdout","time":1339.136656234,"data":"[Fold 3] Ep 3/80 | train_loss=0.2570 | inner_val_mae=0.9323 mm\n"}
+,{"stream_name":"stdout","time":1360.95066427,"data":"[Fold 3] Ep 4/80 | train_loss=0.2017 | inner_val_mae=1.3123 mm\n"}
+,{"stream_name":"stdout","time":1361.158939354,"data":"[Fold 3] Ep 4/80 | train_loss=0.2017 | inner_val_mae=1.3123 mm\n"}
+,{"stream_name":"stdout","time":1383.058743018,"data":"[Fold 3] Ep 5/80 | train_loss=0.1680 | inner_val_mae=1.0980 mm\n"}
+,{"stream_name":"stdout","time":1383.261426536,"data":"[Fold 3] Ep 5/80 | train_loss=0.1680 | inner_val_mae=1.0980 mm\n"}
+,{"stream_name":"stdout","time":1405.150581108,"data":"[Fold 3] Ep 6/80 | train_loss=0.1525 | inner_val_mae=1.0874 mm\n"}
+,{"stream_name":"stdout","time":1405.359399419,"data":"[Fold 3] Ep 6/80 | train_loss=0.1525 | inner_val_mae=1.0874 mm\n"}
+,{"stream_name":"stdout","time":1427.224942559,"data":"[Fold 3] Ep 7/80 | train_loss=0.1442 | inner_val_mae=1.3261 mm\n"}
+,{"stream_name":"stdout","time":1427.428405328,"data":"[Fold 3] Ep 7/80 | train_loss=0.1442 | inner_val_mae=1.3261 mm\n"}
+,{"stream_name":"stdout","time":1449.237702164,"data":"[Fold 3] Ep 8/80 | train_loss=0.1304 | inner_val_mae=1.0644 mm\n"}
+,{"stream_name":"stdout","time":1449.446566531,"data":"[Fold 3] Ep 8/80 | train_loss=0.1304 | inner_val_mae=1.0644 mm\n"}
+,{"stream_name":"stdout","time":1471.212595607,"data":"[Fold 3] Ep 9/80 | train_loss=0.1188 | inner_val_mae=1.2658 mm\n"}
+,{"stream_name":"stdout","time":1471.416301802,"data":"[Fold 3] Ep 9/80 | train_loss=0.1188 | inner_val_mae=1.2658 mm\n"}
+,{"stream_name":"stdout","time":1493.292410954,"data":"[Fold 3] Ep 10/80 | train_loss=0.1147 | inner_val_mae=0.9759 mm\n"}
+,{"stream_name":"stdout","time":1493.500835952,"data":"[Fold 3] Ep 10/80 | train_loss=0.1147 | inner_val_mae=0.9759 mm\n"}
+,{"stream_name":"stdout","time":1515.215136923,"data":"[Fold 3] Ep 11/80 | train_loss=0.1077 | inner_val_mae=1.0118 mm\n"}
+,{"stream_name":"stdout","time":1515.417660061,"data":"[Fold 3] Ep 11/80 | train_loss=0.1077 | inner_val_mae=1.0118 mm\n"}
+,{"stream_name":"stdout","time":1537.186433499,"data":"[Fold 3] Ep 12/80 | train_loss=0.1082 | inner_val_mae=1.0318 mm\n"}
+,{"stream_name":"stdout","time":1537.395516809,"data":"[Fold 3] Ep 12/80 | train_loss=0.1082 | inner_val_mae=1.0318 mm\n"}
+,{"stream_name":"stdout","time":1559.28811612,"data":"[Fold 3] Ep 13/80 | train_loss=0.1028 | inner_val_mae=1.0495 mm\n"}
+,{"stream_name":"stdout","time":1559.491105681,"data":"[Fold 3] Ep 13/80 | train_loss=0.1028 | inner_val_mae=1.0495 mm\n"}
+,{"stream_name":"stdout","time":1581.459295046,"data":"[Fold 3] Ep 14/80 | train_loss=0.0948 | inner_val_mae=0.9842 mm\n"}
+,{"stream_name":"stdout","time":1581.669882403,"data":"[Fold 3] Ep 14/80 | train_loss=0.0948 | inner_val_mae=0.9842 mm\n"}
+,{"stream_name":"stdout","time":1603.605300091,"data":"[Fold 3] Ep 15/80 | train_loss=0.0961 | inner_val_mae=1.0221 mm\n"}
+,{"stream_name":"stdout","time":1603.807862146,"data":"[Fold 3] Ep 15/80 | train_loss=0.0961 | inner_val_mae=1.0221 mm\n"}
+,{"stream_name":"stdout","time":1607.788165682,"data":"[Fold 3] Best ep=3 (inner_val=0.9323 mm) | OOF TTA MAE=1.2666 mm\n"}
+,{"stream_name":"stdout","time":1607.991398559,"data":"[Fold 3] Best ep=3 (inner_val=0.9323 mm) | OOF TTA MAE=1.2666 mm\n"}
+,{"stream_name":"stdout","time":1629.880424025,"data":"[Fold 4] Ep 1/80 | train_loss=0.8980 | inner_val_mae=1.8157 mm\n"}
+,{"stream_name":"stdout","time":1630.08859507,"data":"[Fold 4] Ep 1/80 | train_loss=0.8980 | inner_val_mae=1.8157 mm\n"}
+,{"stream_name":"stdout","time":1651.810724298,"data":"[Fold 4] Ep 2/80 | train_loss=0.3353 | inner_val_mae=1.9757 mm\n"}
+,{"stream_name":"stdout","time":1652.013498573,"data":"[Fold 4] Ep 2/80 | train_loss=0.3353 | inner_val_mae=1.9757 mm\n"}
+,{"stream_name":"stdout","time":1673.896613812,"data":"[Fold 4] Ep 3/80 | train_loss=0.2136 | inner_val_mae=1.5403 mm\n"}
+,{"stream_name":"stdout","time":1674.112140835,"data":"[Fold 4] Ep 3/80 | train_loss=0.2136 | inner_val_mae=1.5403 mm\n"}
+,{"stream_name":"stdout","time":1696.049127591,"data":"[Fold 4] Ep 4/80 | train_loss=0.1711 | inner_val_mae=0.9282 mm\n"}
+,{"stream_name":"stdout","time":1696.253978067,"data":"[Fold 4] Ep 4/80 | train_loss=0.1711 | inner_val_mae=0.9282 mm\n"}
+,{"stream_name":"stdout","time":1717.990014918,"data":"[Fold 4] Ep 5/80 | train_loss=0.1501 | inner_val_mae=1.0553 mm\n"}
+,{"stream_name":"stdout","time":1718.206435412,"data":"[Fold 4] Ep 5/80 | train_loss=0.1501 | inner_val_mae=1.0553 mm\n"}
+,{"stream_name":"stdout","time":1740.133473291,"data":"[Fold 4] Ep 6/80 | train_loss=0.1360 | inner_val_mae=0.9471 mm\n"}
+,{"stream_name":"stdout","time":1740.336712696,"data":"[Fold 4] Ep 6/80 | train_loss=0.1360 | inner_val_mae=0.9471 mm\n"}
+,{"stream_name":"stdout","time":1762.359203517,"data":"[Fold 4] Ep 7/80 | train_loss=0.1232 | inner_val_mae=0.9327 mm\n"}
+,{"stream_name":"stdout","time":1762.568758426,"data":"[Fold 4] Ep 7/80 | train_loss=0.1232 | inner_val_mae=0.9327 mm\n"}
+,{"stream_name":"stdout","time":1784.484864624,"data":"[Fold 4] Ep 8/80 | train_loss=0.1226 | inner_val_mae=0.9594 mm\n"}
+,{"stream_name":"stdout","time":1784.691230424,"data":"[Fold 4] Ep 8/80 | train_loss=0.1226 | inner_val_mae=0.9594 mm\n"}
+,{"stream_name":"stdout","time":1806.697045253,"data":"[Fold 4] Ep 9/80 | train_loss=0.1144 | inner_val_mae=0.8907 mm\n"}
+,{"stream_name":"stdout","time":1806.909604439,"data":"[Fold 4] Ep 9/80 | train_loss=0.1144 | inner_val_mae=0.8907 mm\n"}
+,{"stream_name":"stdout","time":1828.782579445,"data":"[Fold 4] Ep 10/80 | train_loss=0.1061 | inner_val_mae=0.8460 mm\n"}
+,{"stream_name":"stdout","time":1828.985165849,"data":"[Fold 4] Ep 10/80 | train_loss=0.1061 | inner_val_mae=0.8460 mm\n"}
+,{"stream_name":"stdout","time":1850.729922602,"data":"[Fold 4] Ep 11/80 | train_loss=0.0978 | inner_val_mae=0.8564 mm\n"}
+,{"stream_name":"stdout","time":1850.938553428,"data":"[Fold 4] Ep 11/80 | train_loss=0.0978 | inner_val_mae=0.8564 mm\n"}
+,{"stream_name":"stdout","time":1872.876710997,"data":"[Fold 4] Ep 12/80 | train_loss=0.0928 | inner_val_mae=0.7842 mm\n"}
+,{"stream_name":"stdout","time":1873.079626799,"data":"[Fold 4] Ep 12/80 | train_loss=0.0928 | inner_val_mae=0.7842 mm\n"}
+,{"stream_name":"stdout","time":1894.741927752,"data":"[Fold 4] Ep 13/80 | train_loss=0.0887 | inner_val_mae=0.9082 mm\n"}
+,{"stream_name":"stdout","time":1894.950960719,"data":"[Fold 4] Ep 13/80 | train_loss=0.0887 | inner_val_mae=0.9082 mm\n"}
+,{"stream_name":"stdout","time":1916.59970376,"data":"[Fold 4] Ep 14/80 | train_loss=0.0876 | inner_val_mae=0.8661 mm\n"}
+,{"stream_name":"stdout","time":1916.802472704,"data":"[Fold 4] Ep 14/80 | train_loss=0.0876 | inner_val_mae=0.8661 mm\n"}
+,{"stream_name":"stdout","time":1938.523958986,"data":"[Fold 4] Ep 15/80 | train_loss=0.0822 | inner_val_mae=0.8462 mm\n"}
+,{"stream_name":"stdout","time":1938.733129562,"data":"[Fold 4] Ep 15/80 | train_loss=0.0822 | inner_val_mae=0.8462 mm\n"}
+,{"stream_name":"stdout","time":1960.321363358,"data":"[Fold 4] Ep 16/80 | train_loss=0.0808 | inner_val_mae=0.8097 mm\n"}
+,{"stream_name":"stdout","time":1960.524741853,"data":"[Fold 4] Ep 16/80 | train_loss=0.0808 | inner_val_mae=0.8097 mm\n"}
+,{"stream_name":"stdout","time":1982.51143753,"data":"[Fold 4] Ep 17/80 | train_loss=0.0771 | inner_val_mae=0.7737 mm\n"}
+,{"stream_name":"stdout","time":1982.728192854,"data":"[Fold 4] Ep 17/80 | train_loss=0.0771 | inner_val_mae=0.7737 mm\n"}
+,{"stream_name":"stdout","time":2004.65957279,"data":"[Fold 4] Ep 18/80 | train_loss=0.0736 | inner_val_mae=0.7305 mm\n"}
+,{"stream_name":"stdout","time":2004.862578345,"data":"[Fold 4] Ep 18/80 | train_loss=0.0736 | inner_val_mae=0.7305 mm\n"}
+,{"stream_name":"stdout","time":2026.573522617,"data":"[Fold 4] Ep 19/80 | train_loss=0.0724 | inner_val_mae=0.7533 mm\n"}
+,{"stream_name":"stdout","time":2026.783918227,"data":"[Fold 4] Ep 19/80 | train_loss=0.0724 | inner_val_mae=0.7533 mm\n"}
+,{"stream_name":"stdout","time":2048.738709548,"data":"[Fold 4] Ep 20/80 | train_loss=0.0744 | inner_val_mae=0.7221 mm\n"}
+,{"stream_name":"stdout","time":2048.943032786,"data":"[Fold 4] Ep 20/80 | train_loss=0.0744 | inner_val_mae=0.7221 mm\n"}
+,{"stream_name":"stdout","time":2070.616940537,"data":"[Fold 4] Ep 21/80 | train_loss=0.0656 | inner_val_mae=0.8451 mm\n"}
+,{"stream_name":"stdout","time":2070.827614583,"data":"[Fold 4] Ep 21/80 | train_loss=0.0656 | inner_val_mae=0.8451 mm\n"}
+,{"stream_name":"stdout","time":2092.557251657,"data":"[Fold 4] Ep 22/80 | train_loss=0.0643 | inner_val_mae=0.7401 mm\n"}
+,{"stream_name":"stdout","time":2092.759645245,"data":"[Fold 4] Ep 22/80 | train_loss=0.0643 | inner_val_mae=0.7401 mm\n"}
+,{"stream_name":"stdout","time":2114.508147781,"data":"[Fold 4] Ep 23/80 | train_loss=0.0693 | inner_val_mae=0.8776 mm\n"}
+,{"stream_name":"stdout","time":2114.719654606,"data":"[Fold 4] Ep 23/80 | train_loss=0.0693 | inner_val_mae=0.8776 mm\n"}
+,{"stream_name":"stdout","time":2136.482859422,"data":"[Fold 4] Ep 24/80 | train_loss=0.0653 | inner_val_mae=0.9010 mm\n"}
+,{"stream_name":"stdout","time":2136.686006813,"data":"[Fold 4] Ep 24/80 | train_loss=0.0653 | inner_val_mae=0.9010 mm\n"}
+,{"stream_name":"stdout","time":2158.38291798,"data":"[Fold 4] Ep 25/80 | train_loss=0.0588 | inner_val_mae=0.9247 mm\n"}
+,{"stream_name":"stdout","time":2158.591545875,"data":"[Fold 4] Ep 25/80 | train_loss=0.0588 | inner_val_mae=0.9247 mm\n"}
+,{"stream_name":"stdout","time":2180.245238997,"data":"[Fold 4] Ep 26/80 | train_loss=0.0545 | inner_val_mae=0.7225 mm\n"}
+,{"stream_name":"stdout","time":2180.448434191,"data":"[Fold 4] Ep 26/80 | train_loss=0.0545 | inner_val_mae=0.7225 mm\n"}
+,{"stream_name":"stdout","time":2202.244717027,"data":"[Fold 4] Ep 27/80 | train_loss=0.0534 | inner_val_mae=0.7283 mm\n"}
+,{"stream_name":"stdout","time":2202.459453199,"data":"[Fold 4] Ep 27/80 | train_loss=0.0534 | inner_val_mae=0.7283 mm\n"}
+,{"stream_name":"stdout","time":2224.268818801,"data":"[Fold 4] Ep 28/80 | train_loss=0.0510 | inner_val_mae=0.6833 mm\n"}
+,{"stream_name":"stdout","time":2224.471643108,"data":"[Fold 4] Ep 28/80 | train_loss=0.0510 | inner_val_mae=0.6833 mm\n"}
+,{"stream_name":"stdout","time":2246.135209863,"data":"[Fold 4] Ep 29/80 | train_loss=0.0499 | inner_val_mae=0.7756 mm\n"}
+,{"stream_name":"stdout","time":2246.34370678,"data":"[Fold 4] Ep 29/80 | train_loss=0.0499 | inner_val_mae=0.7756 mm\n"}
+,{"stream_name":"stdout","time":2268.020892595,"data":"[Fold 4] Ep 30/80 | train_loss=0.0473 | inner_val_mae=0.8588 mm\n"}
+,{"stream_name":"stdout","time":2268.224339187,"data":"[Fold 4] Ep 30/80 | train_loss=0.0473 | inner_val_mae=0.8588 mm\n"}
+,{"stream_name":"stdout","time":2289.841152416,"data":"[Fold 4] Ep 31/80 | train_loss=0.0456 | inner_val_mae=0.8898 mm\n"}
+,{"stream_name":"stdout","time":2290.051327674,"data":"[Fold 4] Ep 31/80 | train_loss=0.0456 | inner_val_mae=0.8898 mm\n"}
+,{"stream_name":"stdout","time":2311.66482578,"data":"[Fold 4] Ep 32/80 | train_loss=0.0455 | inner_val_mae=0.7752 mm\n"}
+,{"stream_name":"stdout","time":2311.867990519,"data":"[Fold 4] Ep 32/80 | train_loss=0.0455 | inner_val_mae=0.7752 mm\n"}
+,{"stream_name":"stdout","time":2333.402213764,"data":"[Fold 4] Ep 33/80 | train_loss=0.0437 | inner_val_mae=0.7440 mm\n"}
+,{"stream_name":"stdout","time":2333.61380797,"data":"[Fold 4] Ep 33/80 | train_loss=0.0437 | inner_val_mae=0.7440 mm\n"}
+,{"stream_name":"stdout","time":2355.207618185,"data":"[Fold 4] Ep 34/80 | train_loss=0.0423 | inner_val_mae=0.7695 mm\n"}
+,{"stream_name":"stdout","time":2355.410768071,"data":"[Fold 4] Ep 34/80 | train_loss=0.0423 | inner_val_mae=0.7695 mm\n"}
+,{"stream_name":"stdout","time":2376.988205093,"data":"[Fold 4] Ep 35/80 | train_loss=0.0421 | inner_val_mae=0.7944 mm\n"}
+,{"stream_name":"stdout","time":2377.202346196,"data":"[Fold 4] Ep 35/80 | train_loss=0.0421 | inner_val_mae=0.7944 mm\n"}
+,{"stream_name":"stdout","time":2398.727893745,"data":"[Fold 4] Ep 36/80 | train_loss=0.0394 | inner_val_mae=0.7773 mm\n"}
+,{"stream_name":"stdout","time":2398.931065105,"data":"[Fold 4] Ep 36/80 | train_loss=0.0394 | inner_val_mae=0.7773 mm\n"}
+,{"stream_name":"stdout","time":2420.456705654,"data":"[Fold 4] Ep 37/80 | train_loss=0.0375 | inner_val_mae=0.7719 mm\n"}
+,{"stream_name":"stdout","time":2420.665882834,"data":"[Fold 4] Ep 37/80 | train_loss=0.0375 | inner_val_mae=0.7719 mm\n"}
+,{"stream_name":"stdout","time":2442.2959808,"data":"[Fold 4] Ep 38/80 | train_loss=0.0377 | inner_val_mae=0.7955 mm\n"}
+,{"stream_name":"stdout","time":2442.498628807,"data":"[Fold 4] Ep 38/80 | train_loss=0.0377 | inner_val_mae=0.7955 mm\n"}
+,{"stream_name":"stdout","time":2463.986403034,"data":"[Fold 4] Ep 39/80 | train_loss=0.0358 | inner_val_mae=0.7819 mm\n"}
+,{"stream_name":"stdout","time":2464.196474599,"data":"[Fold 4] Ep 39/80 | train_loss=0.0358 | inner_val_mae=0.7819 mm\n"}
+,{"stream_name":"stdout","time":2485.977490307,"data":"[Fold 4] Ep 40/80 | train_loss=0.0360 | inner_val_mae=0.7691 mm\n"}
+,{"stream_name":"stdout","time":2486.180003869,"data":"[Fold 4] Ep 40/80 | train_loss=0.0360 | inner_val_mae=0.7691 mm\n"}
+,{"stream_name":"stdout","time":2490.297507478,"data":"[Fold 4] Best ep=28 (inner_val=0.6833 mm) | OOF TTA MAE=1.0353 mm\n"}
+,{"stream_name":"stdout","time":2490.500143912,"data":"[Fold 4] Best ep=28 (inner_val=0.6833 mm) | OOF TTA MAE=1.0353 mm\n"}
+,{"stream_name":"stdout","time":2512.086607616,"data":"[Fold 5] Ep 1/80 | train_loss=1.2131 | inner_val_mae=6.0991 mm\n"}
+,{"stream_name":"stdout","time":2512.298372632,"data":"[Fold 5] Ep 1/80 | train_loss=1.2131 | inner_val_mae=6.0991 mm\n"}
+,{"stream_name":"stdout","time":2533.849210991,"data":"[Fold 5] Ep 2/80 | train_loss=0.6221 | inner_val_mae=1.9255 mm\n"}
+,{"stream_name":"stdout","time":2534.052488998,"data":"[Fold 5] Ep 2/80 | train_loss=0.6221 | inner_val_mae=1.9255 mm\n"}
+,{"stream_name":"stdout","time":2555.730937026,"data":"[Fold 5] Ep 3/80 | train_loss=0.3893 | inner_val_mae=1.1158 mm\n"}
+,{"stream_name":"stdout","time":2555.940148692,"data":"[Fold 5] Ep 3/80 | train_loss=0.3893 | inner_val_mae=1.1158 mm\n"}
+,{"stream_name":"stdout","time":2577.50347336,"data":"[Fold 5] Ep 4/80 | train_loss=0.2914 | inner_val_mae=0.9933 mm\n"}
+,{"stream_name":"stdout","time":2577.70634357,"data":"[Fold 5] Ep 4/80 | train_loss=0.2914 | inner_val_mae=0.9933 mm\n"}
+,{"stream_name":"stdout","time":2599.04916822,"data":"[Fold 5] Ep 5/80 | train_loss=0.2306 | inner_val_mae=1.1624 mm\n"}
+,{"stream_name":"stdout","time":2599.257918853,"data":"[Fold 5] Ep 5/80 | train_loss=0.2306 | inner_val_mae=1.1624 mm\n"}
+,{"stream_name":"stdout","time":2620.487157278,"data":"[Fold 5] Ep 6/80 | train_loss=0.1924 | inner_val_mae=1.0273 mm\n"}
+,{"stream_name":"stdout","time":2620.69055919,"data":"[Fold 5] Ep 6/80 | train_loss=0.1924 | inner_val_mae=1.0273 mm\n"}
+,{"stream_name":"stdout","time":2642.073422941,"data":"[Fold 5] Ep 7/80 | train_loss=0.1676 | inner_val_mae=1.1282 mm\n"}
+,{"stream_name":"stdout","time":2642.284868877,"data":"[Fold 5] Ep 7/80 | train_loss=0.1676 | inner_val_mae=1.1282 mm\n"}
+,{"stream_name":"stdout","time":2663.616147407,"data":"[Fold 5] Ep 8/80 | train_loss=0.1500 | inner_val_mae=1.2067 mm\n"}
+,{"stream_name":"stdout","time":2663.822358027,"data":"[Fold 5] Ep 8/80 | train_loss=0.1500 | inner_val_mae=1.2067 mm\n"}
+,{"stream_name":"stdout","time":2685.265694988,"data":"[Fold 5] Ep 9/80 | train_loss=0.1372 | inner_val_mae=0.9488 mm\n"}
+,{"stream_name":"stdout","time":2685.475612784,"data":"[Fold 5] Ep 9/80 | train_loss=0.1372 | inner_val_mae=0.9488 mm\n"}
+,{"stream_name":"stdout","time":2707.046647403,"data":"[Fold 5] Ep 10/80 | train_loss=0.1304 | inner_val_mae=0.8466 mm\n"}
+,{"stream_name":"stdout","time":2707.249660895,"data":"[Fold 5] Ep 10/80 | train_loss=0.1304 | inner_val_mae=0.8466 mm\n"}
+,{"stream_name":"stdout","time":2728.588622695,"data":"[Fold 5] Ep 11/80 | train_loss=0.1221 | inner_val_mae=1.3824 mm\n"}
+,{"stream_name":"stdout","time":2728.798851965,"data":"[Fold 5] Ep 11/80 | train_loss=0.1221 | inner_val_mae=1.3824 mm\n"}
+,{"stream_name":"stdout","time":2750.127587494,"data":"[Fold 5] Ep 12/80 | train_loss=0.1172 | inner_val_mae=1.3556 mm\n"}
+,{"stream_name":"stdout","time":2750.330448391,"data":"[Fold 5] Ep 12/80 | train_loss=0.1172 | inner_val_mae=1.3556 mm\n"}
+,{"stream_name":"stdout","time":2771.638327179,"data":"[Fold 5] Ep 13/80 | train_loss=0.1166 | inner_val_mae=1.4068 mm\n"}
+,{"stream_name":"stdout","time":2771.847523464,"data":"[Fold 5] Ep 13/80 | train_loss=0.1166 | inner_val_mae=1.4068 mm\n"}
+,{"stream_name":"stdout","time":2793.143684436,"data":"[Fold 5] Ep 14/80 | train_loss=0.1051 | inner_val_mae=1.1838 mm\n"}
+,{"stream_name":"stdout","time":2793.34594762,"data":"[Fold 5] Ep 14/80 | train_loss=0.1051 | inner_val_mae=1.1838 mm\n"}
+,{"stream_name":"stdout","time":2814.664720594,"data":"[Fold 5] Ep 15/80 | train_loss=0.1036 | inner_val_mae=1.0577 mm\n"}
+,{"stream_name":"stdout","time":2814.878823881,"data":"[Fold 5] Ep 15/80 | train_loss=0.1036 | inner_val_mae=1.0577 mm\n"}
+,{"stream_name":"stdout","time":2836.147202805,"data":"[Fold 5] Ep 16/80 | train_loss=0.0939 | inner_val_mae=1.1535 mm\n"}
+,{"stream_name":"stdout","time":2836.349464801,"data":"[Fold 5] Ep 16/80 | train_loss=0.0939 | inner_val_mae=1.1535 mm\n"}
+,{"stream_name":"stdout","time":2857.675510699,"data":"[Fold 5] Ep 17/80 | train_loss=0.0933 | inner_val_mae=0.9957 mm\n"}
+,{"stream_name":"stdout","time":2857.889282454,"data":"[Fold 5] Ep 17/80 | train_loss=0.0933 | inner_val_mae=0.9957 mm\n"}
+,{"stream_name":"stdout","time":2879.156273981,"data":"[Fold 5] Ep 18/80 | train_loss=0.0886 | inner_val_mae=1.3746 mm\n"}
+,{"stream_name":"stdout","time":2879.358830309,"data":"[Fold 5] Ep 18/80 | train_loss=0.0886 | inner_val_mae=1.3746 mm\n"}
+,{"stream_name":"stdout","time":2900.715130815,"data":"[Fold 5] Ep 19/80 | train_loss=0.0867 | inner_val_mae=1.4709 mm\n"}
+,{"stream_name":"stdout","time":2900.939034367,"data":"[Fold 5] Ep 19/80 | train_loss=0.0867 | inner_val_mae=1.4709 mm\n"}
+,{"stream_name":"stdout","time":2922.302761124,"data":"[Fold 5] Ep 20/80 | train_loss=0.0833 | inner_val_mae=1.4599 mm\n"}
+,{"stream_name":"stdout","time":2922.506014405,"data":"[Fold 5] Ep 20/80 | train_loss=0.0833 | inner_val_mae=1.4599 mm\n"}
+,{"stream_name":"stdout","time":2943.907302539,"data":"[Fold 5] Ep 21/80 | train_loss=0.0822 | inner_val_mae=1.1463 mm\n"}
+,{"stream_name":"stdout","time":2944.11769115,"data":"[Fold 5] Ep 21/80 | train_loss=0.0822 | inner_val_mae=1.1463 mm\n"}
+,{"stream_name":"stdout","time":2965.623275408,"data":"[Fold 5] Ep 22/80 | train_loss=0.0782 | inner_val_mae=1.1652 mm\n"}
+,{"stream_name":"stdout","time":2965.827988418,"data":"[Fold 5] Ep 22/80 | train_loss=0.0782 | inner_val_mae=1.1652 mm\n"}
+,{"stream_name":"stdout","time":2969.476323123,"data":"[Fold 5] Best ep=10 (inner_val=0.8466 mm) | OOF TTA MAE=0.9432 mm\n"}
+,{"stream_name":"stdout","time":2969.476356912,"data":"OOF Summary: {\n"}
+,{"stream_name":"stdout","time":2969.476361251,"data":"  \"with_outlier\": {\n"}
+,{"stream_name":"stdout","time":2969.476364367,"data":"    \"n_images\": 864,\n"}
+,{"stream_name":"stdout","time":2969.476367236,"data":"    \"n_patients\": 658,\n"}
+,{"stream_name":"stdout","time":2969.47637014,"data":"    \"fl_mae_mm\": 1.040301106692638,\n"}
+,{"stream_name":"stdout","time":2969.476373056,"data":"    \"fl_median_mm\": 0.5345311108121678,\n"}
+,{"stream_name":"stdout","time":2969.476375793,"data":"    \"fl_rmse_mm\": 2.277188860178802\n"}
+,{"stream_name":"stdout","time":2969.476378525,"data":"  },\n"}
+,{"stream_name":"stdout","time":2969.47639398,"data":"  \"without_005_3FL\": {\n"}
+,{"stream_name":"stdout","time":2969.476398905,"data":"    \"n_images\": 863,\n"}
+,{"stream_name":"stdout","time":2969.476403851,"data":"    \"n_patients\": 658,\n"}
+,{"stream_name":"stdout","time":2969.476408169,"data":"    \"fl_mae_mm\": 1.039279697709814,\n"}
+,{"stream_name":"stdout","time":2969.476413321,"data":"    \"fl_median_mm\": 0.5343081298824472,\n"}
+,{"stream_name":"stdout","time":2969.476417863,"data":"    \"fl_rmse_mm\": 2.277568523069232\n"}
+,{"stream_name":"stdout","time":2969.47642227,"data":"  }\n"}
+,{"stream_name":"stdout","time":2969.476426245,"data":"}\n"}
+,{"stream_name":"stdout","time":2969.678706134,"data":"[Fold 5] Best ep=10 (inner_val=0.8466 mm) | OOF TTA MAE=0.9432 mm\n"}
+,{"stream_name":"stdout","time":2969.678743347,"data":"OOF Summary: {\n"}
+,{"stream_name":"stdout","time":2969.678748516,"data":"  \"with_outlier\": {\n"}
+,{"stream_name":"stdout","time":2969.678753104,"data":"    \"n_images\": 864,\n"}
+,{"stream_name":"stdout","time":2969.678757234,"data":"    \"n_patients\": 658,\n"}
+,{"stream_name":"stdout","time":2969.678761212,"data":"    \"fl_mae_mm\": 1.040301106692638,\n"}
+,{"stream_name":"stdout","time":2969.678765261,"data":"    \"fl_median_mm\": 0.5345311108121678,\n"}
+,{"stream_name":"stdout","time":2969.678784629,"data":"    \"fl_rmse_mm\": 2.277188860178802\n"}
+,{"stream_name":"stdout","time":2969.678787943,"data":"  },\n"}
+,{"stream_name":"stdout","time":2969.678791107,"data":"  \"without_005_3FL\": {\n"}
+,{"stream_name":"stdout","time":2969.678794652,"data":"    \"n_images\": 863,\n"}
+,{"stream_name":"stdout","time":2969.678797886,"data":"    \"n_patients\": 658,\n"}
+,{"stream_name":"stdout","time":2969.678801052,"data":"    \"fl_mae_mm\": 1.039279697709814,\n"}
+,{"stream_name":"stdout","time":2969.678804131,"data":"    \"fl_median_mm\": 0.5343081298824472,\n"}
+,{"stream_name":"stdout","time":2969.678807364,"data":"    \"fl_rmse_mm\": 2.277568523069232\n"}
+,{"stream_name":"stdout","time":2969.678810899,"data":"  }\n"}
+,{"stream_name":"stdout","time":2969.678814179,"data":"}\n"}
+,{"stream_name":"stderr","time":2977.854037923,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2977.854069974,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2978.004317072,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2978.004343072,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2978.778995659,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":2978.865377989,"data":"[NbConvertApp] Writing 17171 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":2981.457618687,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2981.968002429,"data":"[NbConvertApp] Writing 294429 bytes to __results__.html\n"}
+]

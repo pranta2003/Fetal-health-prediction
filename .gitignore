@@ -6,6 +6,10 @@ data/
 
 # Ignore all CSV files
 *.csv
+!work/docs/results/**/folds_v1.csv
+!work/docs/results/ac_campaign/oof_predictions_4seed_avg.csv
+!work/docs/results/femur_campaign/**/*.log
+!work/docs/results/stream3_modern/stream3-modern-s1.log
 
 # Ignore JSON model files
 models/*.json

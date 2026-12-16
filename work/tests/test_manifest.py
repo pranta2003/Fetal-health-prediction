@@ -110,11 +110,27 @@ def test_results_integrity_all_files_have_sha256sums_and_verify():
             assert len(parts) == 2, f"Invalid format in {sums_path}: {line}"
             sum_files.add(parts[1].lstrip("*"))
 
-        # Check every file on disk under sdir (excluding SHA256SUMS) is in sum_files
+        # Check every file on disk under sdir (excluding SHA256SUMS and gitignored/external artifacts)
+        not_in_git = {
+            "ac_campaign": {
+                # not in git; local-only smoke ckpts
+                "smoke_fassd/fold_1/best.pt",
+                "smoke_fassd/fold_1/last.pt",
+            },
+            "femur_campaign": {
+                # not in git; local-only dry-run artifacts
+                "dry_run/fold_1_best.pt",
+                "dry_run/oof_predictions.csv",
+            },
+        }.get(sdir.name, set())
+
         disk_files = set()
         for item in sdir.rglob("*"):
             if item.is_file() and item.name != "SHA256SUMS":
                 rel = item.relative_to(sdir).as_posix()
+                if rel in not_in_git:
+                    print(f"[skip] {sdir.name}/{rel}: not in git; backed up at E:\\fetal_backup\\ac_final")
+                    continue
                 disk_files.add(rel)
 
         assert disk_files == sum_files, (
