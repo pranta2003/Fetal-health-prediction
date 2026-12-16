@@ -1,0 +1,472 @@
+[{"stream_name":"stderr","time":7.640952573,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.641020395,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.64102723,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.641031655,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.222888543,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.222926131,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.222932703,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.222937324,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":15.989243798,"data":"GPU: Tesla T4\n"}
+,{"stream_name":"stdout","time":19.207443754,"data":"WORK_DIR: /kaggle/input/datasets/prantakumerpandit390/fetal-code-snapshot DATA_ROOT: /kaggle/input/datasets/prantakumerpandit390/fetal-femur-eval-data\n"}
+,{"stream_name":"stderr","time":34.443751158,"data":"/usr/local/lib/python3.13/dist-packages/segmentation_models_pytorch/encoders/__init__.py:86: UserWarning: For 'tu-' (timm universal) encoders, `encoder_weights` should be set to True to download pretrained weights or None for random initialization. The pretrained variant is defined in the encoder name i.e 'tu-\u003cmodel_name\u003e.\u003cpretrained_tag\u003e'. Got encoder_weights='imagenet'.\n"}
+,{"stream_name":"stderr","time":34.443788405,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":34.646333183,"data":"/usr/local/lib/python3.13/dist-packages/segmentation_models_pytorch/encoders/__init__.py:86: UserWarning: For 'tu-' (timm universal) encoders, `encoder_weights` should be set to True to download pretrained weights or None for random initialization. The pretrained variant is defined in the encoder name i.e 'tu-\u003cmodel_name\u003e.\u003cpretrained_tag\u003e'. Got encoder_weights='imagenet'.\n"}
+,{"stream_name":"stderr","time":34.646406713,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":34.646413088,"data":"\n"}
+,{"stream_name":"stderr","time":34.646417126,"data":"/usr/local/lib/python3.13/dist-packages/segmentation_models_pytorch/encoders/__init__.py:86: UserWarning: For 'tu-' (timm universal) encoders, `encoder_weights` should be set to True to download pretrained weights or None for random initialization. The pretrained variant is defined in the encoder name i.e 'tu-\u003cmodel_name\u003e.\u003cpretrained_tag\u003e'. Got encoder_weights='imagenet'.\n"}
+,{"stream_name":"stderr","time":34.646422463,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":35.529109667,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":35.731633611,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":35.731661736,"data":"\n"}
+,{"stream_name":"stderr","time":35.731667031,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":39.319267568,"data":"Unexpected keys (downsamp_modules.0.1.num_batches_tracked, downsamp_modules.1.1.num_batches_tracked, downsamp_modules.2.1.num_batches_tracked, final_layer.1.num_batches_tracked, downsamp_modules.0.0.bias, downsamp_modules.0.0.weight, downsamp_modules.0.1.bias, downsamp_modules.0.1.running_mean, downsamp_modules.0.1.running_var, downsamp_modules.0.1.weight, downsamp_modules.1.0.bias, downsamp_modules.1.0.weight, downsamp_modules.1.1.bias, downsamp_modules.1.1.running_mean, downsamp_modules.1.1.running_var, downsamp_modules.1.1.weight, downsamp_modules.2.0.bias, downsamp_modules.2.0.weight, downsamp_modules.2.1.bias, downsamp_modules.2.1.running_mean, downsamp_modules.2.1.running_var, downsamp_modules.2.1.weight, final_layer.0.bias, final_layer.0.weight, final_layer.1.bias, final_layer.1.running_mean, final_layer.1.running_var, final_layer.1.weight, classifier.bias, classifier.weight) found while loading pretrained weights. This may be expected if model is being adapted.\n"}
+,{"stream_name":"stderr","time":39.521667634,"data":"Unexpected keys (downsamp_modules.0.1.num_batches_tracked, downsamp_modules.1.1.num_batches_tracked, downsamp_modules.2.1.num_batches_tracked, final_layer.1.num_batches_tracked, downsamp_modules.0.0.bias, downsamp_modules.0.0.weight, downsamp_modules.0.1.bias, downsamp_modules.0.1.running_mean, downsamp_modules.0.1.running_var, downsamp_modules.0.1.weight, downsamp_modules.1.0.bias, downsamp_modules.1.0.weight, downsamp_modules.1.1.bias, downsamp_modules.1.1.running_mean, downsamp_modules.1.1.running_var, downsamp_modules.1.1.weight, downsamp_modules.2.0.bias, downsamp_modules.2.0.weight, downsamp_modules.2.1.bias, downsamp_modules.2.1.running_mean, downsamp_modules.2.1.running_var, downsamp_modules.2.1.weight, final_layer.0.bias, final_layer.0.weight, final_layer.1.bias, final_layer.1.running_mean, final_layer.1.running_var, final_layer.1.weight, classifier.bias, classifier.weight) found while loading pretrained weights. This may be expected if model is being adapted.\n"}
+,{"stream_name":"stderr","time":39.521712784,"data":"\n"}
+,{"stream_name":"stderr","time":39.521718106,"data":"Unexpected keys (downsamp_modules.0.1.num_batches_tracked, downsamp_modules.1.1.num_batches_tracked, downsamp_modules.2.1.num_batches_tracked, final_layer.1.num_batches_tracked, downsamp_modules.0.0.bias, downsamp_modules.0.0.weight, downsamp_modules.0.1.bias, downsamp_modules.0.1.running_mean, downsamp_modules.0.1.running_var, downsamp_modules.0.1.weight, downsamp_modules.1.0.bias, downsamp_modules.1.0.weight, downsamp_modules.1.1.bias, downsamp_modules.1.1.running_mean, downsamp_modules.1.1.running_var, downsamp_modules.1.1.weight, downsamp_modules.2.0.bias, downsamp_modules.2.0.weight, downsamp_modules.2.1.bias, downsamp_modules.2.1.running_mean, downsamp_modules.2.1.running_var, downsamp_modules.2.1.weight, final_layer.0.bias, final_layer.0.weight, final_layer.1.bias, final_layer.1.running_mean, final_layer.1.running_var, final_layer.1.weight, classifier.bias, classifier.weight) found while loading pretrained weights. This may be expected if model is being adapted.\n"}
+,{"stream_name":"stdout","time":39.76139123,"data":"Seed=43 | InnerSplitSeed=42 | InnerValFrac=0.15 | Encoder=tu-hrnet_w32 | LR=0.0001 | Device=cuda | Rows=864\n"}
+,{"stream_name":"stdout","time":39.963719302,"data":"Seed=43 | InnerSplitSeed=42 | InnerValFrac=0.15 | Encoder=tu-hrnet_w32 | LR=0.0001 | Device=cuda | Rows=864\n"}
+,{"stream_name":"stdout","time":92.244333397,"data":"[Fold 1] Ep 1/80 | train_loss=1.1341 | inner_val_mae=26.7639 mm\n"}
+,{"stream_name":"stdout","time":92.448875143,"data":"[Fold 1] Ep 1/80 | train_loss=1.1341 | inner_val_mae=26.7639 mm\n"}
+,{"stream_name":"stdout","time":122.362474188,"data":"[Fold 1] Ep 2/80 | train_loss=0.5546 | inner_val_mae=1.9888 mm\n"}
+,{"stream_name":"stdout","time":122.567705684,"data":"[Fold 1] Ep 2/80 | train_loss=0.5546 | inner_val_mae=1.9888 mm\n"}
+,{"stream_name":"stdout","time":153.216447637,"data":"[Fold 1] Ep 3/80 | train_loss=0.3906 | inner_val_mae=1.5272 mm\n"}
+,{"stream_name":"stdout","time":153.421223561,"data":"[Fold 1] Ep 3/80 | train_loss=0.3906 | inner_val_mae=1.5272 mm\n"}
+,{"stream_name":"stdout","time":183.615940156,"data":"[Fold 1] Ep 4/80 | train_loss=0.3210 | inner_val_mae=1.4374 mm\n"}
+,{"stream_name":"stdout","time":183.821244625,"data":"[Fold 1] Ep 4/80 | train_loss=0.3210 | inner_val_mae=1.4374 mm\n"}
+,{"stream_name":"stdout","time":213.486709544,"data":"[Fold 1] Ep 5/80 | train_loss=0.2706 | inner_val_mae=1.6351 mm\n"}
+,{"stream_name":"stdout","time":213.689701662,"data":"[Fold 1] Ep 5/80 | train_loss=0.2706 | inner_val_mae=1.6351 mm\n"}
+,{"stream_name":"stdout","time":243.865108069,"data":"[Fold 1] Ep 6/80 | train_loss=0.2376 | inner_val_mae=0.8608 mm\n"}
+,{"stream_name":"stdout","time":244.077452509,"data":"[Fold 1] Ep 6/80 | train_loss=0.2376 | inner_val_mae=0.8608 mm\n"}
+,{"stream_name":"stdout","time":273.929412228,"data":"[Fold 1] Ep 7/80 | train_loss=0.2153 | inner_val_mae=1.0342 mm\n"}
+,{"stream_name":"stdout","time":274.13386645,"data":"[Fold 1] Ep 7/80 | train_loss=0.2153 | inner_val_mae=1.0342 mm\n"}
+,{"stream_name":"stdout","time":303.959489218,"data":"[Fold 1] Ep 8/80 | train_loss=0.2001 | inner_val_mae=1.0816 mm\n"}
+,{"stream_name":"stdout","time":304.165006696,"data":"[Fold 1] Ep 8/80 | train_loss=0.2001 | inner_val_mae=1.0816 mm\n"}
+,{"stream_name":"stdout","time":334.102498781,"data":"[Fold 1] Ep 9/80 | train_loss=0.1813 | inner_val_mae=7.9660 mm\n"}
+,{"stream_name":"stdout","time":334.30905782,"data":"[Fold 1] Ep 9/80 | train_loss=0.1813 | inner_val_mae=7.9660 mm\n"}
+,{"stream_name":"stdout","time":364.220484694,"data":"[Fold 1] Ep 10/80 | train_loss=0.1660 | inner_val_mae=0.9215 mm\n"}
+,{"stream_name":"stdout","time":364.426150503,"data":"[Fold 1] Ep 10/80 | train_loss=0.1660 | inner_val_mae=0.9215 mm\n"}
+,{"stream_name":"stdout","time":394.172499247,"data":"[Fold 1] Ep 11/80 | train_loss=0.1650 | inner_val_mae=0.9218 mm\n"}
+,{"stream_name":"stdout","time":394.378386474,"data":"[Fold 1] Ep 11/80 | train_loss=0.1650 | inner_val_mae=0.9218 mm\n"}
+,{"stream_name":"stdout","time":424.219050017,"data":"[Fold 1] Ep 12/80 | train_loss=0.1453 | inner_val_mae=0.8747 mm\n"}
+,{"stream_name":"stdout","time":424.423765433,"data":"[Fold 1] Ep 12/80 | train_loss=0.1453 | inner_val_mae=0.8747 mm\n"}
+,{"stream_name":"stdout","time":454.244678553,"data":"[Fold 1] Ep 13/80 | train_loss=0.1374 | inner_val_mae=2.3125 mm\n"}
+,{"stream_name":"stdout","time":454.44957904,"data":"[Fold 1] Ep 13/80 | train_loss=0.1374 | inner_val_mae=2.3125 mm\n"}
+,{"stream_name":"stdout","time":484.239511822,"data":"[Fold 1] Ep 14/80 | train_loss=0.1330 | inner_val_mae=1.5632 mm\n"}
+,{"stream_name":"stdout","time":484.442501459,"data":"[Fold 1] Ep 14/80 | train_loss=0.1330 | inner_val_mae=1.5632 mm\n"}
+,{"stream_name":"stdout","time":514.537144994,"data":"[Fold 1] Ep 15/80 | train_loss=0.1281 | inner_val_mae=1.5244 mm\n"}
+,{"stream_name":"stdout","time":514.742321209,"data":"[Fold 1] Ep 15/80 | train_loss=0.1281 | inner_val_mae=1.5244 mm\n"}
+,{"stream_name":"stdout","time":544.604457094,"data":"[Fold 1] Ep 16/80 | train_loss=0.1211 | inner_val_mae=2.5315 mm\n"}
+,{"stream_name":"stdout","time":544.812422559,"data":"[Fold 1] Ep 16/80 | train_loss=0.1211 | inner_val_mae=2.5315 mm\n"}
+,{"stream_name":"stdout","time":574.583121719,"data":"[Fold 1] Ep 17/80 | train_loss=0.1194 | inner_val_mae=1.5677 mm\n"}
+,{"stream_name":"stdout","time":574.785538446,"data":"[Fold 1] Ep 17/80 | train_loss=0.1194 | inner_val_mae=1.5677 mm\n"}
+,{"stream_name":"stdout","time":605.152816383,"data":"[Fold 1] Ep 18/80 | train_loss=0.1119 | inner_val_mae=1.4951 mm\n"}
+,{"stream_name":"stdout","time":605.356410191,"data":"[Fold 1] Ep 18/80 | train_loss=0.1119 | inner_val_mae=1.4951 mm\n"}
+,{"stream_name":"stderr","time":616.639191993,"data":"/usr/local/lib/python3.13/dist-packages/segmentation_models_pytorch/encoders/__init__.py:86: UserWarning: For 'tu-' (timm universal) encoders, `encoder_weights` should be set to True to download pretrained weights or None for random initialization. The pretrained variant is defined in the encoder name i.e 'tu-\u003cmodel_name\u003e.\u003cpretrained_tag\u003e'. Got encoder_weights='imagenet'.\n"}
+,{"stream_name":"stderr","time":616.639241702,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":616.841580735,"data":"/usr/local/lib/python3.13/dist-packages/segmentation_models_pytorch/encoders/__init__.py:86: UserWarning: For 'tu-' (timm universal) encoders, `encoder_weights` should be set to True to download pretrained weights or None for random initialization. The pretrained variant is defined in the encoder name i.e 'tu-\u003cmodel_name\u003e.\u003cpretrained_tag\u003e'. Got encoder_weights='imagenet'.\n"}
+,{"stream_name":"stderr","time":616.841638198,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":616.841644464,"data":"\n"}
+,{"stream_name":"stderr","time":616.841650024,"data":"/usr/local/lib/python3.13/dist-packages/segmentation_models_pytorch/encoders/__init__.py:86: UserWarning: For 'tu-' (timm universal) encoders, `encoder_weights` should be set to True to download pretrained weights or None for random initialization. The pretrained variant is defined in the encoder name i.e 'tu-\u003cmodel_name\u003e.\u003cpretrained_tag\u003e'. Got encoder_weights='imagenet'.\n"}
+,{"stream_name":"stderr","time":616.84165871,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":617.647389619,"data":"Unexpected keys (downsamp_modules.0.1.num_batches_tracked, downsamp_modules.1.1.num_batches_tracked, downsamp_modules.2.1.num_batches_tracked, final_layer.1.num_batches_tracked, downsamp_modules.0.0.bias, downsamp_modules.0.0.weight, downsamp_modules.0.1.bias, downsamp_modules.0.1.running_mean, downsamp_modules.0.1.running_var, downsamp_modules.0.1.weight, downsamp_modules.1.0.bias, downsamp_modules.1.0.weight, downsamp_modules.1.1.bias, downsamp_modules.1.1.running_mean, downsamp_modules.1.1.running_var, downsamp_modules.1.1.weight, downsamp_modules.2.0.bias, downsamp_modules.2.0.weight, downsamp_modules.2.1.bias, downsamp_modules.2.1.running_mean, downsamp_modules.2.1.running_var, downsamp_modules.2.1.weight, final_layer.0.bias, final_layer.0.weight, final_layer.1.bias, final_layer.1.running_mean, final_layer.1.running_var, final_layer.1.weight, classifier.bias, classifier.weight) found while loading pretrained weights. This may be expected if model is being adapted.\n"}
+,{"stream_name":"stdout","time":617.818277834,"data":"[Fold 1] Best ep=6 (inner_val=0.8608 mm) | OOF TTA MAE=1.5510 mm\n"}
+,{"stream_name":"stderr","time":617.851262475,"data":"Unexpected keys (downsamp_modules.0.1.num_batches_tracked, downsamp_modules.1.1.num_batches_tracked, downsamp_modules.2.1.num_batches_tracked, final_layer.1.num_batches_tracked, downsamp_modules.0.0.bias, downsamp_modules.0.0.weight, downsamp_modules.0.1.bias, downsamp_modules.0.1.running_mean, downsamp_modules.0.1.running_var, downsamp_modules.0.1.weight, downsamp_modules.1.0.bias, downsamp_modules.1.0.weight, downsamp_modules.1.1.bias, downsamp_modules.1.1.running_mean, downsamp_modules.1.1.running_var, downsamp_modules.1.1.weight, downsamp_modules.2.0.bias, downsamp_modules.2.0.weight, downsamp_modules.2.1.bias, downsamp_modules.2.1.running_mean, downsamp_modules.2.1.running_var, downsamp_modules.2.1.weight, final_layer.0.bias, final_layer.0.weight, final_layer.1.bias, final_layer.1.running_mean, final_layer.1.running_var, final_layer.1.weight, classifier.bias, classifier.weight) found while loading pretrained weights. This may be expected if model is being adapted.\n"}
+,{"stream_name":"stderr","time":617.851299556,"data":"\n"}
+,{"stream_name":"stderr","time":617.851304346,"data":"Unexpected keys (downsamp_modules.0.1.num_batches_tracked, downsamp_modules.1.1.num_batches_tracked, downsamp_modules.2.1.num_batches_tracked, final_layer.1.num_batches_tracked, downsamp_modules.0.0.bias, downsamp_modules.0.0.weight, downsamp_modules.0.1.bias, downsamp_modules.0.1.running_mean, downsamp_modules.0.1.running_var, downsamp_modules.0.1.weight, downsamp_modules.1.0.bias, downsamp_modules.1.0.weight, downsamp_modules.1.1.bias, downsamp_modules.1.1.running_mean, downsamp_modules.1.1.running_var, downsamp_modules.1.1.weight, downsamp_modules.2.0.bias, downsamp_modules.2.0.weight, downsamp_modules.2.1.bias, downsamp_modules.2.1.running_mean, downsamp_modules.2.1.running_var, downsamp_modules.2.1.weight, final_layer.0.bias, final_layer.0.weight, final_layer.1.bias, final_layer.1.running_mean, final_layer.1.running_var, final_layer.1.weight, classifier.bias, classifier.weight) found while loading pretrained weights. This may be expected if model is being adapted.\n"}
+,{"stream_name":"stdout","time":618.022148047,"data":"[Fold 1] Best ep=6 (inner_val=0.8608 mm) | OOF TTA MAE=1.5510 mm\n"}
+,{"stream_name":"stdout","time":648.845828156,"data":"[Fold 2] Ep 1/80 | train_loss=1.0404 | inner_val_mae=14.7848 mm\n"}
+,{"stream_name":"stdout","time":649.05166971,"data":"[Fold 2] Ep 1/80 | train_loss=1.0404 | inner_val_mae=14.7848 mm\n"}
+,{"stream_name":"stdout","time":679.403662871,"data":"[Fold 2] Ep 2/80 | train_loss=0.4617 | inner_val_mae=1.1588 mm\n"}
+,{"stream_name":"stdout","time":679.611149824,"data":"[Fold 2] Ep 2/80 | train_loss=0.4617 | inner_val_mae=1.1588 mm\n"}
+,{"stream_name":"stdout","time":709.823631509,"data":"[Fold 2] Ep 3/80 | train_loss=0.3293 | inner_val_mae=1.6445 mm\n"}
+,{"stream_name":"stdout","time":710.028958361,"data":"[Fold 2] Ep 3/80 | train_loss=0.3293 | inner_val_mae=1.6445 mm\n"}
+,{"stream_name":"stdout","time":740.123873797,"data":"[Fold 2] Ep 4/80 | train_loss=0.2757 | inner_val_mae=2.9035 mm\n"}
+,{"stream_name":"stdout","time":740.333002205,"data":"[Fold 2] Ep 4/80 | train_loss=0.2757 | inner_val_mae=2.9035 mm\n"}
+,{"stream_name":"stdout","time":770.75535424,"data":"[Fold 2] Ep 5/80 | train_loss=0.2324 | inner_val_mae=0.9862 mm\n"}
+,{"stream_name":"stdout","time":770.965552167,"data":"[Fold 2] Ep 5/80 | train_loss=0.2324 | inner_val_mae=0.9862 mm\n"}
+,{"stream_name":"stdout","time":801.096414179,"data":"[Fold 2] Ep 6/80 | train_loss=0.2051 | inner_val_mae=1.2267 mm\n"}
+,{"stream_name":"stdout","time":801.301937143,"data":"[Fold 2] Ep 6/80 | train_loss=0.2051 | inner_val_mae=1.2267 mm\n"}
+,{"stream_name":"stdout","time":831.408541327,"data":"[Fold 2] Ep 7/80 | train_loss=0.1887 | inner_val_mae=1.4899 mm\n"}
+,{"stream_name":"stdout","time":831.61852622,"data":"[Fold 2] Ep 7/80 | train_loss=0.1887 | inner_val_mae=1.4899 mm\n"}
+,{"stream_name":"stdout","time":861.76248686,"data":"[Fold 2] Ep 8/80 | train_loss=0.1727 | inner_val_mae=1.5967 mm\n"}
+,{"stream_name":"stdout","time":861.96688989,"data":"[Fold 2] Ep 8/80 | train_loss=0.1727 | inner_val_mae=1.5967 mm\n"}
+,{"stream_name":"stdout","time":892.343772066,"data":"[Fold 2] Ep 9/80 | train_loss=0.1558 | inner_val_mae=0.9715 mm\n"}
+,{"stream_name":"stdout","time":892.550428624,"data":"[Fold 2] Ep 9/80 | train_loss=0.1558 | inner_val_mae=0.9715 mm\n"}
+,{"stream_name":"stdout","time":922.677254788,"data":"[Fold 2] Ep 10/80 | train_loss=0.1527 | inner_val_mae=1.0265 mm\n"}
+,{"stream_name":"stdout","time":922.883141796,"data":"[Fold 2] Ep 10/80 | train_loss=0.1527 | inner_val_mae=1.0265 mm\n"}
+,{"stream_name":"stdout","time":953.221648678,"data":"[Fold 2] Ep 11/80 | train_loss=0.1402 | inner_val_mae=0.9501 mm\n"}
+,{"stream_name":"stdout","time":953.429455967,"data":"[Fold 2] Ep 11/80 | train_loss=0.1402 | inner_val_mae=0.9501 mm\n"}
+,{"stream_name":"stdout","time":983.794804396,"data":"[Fold 2] Ep 12/80 | train_loss=0.1363 | inner_val_mae=0.8069 mm\n"}
+,{"stream_name":"stdout","time":984.000884674,"data":"[Fold 2] Ep 12/80 | train_loss=0.1363 | inner_val_mae=0.8069 mm\n"}
+,{"stream_name":"stdout","time":1014.109822381,"data":"[Fold 2] Ep 13/80 | train_loss=0.1288 | inner_val_mae=1.1081 mm\n"}
+,{"stream_name":"stdout","time":1014.315818177,"data":"[Fold 2] Ep 13/80 | train_loss=0.1288 | inner_val_mae=1.1081 mm\n"}
+,{"stream_name":"stdout","time":1044.559505013,"data":"[Fold 2] Ep 14/80 | train_loss=0.1202 | inner_val_mae=0.8146 mm\n"}
+,{"stream_name":"stdout","time":1044.765545197,"data":"[Fold 2] Ep 14/80 | train_loss=0.1202 | inner_val_mae=0.8146 mm\n"}
+,{"stream_name":"stdout","time":1074.978220593,"data":"[Fold 2] Ep 15/80 | train_loss=0.1174 | inner_val_mae=0.9015 mm\n"}
+,{"stream_name":"stdout","time":1075.187445717,"data":"[Fold 2] Ep 15/80 | train_loss=0.1174 | inner_val_mae=0.9015 mm\n"}
+,{"stream_name":"stdout","time":1105.32574068,"data":"[Fold 2] Ep 16/80 | train_loss=0.1120 | inner_val_mae=0.9394 mm\n"}
+,{"stream_name":"stdout","time":1105.533096145,"data":"[Fold 2] Ep 16/80 | train_loss=0.1120 | inner_val_mae=0.9394 mm\n"}
+,{"stream_name":"stdout","time":1135.688853669,"data":"[Fold 2] Ep 17/80 | train_loss=0.1053 | inner_val_mae=0.9865 mm\n"}
+,{"stream_name":"stdout","time":1135.895059183,"data":"[Fold 2] Ep 17/80 | train_loss=0.1053 | inner_val_mae=0.9865 mm\n"}
+,{"stream_name":"stdout","time":1166.004778654,"data":"[Fold 2] Ep 18/80 | train_loss=0.1006 | inner_val_mae=0.8888 mm\n"}
+,{"stream_name":"stdout","time":1166.210792856,"data":"[Fold 2] Ep 18/80 | train_loss=0.1006 | inner_val_mae=0.8888 mm\n"}
+,{"stream_name":"stdout","time":1196.268443311,"data":"[Fold 2] Ep 19/80 | train_loss=0.0980 | inner_val_mae=0.8482 mm\n"}
+,{"stream_name":"stdout","time":1196.472784552,"data":"[Fold 2] Ep 19/80 | train_loss=0.0980 | inner_val_mae=0.8482 mm\n"}
+,{"stream_name":"stdout","time":1226.889284509,"data":"[Fold 2] Ep 20/80 | train_loss=0.0951 | inner_val_mae=0.7169 mm\n"}
+,{"stream_name":"stdout","time":1227.095513791,"data":"[Fold 2] Ep 20/80 | train_loss=0.0951 | inner_val_mae=0.7169 mm\n"}
+,{"stream_name":"stdout","time":1257.236178986,"data":"[Fold 2] Ep 21/80 | train_loss=0.0946 | inner_val_mae=0.8460 mm\n"}
+,{"stream_name":"stdout","time":1257.442647876,"data":"[Fold 2] Ep 21/80 | train_loss=0.0946 | inner_val_mae=0.8460 mm\n"}
+,{"stream_name":"stdout","time":1287.641909103,"data":"[Fold 2] Ep 22/80 | train_loss=0.0931 | inner_val_mae=0.7942 mm\n"}
+,{"stream_name":"stdout","time":1287.850707358,"data":"[Fold 2] Ep 22/80 | train_loss=0.0931 | inner_val_mae=0.7942 mm\n"}
+,{"stream_name":"stdout","time":1318.005337272,"data":"[Fold 2] Ep 23/80 | train_loss=0.0880 | inner_val_mae=1.3281 mm\n"}
+,{"stream_name":"stdout","time":1318.212106085,"data":"[Fold 2] Ep 23/80 | train_loss=0.0880 | inner_val_mae=1.3281 mm\n"}
+,{"stream_name":"stdout","time":1348.338016181,"data":"[Fold 2] Ep 24/80 | train_loss=0.0837 | inner_val_mae=0.8728 mm\n"}
+,{"stream_name":"stdout","time":1348.544988206,"data":"[Fold 2] Ep 24/80 | train_loss=0.0837 | inner_val_mae=0.8728 mm\n"}
+,{"stream_name":"stdout","time":1378.964421724,"data":"[Fold 2] Ep 25/80 | train_loss=0.0843 | inner_val_mae=1.3969 mm\n"}
+,{"stream_name":"stdout","time":1379.171196209,"data":"[Fold 2] Ep 25/80 | train_loss=0.0843 | inner_val_mae=1.3969 mm\n"}
+,{"stream_name":"stdout","time":1409.534144822,"data":"[Fold 2] Ep 26/80 | train_loss=0.0809 | inner_val_mae=0.9655 mm\n"}
+,{"stream_name":"stdout","time":1409.742153693,"data":"[Fold 2] Ep 26/80 | train_loss=0.0809 | inner_val_mae=0.9655 mm\n"}
+,{"stream_name":"stdout","time":1440.016292916,"data":"[Fold 2] Ep 27/80 | train_loss=0.0756 | inner_val_mae=0.9196 mm\n"}
+,{"stream_name":"stdout","time":1440.225449863,"data":"[Fold 2] Ep 27/80 | train_loss=0.0756 | inner_val_mae=0.9196 mm\n"}
+,{"stream_name":"stdout","time":1470.440111981,"data":"[Fold 2] Ep 28/80 | train_loss=0.0752 | inner_val_mae=0.8590 mm\n"}
+,{"stream_name":"stdout","time":1470.654694977,"data":"[Fold 2] Ep 28/80 | train_loss=0.0752 | inner_val_mae=0.8590 mm\n"}
+,{"stream_name":"stdout","time":1500.906569313,"data":"[Fold 2] Ep 29/80 | train_loss=0.0759 | inner_val_mae=0.9429 mm\n"}
+,{"stream_name":"stdout","time":1501.112796009,"data":"[Fold 2] Ep 29/80 | train_loss=0.0759 | inner_val_mae=0.9429 mm\n"}
+,{"stream_name":"stdout","time":1531.33703587,"data":"[Fold 2] Ep 30/80 | train_loss=0.0739 | inner_val_mae=0.7992 mm\n"}
+,{"stream_name":"stdout","time":1531.544229748,"data":"[Fold 2] Ep 30/80 | train_loss=0.0739 | inner_val_mae=0.7992 mm\n"}
+,{"stream_name":"stdout","time":1561.655665365,"data":"[Fold 2] Ep 31/80 | train_loss=0.0739 | inner_val_mae=0.8538 mm\n"}
+,{"stream_name":"stdout","time":1561.862378776,"data":"[Fold 2] Ep 31/80 | train_loss=0.0739 | inner_val_mae=0.8538 mm\n"}
+,{"stream_name":"stdout","time":1592.689536516,"data":"[Fold 2] Ep 32/80 | train_loss=0.0728 | inner_val_mae=0.7903 mm\n"}
+,{"stream_name":"stdout","time":1592.897466543,"data":"[Fold 2] Ep 32/80 | train_loss=0.0728 | inner_val_mae=0.7903 mm\n"}
+,{"stream_name":"stderr","time":1597.813917451,"data":"/usr/local/lib/python3.13/dist-packages/segmentation_models_pytorch/encoders/__init__.py:86: UserWarning: For 'tu-' (timm universal) encoders, `encoder_weights` should be set to True to download pretrained weights or None for random initialization. The pretrained variant is defined in the encoder name i.e 'tu-\u003cmodel_name\u003e.\u003cpretrained_tag\u003e'. Got encoder_weights='imagenet'.\n"}
+,{"stream_name":"stderr","time":1597.813955458,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":1598.016598653,"data":"/usr/local/lib/python3.13/dist-packages/segmentation_models_pytorch/encoders/__init__.py:86: UserWarning: For 'tu-' (timm universal) encoders, `encoder_weights` should be set to True to download pretrained weights or None for random initialization. The pretrained variant is defined in the encoder name i.e 'tu-\u003cmodel_name\u003e.\u003cpretrained_tag\u003e'. Got encoder_weights='imagenet'.\n"}
+,{"stream_name":"stderr","time":1598.016647573,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":1598.01665406,"data":"\n"}
+,{"stream_name":"stderr","time":1598.016658413,"data":"/usr/local/lib/python3.13/dist-packages/segmentation_models_pytorch/encoders/__init__.py:86: UserWarning: For 'tu-' (timm universal) encoders, `encoder_weights` should be set to True to download pretrained weights or None for random initialization. The pretrained variant is defined in the encoder name i.e 'tu-\u003cmodel_name\u003e.\u003cpretrained_tag\u003e'. Got encoder_weights='imagenet'.\n"}
+,{"stream_name":"stderr","time":1598.016664052,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":1599.045342191,"data":"Unexpected keys (downsamp_modules.0.1.num_batches_tracked, downsamp_modules.1.1.num_batches_tracked, downsamp_modules.2.1.num_batches_tracked, final_layer.1.num_batches_tracked, downsamp_modules.0.0.bias, downsamp_modules.0.0.weight, downsamp_modules.0.1.bias, downsamp_modules.0.1.running_mean, downsamp_modules.0.1.running_var, downsamp_modules.0.1.weight, downsamp_modules.1.0.bias, downsamp_modules.1.0.weight, downsamp_modules.1.1.bias, downsamp_modules.1.1.running_mean, downsamp_modules.1.1.running_var, downsamp_modules.1.1.weight, downsamp_modules.2.0.bias, downsamp_modules.2.0.weight, downsamp_modules.2.1.bias, downsamp_modules.2.1.running_mean, downsamp_modules.2.1.running_var, downsamp_modules.2.1.weight, final_layer.0.bias, final_layer.0.weight, final_layer.1.bias, final_layer.1.running_mean, final_layer.1.running_var, final_layer.1.weight, classifier.bias, classifier.weight) found while loading pretrained weights. This may be expected if model is being adapted.\n"}
+,{"stream_name":"stdout","time":1599.21329173,"data":"[Fold 2] Best ep=20 (inner_val=0.7169 mm) | OOF TTA MAE=0.9641 mm\n"}
+,{"stream_name":"stderr","time":1599.248097426,"data":"Unexpected keys (downsamp_modules.0.1.num_batches_tracked, downsamp_modules.1.1.num_batches_tracked, downsamp_modules.2.1.num_batches_tracked, final_layer.1.num_batches_tracked, downsamp_modules.0.0.bias, downsamp_modules.0.0.weight, downsamp_modules.0.1.bias, downsamp_modules.0.1.running_mean, downsamp_modules.0.1.running_var, downsamp_modules.0.1.weight, downsamp_modules.1.0.bias, downsamp_modules.1.0.weight, downsamp_modules.1.1.bias, downsamp_modules.1.1.running_mean, downsamp_modules.1.1.running_var, downsamp_modules.1.1.weight, downsamp_modules.2.0.bias, downsamp_modules.2.0.weight, downsamp_modules.2.1.bias, downsamp_modules.2.1.running_mean, downsamp_modules.2.1.running_var, downsamp_modules.2.1.weight, final_layer.0.bias, final_layer.0.weight, final_layer.1.bias, final_layer.1.running_mean, final_layer.1.running_var, final_layer.1.weight, classifier.bias, classifier.weight) found while loading pretrained weights. This may be expected if model is being adapted.\n"}
+,{"stream_name":"stderr","time":1599.248139188,"data":"\n"}
+,{"stream_name":"stderr","time":1599.248144058,"data":"Unexpected keys (downsamp_modules.0.1.num_batches_tracked, downsamp_modules.1.1.num_batches_tracked, downsamp_modules.2.1.num_batches_tracked, final_layer.1.num_batches_tracked, downsamp_modules.0.0.bias, downsamp_modules.0.0.weight, downsamp_modules.0.1.bias, downsamp_modules.0.1.running_mean, downsamp_modules.0.1.running_var, downsamp_modules.0.1.weight, downsamp_modules.1.0.bias, downsamp_modules.1.0.weight, downsamp_modules.1.1.bias, downsamp_modules.1.1.running_mean, downsamp_modules.1.1.running_var, downsamp_modules.1.1.weight, downsamp_modules.2.0.bias, downsamp_modules.2.0.weight, downsamp_modules.2.1.bias, downsamp_modules.2.1.running_mean, downsamp_modules.2.1.running_var, downsamp_modules.2.1.weight, final_layer.0.bias, final_layer.0.weight, final_layer.1.bias, final_layer.1.running_mean, final_layer.1.running_var, final_layer.1.weight, classifier.bias, classifier.weight) found while loading pretrained weights. This may be expected if model is being adapted.\n"}
+,{"stream_name":"stdout","time":1599.416979446,"data":"[Fold 2] Best ep=20 (inner_val=0.7169 mm) | OOF TTA MAE=0.9641 mm\n"}
+,{"stream_name":"stdout","time":1630.366906139,"data":"[Fold 3] Ep 1/80 | train_loss=1.0064 | inner_val_mae=26.3246 mm\n"}
+,{"stream_name":"stdout","time":1630.574420762,"data":"[Fold 3] Ep 1/80 | train_loss=1.0064 | inner_val_mae=26.3246 mm\n"}
+,{"stream_name":"stdout","time":1661.038109705,"data":"[Fold 3] Ep 2/80 | train_loss=0.5866 | inner_val_mae=31.9481 mm\n"}
+,{"stream_name":"stdout","time":1661.244954816,"data":"[Fold 3] Ep 2/80 | train_loss=0.5866 | inner_val_mae=31.9481 mm\n"}
+,{"stream_name":"stdout","time":1691.971135474,"data":"[Fold 3] Ep 3/80 | train_loss=0.4989 | inner_val_mae=26.1600 mm\n"}
+,{"stream_name":"stdout","time":1692.178116507,"data":"[Fold 3] Ep 3/80 | train_loss=0.4989 | inner_val_mae=26.1600 mm\n"}
+,{"stream_name":"stdout","time":1722.634004654,"data":"[Fold 3] Ep 4/80 | train_loss=0.4518 | inner_val_mae=32.8964 mm\n"}
+,{"stream_name":"stdout","time":1722.839299311,"data":"[Fold 3] Ep 4/80 | train_loss=0.4518 | inner_val_mae=32.8964 mm\n"}
+,{"stream_name":"stdout","time":1753.366694104,"data":"[Fold 3] Ep 5/80 | train_loss=0.4129 | inner_val_mae=19.8152 mm\n"}
+,{"stream_name":"stdout","time":1753.574113686,"data":"[Fold 3] Ep 5/80 | train_loss=0.4129 | inner_val_mae=19.8152 mm\n"}
+,{"stream_name":"stdout","time":1784.086635879,"data":"[Fold 3] Ep 6/80 | train_loss=0.2839 | inner_val_mae=1.2100 mm\n"}
+,{"stream_name":"stdout","time":1784.293756445,"data":"[Fold 3] Ep 6/80 | train_loss=0.2839 | inner_val_mae=1.2100 mm\n"}
+,{"stream_name":"stdout","time":1814.812632869,"data":"[Fold 3] Ep 7/80 | train_loss=0.2145 | inner_val_mae=1.0041 mm\n"}
+,{"stream_name":"stdout","time":1815.019992177,"data":"[Fold 3] Ep 7/80 | train_loss=0.2145 | inner_val_mae=1.0041 mm\n"}
+,{"stream_name":"stdout","time":1845.295880596,"data":"[Fold 3] Ep 8/80 | train_loss=0.2039 | inner_val_mae=2.2304 mm\n"}
+,{"stream_name":"stdout","time":1845.503142306,"data":"[Fold 3] Ep 8/80 | train_loss=0.2039 | inner_val_mae=2.2304 mm\n"}
+,{"stream_name":"stdout","time":1875.935279065,"data":"[Fold 3] Ep 9/80 | train_loss=0.1846 | inner_val_mae=1.1957 mm\n"}
+,{"stream_name":"stdout","time":1876.147932037,"data":"[Fold 3] Ep 9/80 | train_loss=0.1846 | inner_val_mae=1.1957 mm\n"}
+,{"stream_name":"stdout","time":1906.761919765,"data":"[Fold 3] Ep 10/80 | train_loss=0.1669 | inner_val_mae=0.9489 mm\n"}
+,{"stream_name":"stdout","time":1906.969659391,"data":"[Fold 3] Ep 10/80 | train_loss=0.1669 | inner_val_mae=0.9489 mm\n"}
+,{"stream_name":"stdout","time":1937.223946714,"data":"[Fold 3] Ep 11/80 | train_loss=0.1572 | inner_val_mae=1.9321 mm\n"}
+,{"stream_name":"stdout","time":1937.432148815,"data":"[Fold 3] Ep 11/80 | train_loss=0.1572 | inner_val_mae=1.9321 mm\n"}
+,{"stream_name":"stdout","time":1967.977943268,"data":"[Fold 3] Ep 12/80 | train_loss=0.1572 | inner_val_mae=0.9430 mm\n"}
+,{"stream_name":"stdout","time":1968.186616016,"data":"[Fold 3] Ep 12/80 | train_loss=0.1572 | inner_val_mae=0.9430 mm\n"}
+,{"stream_name":"stdout","time":1998.392263827,"data":"[Fold 3] Ep 13/80 | train_loss=0.1474 | inner_val_mae=1.0473 mm\n"}
+,{"stream_name":"stdout","time":1998.600293294,"data":"[Fold 3] Ep 13/80 | train_loss=0.1474 | inner_val_mae=1.0473 mm\n"}
+,{"stream_name":"stdout","time":2028.724565725,"data":"[Fold 3] Ep 14/80 | train_loss=0.1361 | inner_val_mae=2.0255 mm\n"}
+,{"stream_name":"stdout","time":2028.932581909,"data":"[Fold 3] Ep 14/80 | train_loss=0.1361 | inner_val_mae=2.0255 mm\n"}
+,{"stream_name":"stdout","time":2059.116706596,"data":"[Fold 3] Ep 15/80 | train_loss=0.1361 | inner_val_mae=1.1305 mm\n"}
+,{"stream_name":"stdout","time":2059.323485588,"data":"[Fold 3] Ep 15/80 | train_loss=0.1361 | inner_val_mae=1.1305 mm\n"}
+,{"stream_name":"stdout","time":2089.522863692,"data":"[Fold 3] Ep 16/80 | train_loss=0.1243 | inner_val_mae=1.3678 mm\n"}
+,{"stream_name":"stdout","time":2089.728419513,"data":"[Fold 3] Ep 16/80 | train_loss=0.1243 | inner_val_mae=1.3678 mm\n"}
+,{"stream_name":"stdout","time":2119.962017385,"data":"[Fold 3] Ep 17/80 | train_loss=0.1226 | inner_val_mae=1.1350 mm\n"}
+,{"stream_name":"stdout","time":2120.170045839,"data":"[Fold 3] Ep 17/80 | train_loss=0.1226 | inner_val_mae=1.1350 mm\n"}
+,{"stream_name":"stdout","time":2150.776978354,"data":"[Fold 3] Ep 18/80 | train_loss=0.1139 | inner_val_mae=0.8493 mm\n"}
+,{"stream_name":"stdout","time":2150.990831989,"data":"[Fold 3] Ep 18/80 | train_loss=0.1139 | inner_val_mae=0.8493 mm\n"}
+,{"stream_name":"stdout","time":2181.557512263,"data":"[Fold 3] Ep 19/80 | train_loss=0.1073 | inner_val_mae=0.7777 mm\n"}
+,{"stream_name":"stdout","time":2181.765206536,"data":"[Fold 3] Ep 19/80 | train_loss=0.1073 | inner_val_mae=0.7777 mm\n"}
+,{"stream_name":"stdout","time":2211.916762897,"data":"[Fold 3] Ep 20/80 | train_loss=0.1057 | inner_val_mae=0.8593 mm\n"}
+,{"stream_name":"stdout","time":2212.124139506,"data":"[Fold 3] Ep 20/80 | train_loss=0.1057 | inner_val_mae=0.8593 mm\n"}
+,{"stream_name":"stdout","time":2242.304598688,"data":"[Fold 3] Ep 21/80 | train_loss=0.1040 | inner_val_mae=0.8667 mm\n"}
+,{"stream_name":"stdout","time":2242.512473393,"data":"[Fold 3] Ep 21/80 | train_loss=0.1040 | inner_val_mae=0.8667 mm\n"}
+,{"stream_name":"stdout","time":2273.010525922,"data":"[Fold 3] Ep 22/80 | train_loss=0.1000 | inner_val_mae=0.7946 mm\n"}
+,{"stream_name":"stdout","time":2273.218842324,"data":"[Fold 3] Ep 22/80 | train_loss=0.1000 | inner_val_mae=0.7946 mm\n"}
+,{"stream_name":"stdout","time":2303.456724571,"data":"[Fold 3] Ep 23/80 | train_loss=0.0992 | inner_val_mae=0.8687 mm\n"}
+,{"stream_name":"stdout","time":2303.665982387,"data":"[Fold 3] Ep 23/80 | train_loss=0.0992 | inner_val_mae=0.8687 mm\n"}
+,{"stream_name":"stdout","time":2333.806397543,"data":"[Fold 3] Ep 24/80 | train_loss=0.0950 | inner_val_mae=0.8105 mm\n"}
+,{"stream_name":"stdout","time":2334.018412848,"data":"[Fold 3] Ep 24/80 | train_loss=0.0950 | inner_val_mae=0.8105 mm\n"}
+,{"stream_name":"stdout","time":2364.243165038,"data":"[Fold 3] Ep 25/80 | train_loss=0.0926 | inner_val_mae=0.7844 mm\n"}
+,{"stream_name":"stdout","time":2364.453417919,"data":"[Fold 3] Ep 25/80 | train_loss=0.0926 | inner_val_mae=0.7844 mm\n"}
+,{"stream_name":"stdout","time":2394.609621892,"data":"[Fold 3] Ep 26/80 | train_loss=0.0890 | inner_val_mae=0.7926 mm\n"}
+,{"stream_name":"stdout","time":2394.817880084,"data":"[Fold 3] Ep 26/80 | train_loss=0.0890 | inner_val_mae=0.7926 mm\n"}
+,{"stream_name":"stdout","time":2425.009157358,"data":"[Fold 3] Ep 27/80 | train_loss=0.0871 | inner_val_mae=0.8064 mm\n"}
+,{"stream_name":"stdout","time":2425.218073653,"data":"[Fold 3] Ep 27/80 | train_loss=0.0871 | inner_val_mae=0.8064 mm\n"}
+,{"stream_name":"stdout","time":2455.359381052,"data":"[Fold 3] Ep 28/80 | train_loss=0.0862 | inner_val_mae=0.8060 mm\n"}
+,{"stream_name":"stdout","time":2455.569322762,"data":"[Fold 3] Ep 28/80 | train_loss=0.0862 | inner_val_mae=0.8060 mm\n"}
+,{"stream_name":"stdout","time":2485.724446669,"data":"[Fold 3] Ep 29/80 | train_loss=0.0855 | inner_val_mae=0.8260 mm\n"}
+,{"stream_name":"stdout","time":2485.934465048,"data":"[Fold 3] Ep 29/80 | train_loss=0.0855 | inner_val_mae=0.8260 mm\n"}
+,{"stream_name":"stdout","time":2516.137788737,"data":"[Fold 3] Ep 30/80 | train_loss=0.0838 | inner_val_mae=0.8378 mm\n"}
+,{"stream_name":"stdout","time":2516.346235299,"data":"[Fold 3] Ep 30/80 | train_loss=0.0838 | inner_val_mae=0.8378 mm\n"}
+,{"stream_name":"stdout","time":2547.435718681,"data":"[Fold 3] Ep 31/80 | train_loss=0.0817 | inner_val_mae=0.8085 mm\n"}
+,{"stream_name":"stdout","time":2547.644569765,"data":"[Fold 3] Ep 31/80 | train_loss=0.0817 | inner_val_mae=0.8085 mm\n"}
+,{"stream_name":"stderr","time":2552.538936968,"data":"/usr/local/lib/python3.13/dist-packages/segmentation_models_pytorch/encoders/__init__.py:86: UserWarning: For 'tu-' (timm universal) encoders, `encoder_weights` should be set to True to download pretrained weights or None for random initialization. The pretrained variant is defined in the encoder name i.e 'tu-\u003cmodel_name\u003e.\u003cpretrained_tag\u003e'. Got encoder_weights='imagenet'.\n"}
+,{"stream_name":"stderr","time":2552.539003664,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":2552.741215984,"data":"/usr/local/lib/python3.13/dist-packages/segmentation_models_pytorch/encoders/__init__.py:86: UserWarning: For 'tu-' (timm universal) encoders, `encoder_weights` should be set to True to download pretrained weights or None for random initialization. The pretrained variant is defined in the encoder name i.e 'tu-\u003cmodel_name\u003e.\u003cpretrained_tag\u003e'. Got encoder_weights='imagenet'.\n"}
+,{"stream_name":"stderr","time":2552.741246039,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":2552.741251506,"data":"\n"}
+,{"stream_name":"stderr","time":2552.741255753,"data":"/usr/local/lib/python3.13/dist-packages/segmentation_models_pytorch/encoders/__init__.py:86: UserWarning: For 'tu-' (timm universal) encoders, `encoder_weights` should be set to True to download pretrained weights or None for random initialization. The pretrained variant is defined in the encoder name i.e 'tu-\u003cmodel_name\u003e.\u003cpretrained_tag\u003e'. Got encoder_weights='imagenet'.\n"}
+,{"stream_name":"stderr","time":2552.741272098,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":2553.545848675,"data":"Unexpected keys (downsamp_modules.0.1.num_batches_tracked, downsamp_modules.1.1.num_batches_tracked, downsamp_modules.2.1.num_batches_tracked, final_layer.1.num_batches_tracked, downsamp_modules.0.0.bias, downsamp_modules.0.0.weight, downsamp_modules.0.1.bias, downsamp_modules.0.1.running_mean, downsamp_modules.0.1.running_var, downsamp_modules.0.1.weight, downsamp_modules.1.0.bias, downsamp_modules.1.0.weight, downsamp_modules.1.1.bias, downsamp_modules.1.1.running_mean, downsamp_modules.1.1.running_var, downsamp_modules.1.1.weight, downsamp_modules.2.0.bias, downsamp_modules.2.0.weight, downsamp_modules.2.1.bias, downsamp_modules.2.1.running_mean, downsamp_modules.2.1.running_var, downsamp_modules.2.1.weight, final_layer.0.bias, final_layer.0.weight, final_layer.1.bias, final_layer.1.running_mean, final_layer.1.running_var, final_layer.1.weight, classifier.bias, classifier.weight) found while loading pretrained weights. This may be expected if model is being adapted.\n"}
+,{"stream_name":"stdout","time":2553.71720039,"data":"[Fold 3] Best ep=19 (inner_val=0.7777 mm) | OOF TTA MAE=0.9068 mm\n"}
+,{"stream_name":"stderr","time":2553.748988998,"data":"Unexpected keys (downsamp_modules.0.1.num_batches_tracked, downsamp_modules.1.1.num_batches_tracked, downsamp_modules.2.1.num_batches_tracked, final_layer.1.num_batches_tracked, downsamp_modules.0.0.bias, downsamp_modules.0.0.weight, downsamp_modules.0.1.bias, downsamp_modules.0.1.running_mean, downsamp_modules.0.1.running_var, downsamp_modules.0.1.weight, downsamp_modules.1.0.bias, downsamp_modules.1.0.weight, downsamp_modules.1.1.bias, downsamp_modules.1.1.running_mean, downsamp_modules.1.1.running_var, downsamp_modules.1.1.weight, downsamp_modules.2.0.bias, downsamp_modules.2.0.weight, downsamp_modules.2.1.bias, downsamp_modules.2.1.running_mean, downsamp_modules.2.1.running_var, downsamp_modules.2.1.weight, final_layer.0.bias, final_layer.0.weight, final_layer.1.bias, final_layer.1.running_mean, final_layer.1.running_var, final_layer.1.weight, classifier.bias, classifier.weight) found while loading pretrained weights. This may be expected if model is being adapted.\n"}
+,{"stream_name":"stderr","time":2553.749024501,"data":"\n"}
+,{"stream_name":"stderr","time":2553.749028981,"data":"Unexpected keys (downsamp_modules.0.1.num_batches_tracked, downsamp_modules.1.1.num_batches_tracked, downsamp_modules.2.1.num_batches_tracked, final_layer.1.num_batches_tracked, downsamp_modules.0.0.bias, downsamp_modules.0.0.weight, downsamp_modules.0.1.bias, downsamp_modules.0.1.running_mean, downsamp_modules.0.1.running_var, downsamp_modules.0.1.weight, downsamp_modules.1.0.bias, downsamp_modules.1.0.weight, downsamp_modules.1.1.bias, downsamp_modules.1.1.running_mean, downsamp_modules.1.1.running_var, downsamp_modules.1.1.weight, downsamp_modules.2.0.bias, downsamp_modules.2.0.weight, downsamp_modules.2.1.bias, downsamp_modules.2.1.running_mean, downsamp_modules.2.1.running_var, downsamp_modules.2.1.weight, final_layer.0.bias, final_layer.0.weight, final_layer.1.bias, final_layer.1.running_mean, final_layer.1.running_var, final_layer.1.weight, classifier.bias, classifier.weight) found while loading pretrained weights. This may be expected if model is being adapted.\n"}
+,{"stream_name":"stdout","time":2553.920590188,"data":"[Fold 3] Best ep=19 (inner_val=0.7777 mm) | OOF TTA MAE=0.9068 mm\n"}
+,{"stream_name":"stdout","time":2584.392233723,"data":"[Fold 4] Ep 1/80 | train_loss=1.5139 | inner_val_mae=33.4229 mm\n"}
+,{"stream_name":"stdout","time":2584.602535072,"data":"[Fold 4] Ep 1/80 | train_loss=1.5139 | inner_val_mae=33.4229 mm\n"}
+,{"stream_name":"stdout","time":2614.909984605,"data":"[Fold 4] Ep 2/80 | train_loss=1.3306 | inner_val_mae=34.8627 mm\n"}
+,{"stream_name":"stdout","time":2615.119153849,"data":"[Fold 4] Ep 2/80 | train_loss=1.3306 | inner_val_mae=34.8627 mm\n"}
+,{"stream_name":"stdout","time":2645.344642051,"data":"[Fold 4] Ep 3/80 | train_loss=1.2126 | inner_val_mae=40.9914 mm\n"}
+,{"stream_name":"stdout","time":2645.553294494,"data":"[Fold 4] Ep 3/80 | train_loss=1.2126 | inner_val_mae=40.9914 mm\n"}
+,{"stream_name":"stdout","time":2675.691886827,"data":"[Fold 4] Ep 4/80 | train_loss=1.1239 | inner_val_mae=41.4791 mm\n"}
+,{"stream_name":"stdout","time":2675.900854239,"data":"[Fold 4] Ep 4/80 | train_loss=1.1239 | inner_val_mae=41.4791 mm\n"}
+,{"stream_name":"stdout","time":2706.371125188,"data":"[Fold 4] Ep 5/80 | train_loss=1.0646 | inner_val_mae=31.6685 mm\n"}
+,{"stream_name":"stdout","time":2706.580060262,"data":"[Fold 4] Ep 5/80 | train_loss=1.0646 | inner_val_mae=31.6685 mm\n"}
+,{"stream_name":"stdout","time":2737.138146158,"data":"[Fold 4] Ep 6/80 | train_loss=0.9928 | inner_val_mae=27.8405 mm\n"}
+,{"stream_name":"stdout","time":2737.349075621,"data":"[Fold 4] Ep 6/80 | train_loss=0.9928 | inner_val_mae=27.8405 mm\n"}
+,{"stream_name":"stdout","time":2768.125164583,"data":"[Fold 4] Ep 7/80 | train_loss=0.8536 | inner_val_mae=2.4725 mm\n"}
+,{"stream_name":"stdout","time":2768.336000766,"data":"[Fold 4] Ep 7/80 | train_loss=0.8536 | inner_val_mae=2.4725 mm\n"}
+,{"stream_name":"stdout","time":2799.395141533,"data":"[Fold 4] Ep 8/80 | train_loss=0.4615 | inner_val_mae=2.6843 mm\n"}
+,{"stream_name":"stdout","time":2799.606431104,"data":"[Fold 4] Ep 8/80 | train_loss=0.4615 | inner_val_mae=2.6843 mm\n"}
+,{"stream_name":"stdout","time":2830.370198533,"data":"[Fold 4] Ep 9/80 | train_loss=0.3380 | inner_val_mae=1.4505 mm\n"}
+,{"stream_name":"stdout","time":2830.5794931,"data":"[Fold 4] Ep 9/80 | train_loss=0.3380 | inner_val_mae=1.4505 mm\n"}
+,{"stream_name":"stdout","time":2861.1815969,"data":"[Fold 4] Ep 10/80 | train_loss=0.2908 | inner_val_mae=2.2828 mm\n"}
+,{"stream_name":"stdout","time":2861.392001847,"data":"[Fold 4] Ep 10/80 | train_loss=0.2908 | inner_val_mae=2.2828 mm\n"}
+,{"stream_name":"stdout","time":2892.055456259,"data":"[Fold 4] Ep 11/80 | train_loss=0.2604 | inner_val_mae=0.8302 mm\n"}
+,{"stream_name":"stdout","time":2892.265874553,"data":"[Fold 4] Ep 11/80 | train_loss=0.2604 | inner_val_mae=0.8302 mm\n"}
+,{"stream_name":"stdout","time":2922.769542899,"data":"[Fold 4] Ep 12/80 | train_loss=0.2321 | inner_val_mae=1.3582 mm\n"}
+,{"stream_name":"stdout","time":2922.976978448,"data":"[Fold 4] Ep 12/80 | train_loss=0.2321 | inner_val_mae=1.3582 mm\n"}
+,{"stream_name":"stdout","time":2953.804988255,"data":"[Fold 4] Ep 13/80 | train_loss=0.2060 | inner_val_mae=0.7255 mm\n"}
+,{"stream_name":"stdout","time":2954.014600837,"data":"[Fold 4] Ep 13/80 | train_loss=0.2060 | inner_val_mae=0.7255 mm\n"}
+,{"stream_name":"stdout","time":2984.419397742,"data":"[Fold 4] Ep 14/80 | train_loss=0.1897 | inner_val_mae=1.1384 mm\n"}
+,{"stream_name":"stdout","time":2984.632442547,"data":"[Fold 4] Ep 14/80 | train_loss=0.1897 | inner_val_mae=1.1384 mm\n"}
+,{"stream_name":"stdout","time":3014.902307236,"data":"[Fold 4] Ep 15/80 | train_loss=0.1822 | inner_val_mae=0.9365 mm\n"}
+,{"stream_name":"stdout","time":3015.121987285,"data":"[Fold 4] Ep 15/80 | train_loss=0.1822 | inner_val_mae=0.9365 mm\n"}
+,{"stream_name":"stdout","time":3045.40262313,"data":"[Fold 4] Ep 16/80 | train_loss=0.1697 | inner_val_mae=1.0296 mm\n"}
+,{"stream_name":"stdout","time":3045.61217824,"data":"[Fold 4] Ep 16/80 | train_loss=0.1697 | inner_val_mae=1.0296 mm\n"}
+,{"stream_name":"stdout","time":3076.161392049,"data":"[Fold 4] Ep 17/80 | train_loss=0.1624 | inner_val_mae=1.2712 mm\n"}
+,{"stream_name":"stdout","time":3076.371501292,"data":"[Fold 4] Ep 17/80 | train_loss=0.1624 | inner_val_mae=1.2712 mm\n"}
+,{"stream_name":"stdout","time":3106.670849817,"data":"[Fold 4] Ep 18/80 | train_loss=0.1543 | inner_val_mae=0.8105 mm\n"}
+,{"stream_name":"stdout","time":3106.882342596,"data":"[Fold 4] Ep 18/80 | train_loss=0.1543 | inner_val_mae=0.8105 mm\n"}
+,{"stream_name":"stdout","time":3137.339735108,"data":"[Fold 4] Ep 19/80 | train_loss=0.1405 | inner_val_mae=0.7919 mm\n"}
+,{"stream_name":"stdout","time":3137.552627358,"data":"[Fold 4] Ep 19/80 | train_loss=0.1405 | inner_val_mae=0.7919 mm\n"}
+,{"stream_name":"stdout","time":3167.946295385,"data":"[Fold 4] Ep 20/80 | train_loss=0.1340 | inner_val_mae=1.4393 mm\n"}
+,{"stream_name":"stdout","time":3168.157086451,"data":"[Fold 4] Ep 20/80 | train_loss=0.1340 | inner_val_mae=1.4393 mm\n"}
+,{"stream_name":"stdout","time":3198.720114052,"data":"[Fold 4] Ep 21/80 | train_loss=0.1279 | inner_val_mae=0.8167 mm\n"}
+,{"stream_name":"stdout","time":3198.930004205,"data":"[Fold 4] Ep 21/80 | train_loss=0.1279 | inner_val_mae=0.8167 mm\n"}
+,{"stream_name":"stdout","time":3229.44866891,"data":"[Fold 4] Ep 22/80 | train_loss=0.1293 | inner_val_mae=0.7051 mm\n"}
+,{"stream_name":"stdout","time":3229.664275351,"data":"[Fold 4] Ep 22/80 | train_loss=0.1293 | inner_val_mae=0.7051 mm\n"}
+,{"stream_name":"stdout","time":3259.927354626,"data":"[Fold 4] Ep 23/80 | train_loss=0.1246 | inner_val_mae=0.7703 mm\n"}
+,{"stream_name":"stdout","time":3260.139102153,"data":"[Fold 4] Ep 23/80 | train_loss=0.1246 | inner_val_mae=0.7703 mm\n"}
+,{"stream_name":"stdout","time":3290.415151054,"data":"[Fold 4] Ep 24/80 | train_loss=0.1196 | inner_val_mae=0.8962 mm\n"}
+,{"stream_name":"stdout","time":3290.624380897,"data":"[Fold 4] Ep 24/80 | train_loss=0.1196 | inner_val_mae=0.8962 mm\n"}
+,{"stream_name":"stdout","time":3320.877483738,"data":"[Fold 4] Ep 25/80 | train_loss=0.1160 | inner_val_mae=0.8726 mm\n"}
+,{"stream_name":"stdout","time":3321.089462251,"data":"[Fold 4] Ep 25/80 | train_loss=0.1160 | inner_val_mae=0.8726 mm\n"}
+,{"stream_name":"stdout","time":3351.843493788,"data":"[Fold 4] Ep 26/80 | train_loss=0.1147 | inner_val_mae=0.6452 mm\n"}
+,{"stream_name":"stdout","time":3352.055992332,"data":"[Fold 4] Ep 26/80 | train_loss=0.1147 | inner_val_mae=0.6452 mm\n"}
+,{"stream_name":"stdout","time":3382.581380739,"data":"[Fold 4] Ep 27/80 | train_loss=0.1129 | inner_val_mae=0.9684 mm\n"}
+,{"stream_name":"stdout","time":3382.792684624,"data":"[Fold 4] Ep 27/80 | train_loss=0.1129 | inner_val_mae=0.9684 mm\n"}
+,{"stream_name":"stdout","time":3413.112869736,"data":"[Fold 4] Ep 28/80 | train_loss=0.1107 | inner_val_mae=0.8003 mm\n"}
+,{"stream_name":"stdout","time":3413.325292459,"data":"[Fold 4] Ep 28/80 | train_loss=0.1107 | inner_val_mae=0.8003 mm\n"}
+,{"stream_name":"stdout","time":3443.527512203,"data":"[Fold 4] Ep 29/80 | train_loss=0.1058 | inner_val_mae=0.8984 mm\n"}
+,{"stream_name":"stdout","time":3443.736030341,"data":"[Fold 4] Ep 29/80 | train_loss=0.1058 | inner_val_mae=0.8984 mm\n"}
+,{"stream_name":"stdout","time":3473.970744642,"data":"[Fold 4] Ep 30/80 | train_loss=0.1066 | inner_val_mae=0.8369 mm\n"}
+,{"stream_name":"stdout","time":3474.181422529,"data":"[Fold 4] Ep 30/80 | train_loss=0.1066 | inner_val_mae=0.8369 mm\n"}
+,{"stream_name":"stdout","time":3504.355436215,"data":"[Fold 4] Ep 31/80 | train_loss=0.1023 | inner_val_mae=1.2825 mm\n"}
+,{"stream_name":"stdout","time":3504.570796604,"data":"[Fold 4] Ep 31/80 | train_loss=0.1023 | inner_val_mae=1.2825 mm\n"}
+,{"stream_name":"stdout","time":3534.796985696,"data":"[Fold 4] Ep 32/80 | train_loss=0.0980 | inner_val_mae=0.6664 mm\n"}
+,{"stream_name":"stdout","time":3535.009441413,"data":"[Fold 4] Ep 32/80 | train_loss=0.0980 | inner_val_mae=0.6664 mm\n"}
+,{"stream_name":"stdout","time":3565.31431802,"data":"[Fold 4] Ep 33/80 | train_loss=0.0984 | inner_val_mae=0.7754 mm\n"}
+,{"stream_name":"stdout","time":3565.526049618,"data":"[Fold 4] Ep 33/80 | train_loss=0.0984 | inner_val_mae=0.7754 mm\n"}
+,{"stream_name":"stdout","time":3595.696690811,"data":"[Fold 4] Ep 34/80 | train_loss=0.0932 | inner_val_mae=0.6559 mm\n"}
+,{"stream_name":"stdout","time":3595.904010243,"data":"[Fold 4] Ep 34/80 | train_loss=0.0932 | inner_val_mae=0.6559 mm\n"}
+,{"stream_name":"stdout","time":3626.171431637,"data":"[Fold 4] Ep 35/80 | train_loss=0.0935 | inner_val_mae=0.7473 mm\n"}
+,{"stream_name":"stdout","time":3626.382103517,"data":"[Fold 4] Ep 35/80 | train_loss=0.0935 | inner_val_mae=0.7473 mm\n"}
+,{"stream_name":"stdout","time":3656.488931552,"data":"[Fold 4] Ep 36/80 | train_loss=0.0920 | inner_val_mae=0.6886 mm\n"}
+,{"stream_name":"stdout","time":3656.704395994,"data":"[Fold 4] Ep 36/80 | train_loss=0.0920 | inner_val_mae=0.6886 mm\n"}
+,{"stream_name":"stdout","time":3686.930163564,"data":"[Fold 4] Ep 37/80 | train_loss=0.0902 | inner_val_mae=0.7665 mm\n"}
+,{"stream_name":"stdout","time":3687.141185142,"data":"[Fold 4] Ep 37/80 | train_loss=0.0902 | inner_val_mae=0.7665 mm\n"}
+,{"stream_name":"stdout","time":3718.225120748,"data":"[Fold 4] Ep 38/80 | train_loss=0.0875 | inner_val_mae=0.6650 mm\n"}
+,{"stream_name":"stdout","time":3718.437839588,"data":"[Fold 4] Ep 38/80 | train_loss=0.0875 | inner_val_mae=0.6650 mm\n"}
+,{"stream_name":"stderr","time":3723.443192037,"data":"/usr/local/lib/python3.13/dist-packages/segmentation_models_pytorch/encoders/__init__.py:86: UserWarning: For 'tu-' (timm universal) encoders, `encoder_weights` should be set to True to download pretrained weights or None for random initialization. The pretrained variant is defined in the encoder name i.e 'tu-\u003cmodel_name\u003e.\u003cpretrained_tag\u003e'. Got encoder_weights='imagenet'.\n"}
+,{"stream_name":"stderr","time":3723.443227655,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":3723.645530756,"data":"/usr/local/lib/python3.13/dist-packages/segmentation_models_pytorch/encoders/__init__.py:86: UserWarning: For 'tu-' (timm universal) encoders, `encoder_weights` should be set to True to download pretrained weights or None for random initialization. The pretrained variant is defined in the encoder name i.e 'tu-\u003cmodel_name\u003e.\u003cpretrained_tag\u003e'. Got encoder_weights='imagenet'.\n"}
+,{"stream_name":"stderr","time":3723.645563412,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":3723.645583023,"data":"\n"}
+,{"stream_name":"stderr","time":3723.64558826,"data":"/usr/local/lib/python3.13/dist-packages/segmentation_models_pytorch/encoders/__init__.py:86: UserWarning: For 'tu-' (timm universal) encoders, `encoder_weights` should be set to True to download pretrained weights or None for random initialization. The pretrained variant is defined in the encoder name i.e 'tu-\u003cmodel_name\u003e.\u003cpretrained_tag\u003e'. Got encoder_weights='imagenet'.\n"}
+,{"stream_name":"stderr","time":3723.645593755,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":3724.455432043,"data":"Unexpected keys (downsamp_modules.0.1.num_batches_tracked, downsamp_modules.1.1.num_batches_tracked, downsamp_modules.2.1.num_batches_tracked, final_layer.1.num_batches_tracked, downsamp_modules.0.0.bias, downsamp_modules.0.0.weight, downsamp_modules.0.1.bias, downsamp_modules.0.1.running_mean, downsamp_modules.0.1.running_var, downsamp_modules.0.1.weight, downsamp_modules.1.0.bias, downsamp_modules.1.0.weight, downsamp_modules.1.1.bias, downsamp_modules.1.1.running_mean, downsamp_modules.1.1.running_var, downsamp_modules.1.1.weight, downsamp_modules.2.0.bias, downsamp_modules.2.0.weight, downsamp_modules.2.1.bias, downsamp_modules.2.1.running_mean, downsamp_modules.2.1.running_var, downsamp_modules.2.1.weight, final_layer.0.bias, final_layer.0.weight, final_layer.1.bias, final_layer.1.running_mean, final_layer.1.running_var, final_layer.1.weight, classifier.bias, classifier.weight) found while loading pretrained weights. This may be expected if model is being adapted.\n"}
+,{"stream_name":"stdout","time":3724.624696673,"data":"[Fold 4] Best ep=26 (inner_val=0.6452 mm) | OOF TTA MAE=1.0207 mm\n"}
+,{"stream_name":"stderr","time":3724.658523414,"data":"Unexpected keys (downsamp_modules.0.1.num_batches_tracked, downsamp_modules.1.1.num_batches_tracked, downsamp_modules.2.1.num_batches_tracked, final_layer.1.num_batches_tracked, downsamp_modules.0.0.bias, downsamp_modules.0.0.weight, downsamp_modules.0.1.bias, downsamp_modules.0.1.running_mean, downsamp_modules.0.1.running_var, downsamp_modules.0.1.weight, downsamp_modules.1.0.bias, downsamp_modules.1.0.weight, downsamp_modules.1.1.bias, downsamp_modules.1.1.running_mean, downsamp_modules.1.1.running_var, downsamp_modules.1.1.weight, downsamp_modules.2.0.bias, downsamp_modules.2.0.weight, downsamp_modules.2.1.bias, downsamp_modules.2.1.running_mean, downsamp_modules.2.1.running_var, downsamp_modules.2.1.weight, final_layer.0.bias, final_layer.0.weight, final_layer.1.bias, final_layer.1.running_mean, final_layer.1.running_var, final_layer.1.weight, classifier.bias, classifier.weight) found while loading pretrained weights. This may be expected if model is being adapted.\n"}
+,{"stream_name":"stderr","time":3724.65856131,"data":"\n"}
+,{"stream_name":"stderr","time":3724.658565923,"data":"Unexpected keys (downsamp_modules.0.1.num_batches_tracked, downsamp_modules.1.1.num_batches_tracked, downsamp_modules.2.1.num_batches_tracked, final_layer.1.num_batches_tracked, downsamp_modules.0.0.bias, downsamp_modules.0.0.weight, downsamp_modules.0.1.bias, downsamp_modules.0.1.running_mean, downsamp_modules.0.1.running_var, downsamp_modules.0.1.weight, downsamp_modules.1.0.bias, downsamp_modules.1.0.weight, downsamp_modules.1.1.bias, downsamp_modules.1.1.running_mean, downsamp_modules.1.1.running_var, downsamp_modules.1.1.weight, downsamp_modules.2.0.bias, downsamp_modules.2.0.weight, downsamp_modules.2.1.bias, downsamp_modules.2.1.running_mean, downsamp_modules.2.1.running_var, downsamp_modules.2.1.weight, final_layer.0.bias, final_layer.0.weight, final_layer.1.bias, final_layer.1.running_mean, final_layer.1.running_var, final_layer.1.weight, classifier.bias, classifier.weight) found while loading pretrained weights. This may be expected if model is being adapted.\n"}
+,{"stream_name":"stdout","time":3724.82793793,"data":"[Fold 4] Best ep=26 (inner_val=0.6452 mm) | OOF TTA MAE=1.0207 mm\n"}
+,{"stream_name":"stdout","time":3755.195444359,"data":"[Fold 5] Ep 1/80 | train_loss=1.1119 | inner_val_mae=22.7140 mm\n"}
+,{"stream_name":"stdout","time":3755.405835564,"data":"[Fold 5] Ep 1/80 | train_loss=1.1119 | inner_val_mae=22.7140 mm\n"}
+,{"stream_name":"stdout","time":3785.734597548,"data":"[Fold 5] Ep 2/80 | train_loss=0.6174 | inner_val_mae=3.7046 mm\n"}
+,{"stream_name":"stdout","time":3785.946767632,"data":"[Fold 5] Ep 2/80 | train_loss=0.6174 | inner_val_mae=3.7046 mm\n"}
+,{"stream_name":"stdout","time":3816.136603165,"data":"[Fold 5] Ep 3/80 | train_loss=0.3778 | inner_val_mae=1.2207 mm\n"}
+,{"stream_name":"stdout","time":3816.347839129,"data":"[Fold 5] Ep 3/80 | train_loss=0.3778 | inner_val_mae=1.2207 mm\n"}
+,{"stream_name":"stdout","time":3846.489291935,"data":"[Fold 5] Ep 4/80 | train_loss=0.2907 | inner_val_mae=1.0931 mm\n"}
+,{"stream_name":"stdout","time":3846.701050952,"data":"[Fold 5] Ep 4/80 | train_loss=0.2907 | inner_val_mae=1.0931 mm\n"}
+,{"stream_name":"stdout","time":3876.552137425,"data":"[Fold 5] Ep 5/80 | train_loss=0.2505 | inner_val_mae=1.1374 mm\n"}
+,{"stream_name":"stdout","time":3876.765455496,"data":"[Fold 5] Ep 5/80 | train_loss=0.2505 | inner_val_mae=1.1374 mm\n"}
+,{"stream_name":"stdout","time":3907.045482578,"data":"[Fold 5] Ep 6/80 | train_loss=0.2195 | inner_val_mae=1.1466 mm\n"}
+,{"stream_name":"stdout","time":3907.257432346,"data":"[Fold 5] Ep 6/80 | train_loss=0.2195 | inner_val_mae=1.1466 mm\n"}
+,{"stream_name":"stdout","time":3937.109598516,"data":"[Fold 5] Ep 7/80 | train_loss=0.1986 | inner_val_mae=1.3047 mm\n"}
+,{"stream_name":"stdout","time":3937.321005805,"data":"[Fold 5] Ep 7/80 | train_loss=0.1986 | inner_val_mae=1.3047 mm\n"}
+,{"stream_name":"stdout","time":3967.349030522,"data":"[Fold 5] Ep 8/80 | train_loss=0.1845 | inner_val_mae=1.1272 mm\n"}
+,{"stream_name":"stdout","time":3967.560770308,"data":"[Fold 5] Ep 8/80 | train_loss=0.1845 | inner_val_mae=1.1272 mm\n"}
+,{"stream_name":"stdout","time":3997.754004553,"data":"[Fold 5] Ep 9/80 | train_loss=0.1672 | inner_val_mae=1.4019 mm\n"}
+,{"stream_name":"stdout","time":3997.964592186,"data":"[Fold 5] Ep 9/80 | train_loss=0.1672 | inner_val_mae=1.4019 mm\n"}
+,{"stream_name":"stdout","time":4028.189949771,"data":"[Fold 5] Ep 10/80 | train_loss=0.1545 | inner_val_mae=1.5000 mm\n"}
+,{"stream_name":"stdout","time":4028.401025107,"data":"[Fold 5] Ep 10/80 | train_loss=0.1545 | inner_val_mae=1.5000 mm\n"}
+,{"stream_name":"stdout","time":4058.506405844,"data":"[Fold 5] Ep 11/80 | train_loss=0.1422 | inner_val_mae=1.4253 mm\n"}
+,{"stream_name":"stdout","time":4058.718460025,"data":"[Fold 5] Ep 11/80 | train_loss=0.1422 | inner_val_mae=1.4253 mm\n"}
+,{"stream_name":"stdout","time":4089.081480082,"data":"[Fold 5] Ep 12/80 | train_loss=0.1405 | inner_val_mae=1.0732 mm\n"}
+,{"stream_name":"stdout","time":4089.293508773,"data":"[Fold 5] Ep 12/80 | train_loss=0.1405 | inner_val_mae=1.0732 mm\n"}
+,{"stream_name":"stdout","time":4119.388439372,"data":"[Fold 5] Ep 13/80 | train_loss=0.1328 | inner_val_mae=1.4366 mm\n"}
+,{"stream_name":"stdout","time":4119.600833742,"data":"[Fold 5] Ep 13/80 | train_loss=0.1328 | inner_val_mae=1.4366 mm\n"}
+,{"stream_name":"stdout","time":4149.502696643,"data":"[Fold 5] Ep 14/80 | train_loss=0.1291 | inner_val_mae=1.0950 mm\n"}
+,{"stream_name":"stdout","time":4149.709952437,"data":"[Fold 5] Ep 14/80 | train_loss=0.1291 | inner_val_mae=1.0950 mm\n"}
+,{"stream_name":"stdout","time":4179.903119687,"data":"[Fold 5] Ep 15/80 | train_loss=0.1275 | inner_val_mae=0.9939 mm\n"}
+,{"stream_name":"stdout","time":4180.115498821,"data":"[Fold 5] Ep 15/80 | train_loss=0.1275 | inner_val_mae=0.9939 mm\n"}
+,{"stream_name":"stdout","time":4210.201424879,"data":"[Fold 5] Ep 16/80 | train_loss=0.1237 | inner_val_mae=1.0951 mm\n"}
+,{"stream_name":"stdout","time":4210.413989176,"data":"[Fold 5] Ep 16/80 | train_loss=0.1237 | inner_val_mae=1.0951 mm\n"}
+,{"stream_name":"stdout","time":4240.69576208,"data":"[Fold 5] Ep 17/80 | train_loss=0.1175 | inner_val_mae=1.1039 mm\n"}
+,{"stream_name":"stdout","time":4240.902873612,"data":"[Fold 5] Ep 17/80 | train_loss=0.1175 | inner_val_mae=1.1039 mm\n"}
+,{"stream_name":"stdout","time":4270.779198849,"data":"[Fold 5] Ep 18/80 | train_loss=0.1164 | inner_val_mae=1.9041 mm\n"}
+,{"stream_name":"stdout","time":4270.992446414,"data":"[Fold 5] Ep 18/80 | train_loss=0.1164 | inner_val_mae=1.9041 mm\n"}
+,{"stream_name":"stdout","time":4300.971468139,"data":"[Fold 5] Ep 19/80 | train_loss=0.1120 | inner_val_mae=1.9214 mm\n"}
+,{"stream_name":"stdout","time":4301.185112369,"data":"[Fold 5] Ep 19/80 | train_loss=0.1120 | inner_val_mae=1.9214 mm\n"}
+,{"stream_name":"stdout","time":4331.159293483,"data":"[Fold 5] Ep 20/80 | train_loss=0.1080 | inner_val_mae=1.0646 mm\n"}
+,{"stream_name":"stdout","time":4331.37219429,"data":"[Fold 5] Ep 20/80 | train_loss=0.1080 | inner_val_mae=1.0646 mm\n"}
+,{"stream_name":"stdout","time":4361.619808193,"data":"[Fold 5] Ep 21/80 | train_loss=0.1048 | inner_val_mae=0.9869 mm\n"}
+,{"stream_name":"stdout","time":4361.834001781,"data":"[Fold 5] Ep 21/80 | train_loss=0.1048 | inner_val_mae=0.9869 mm\n"}
+,{"stream_name":"stdout","time":4391.898247135,"data":"[Fold 5] Ep 22/80 | train_loss=0.1024 | inner_val_mae=1.7933 mm\n"}
+,{"stream_name":"stdout","time":4392.110215208,"data":"[Fold 5] Ep 22/80 | train_loss=0.1024 | inner_val_mae=1.7933 mm\n"}
+,{"stream_name":"stdout","time":4422.235402905,"data":"[Fold 5] Ep 23/80 | train_loss=0.1001 | inner_val_mae=1.8053 mm\n"}
+,{"stream_name":"stdout","time":4422.448220777,"data":"[Fold 5] Ep 23/80 | train_loss=0.1001 | inner_val_mae=1.8053 mm\n"}
+,{"stream_name":"stdout","time":4452.443973883,"data":"[Fold 5] Ep 24/80 | train_loss=0.0977 | inner_val_mae=1.2072 mm\n"}
+,{"stream_name":"stdout","time":4452.655216672,"data":"[Fold 5] Ep 24/80 | train_loss=0.0977 | inner_val_mae=1.2072 mm\n"}
+,{"stream_name":"stdout","time":4482.731063987,"data":"[Fold 5] Ep 25/80 | train_loss=0.0964 | inner_val_mae=1.1261 mm\n"}
+,{"stream_name":"stdout","time":4482.945510826,"data":"[Fold 5] Ep 25/80 | train_loss=0.0964 | inner_val_mae=1.1261 mm\n"}
+,{"stream_name":"stdout","time":4512.850310917,"data":"[Fold 5] Ep 26/80 | train_loss=0.0936 | inner_val_mae=1.1202 mm\n"}
+,{"stream_name":"stdout","time":4513.061265568,"data":"[Fold 5] Ep 26/80 | train_loss=0.0936 | inner_val_mae=1.1202 mm\n"}
+,{"stream_name":"stdout","time":4542.892780588,"data":"[Fold 5] Ep 27/80 | train_loss=0.0907 | inner_val_mae=1.0962 mm\n"}
+,{"stream_name":"stdout","time":4543.099993479,"data":"[Fold 5] Ep 27/80 | train_loss=0.0907 | inner_val_mae=1.0962 mm\n"}
+,{"stream_name":"stdout","time":4572.842267743,"data":"[Fold 5] Ep 28/80 | train_loss=0.0903 | inner_val_mae=1.0967 mm\n"}
+,{"stream_name":"stdout","time":4573.044976199,"data":"[Fold 5] Ep 28/80 | train_loss=0.0903 | inner_val_mae=1.0967 mm\n"}
+,{"stream_name":"stdout","time":4602.876282814,"data":"[Fold 5] Ep 29/80 | train_loss=0.0878 | inner_val_mae=1.0885 mm\n"}
+,{"stream_name":"stdout","time":4603.088271915,"data":"[Fold 5] Ep 29/80 | train_loss=0.0878 | inner_val_mae=1.0885 mm\n"}
+,{"stream_name":"stdout","time":4633.537511473,"data":"[Fold 5] Ep 30/80 | train_loss=0.0880 | inner_val_mae=0.9420 mm\n"}
+,{"stream_name":"stdout","time":4633.753673523,"data":"[Fold 5] Ep 30/80 | train_loss=0.0880 | inner_val_mae=0.9420 mm\n"}
+,{"stream_name":"stdout","time":4663.55056517,"data":"[Fold 5] Ep 31/80 | train_loss=0.0879 | inner_val_mae=0.9578 mm\n"}
+,{"stream_name":"stdout","time":4663.7643943,"data":"[Fold 5] Ep 31/80 | train_loss=0.0879 | inner_val_mae=0.9578 mm\n"}
+,{"stream_name":"stdout","time":4693.551066509,"data":"[Fold 5] Ep 32/80 | train_loss=0.0856 | inner_val_mae=0.9575 mm\n"}
+,{"stream_name":"stdout","time":4693.754881301,"data":"[Fold 5] Ep 32/80 | train_loss=0.0856 | inner_val_mae=0.9575 mm\n"}
+,{"stream_name":"stdout","time":4723.562321521,"data":"[Fold 5] Ep 33/80 | train_loss=0.0869 | inner_val_mae=0.9574 mm\n"}
+,{"stream_name":"stdout","time":4723.776216967,"data":"[Fold 5] Ep 33/80 | train_loss=0.0869 | inner_val_mae=0.9574 mm\n"}
+,{"stream_name":"stdout","time":4753.561629385,"data":"[Fold 5] Ep 34/80 | train_loss=0.0841 | inner_val_mae=0.9453 mm\n"}
+,{"stream_name":"stdout","time":4753.764412053,"data":"[Fold 5] Ep 34/80 | train_loss=0.0841 | inner_val_mae=0.9453 mm\n"}
+,{"stream_name":"stdout","time":4783.616865936,"data":"[Fold 5] Ep 35/80 | train_loss=0.0842 | inner_val_mae=0.9643 mm\n"}
+,{"stream_name":"stdout","time":4783.832524449,"data":"[Fold 5] Ep 35/80 | train_loss=0.0842 | inner_val_mae=0.9643 mm\n"}
+,{"stream_name":"stdout","time":4813.616293263,"data":"[Fold 5] Ep 36/80 | train_loss=0.0801 | inner_val_mae=0.9686 mm\n"}
+,{"stream_name":"stdout","time":4813.819657683,"data":"[Fold 5] Ep 36/80 | train_loss=0.0801 | inner_val_mae=0.9686 mm\n"}
+,{"stream_name":"stdout","time":4843.904805808,"data":"[Fold 5] Ep 37/80 | train_loss=0.0809 | inner_val_mae=0.9408 mm\n"}
+,{"stream_name":"stdout","time":4844.116694414,"data":"[Fold 5] Ep 37/80 | train_loss=0.0809 | inner_val_mae=0.9408 mm\n"}
+,{"stream_name":"stdout","time":4873.910447178,"data":"[Fold 5] Ep 38/80 | train_loss=0.0806 | inner_val_mae=0.9693 mm\n"}
+,{"stream_name":"stdout","time":4874.115269826,"data":"[Fold 5] Ep 38/80 | train_loss=0.0806 | inner_val_mae=0.9693 mm\n"}
+,{"stream_name":"stdout","time":4903.938252542,"data":"[Fold 5] Ep 39/80 | train_loss=0.0791 | inner_val_mae=0.9699 mm\n"}
+,{"stream_name":"stdout","time":4904.152406256,"data":"[Fold 5] Ep 39/80 | train_loss=0.0791 | inner_val_mae=0.9699 mm\n"}
+,{"stream_name":"stdout","time":4934.006903242,"data":"[Fold 5] Ep 40/80 | train_loss=0.0787 | inner_val_mae=0.9897 mm\n"}
+,{"stream_name":"stdout","time":4934.221028151,"data":"[Fold 5] Ep 40/80 | train_loss=0.0787 | inner_val_mae=0.9897 mm\n"}
+,{"stream_name":"stdout","time":4964.131731102,"data":"[Fold 5] Ep 41/80 | train_loss=0.0784 | inner_val_mae=0.9715 mm\n"}
+,{"stream_name":"stdout","time":4964.346280444,"data":"[Fold 5] Ep 41/80 | train_loss=0.0784 | inner_val_mae=0.9715 mm\n"}
+,{"stream_name":"stdout","time":4994.221686702,"data":"[Fold 5] Ep 42/80 | train_loss=0.0789 | inner_val_mae=0.9572 mm\n"}
+,{"stream_name":"stdout","time":4994.436514756,"data":"[Fold 5] Ep 42/80 | train_loss=0.0789 | inner_val_mae=0.9572 mm\n"}
+,{"stream_name":"stdout","time":5024.372103992,"data":"[Fold 5] Ep 43/80 | train_loss=0.0785 | inner_val_mae=0.9544 mm\n"}
+,{"stream_name":"stdout","time":5024.586803259,"data":"[Fold 5] Ep 43/80 | train_loss=0.0785 | inner_val_mae=0.9544 mm\n"}
+,{"stream_name":"stdout","time":5054.7755286,"data":"[Fold 5] Ep 44/80 | train_loss=0.0788 | inner_val_mae=0.9315 mm\n"}
+,{"stream_name":"stdout","time":5054.988508524,"data":"[Fold 5] Ep 44/80 | train_loss=0.0788 | inner_val_mae=0.9315 mm\n"}
+,{"stream_name":"stdout","time":5084.899627502,"data":"[Fold 5] Ep 45/80 | train_loss=0.0758 | inner_val_mae=0.9686 mm\n"}
+,{"stream_name":"stdout","time":5085.115188775,"data":"[Fold 5] Ep 45/80 | train_loss=0.0758 | inner_val_mae=0.9686 mm\n"}
+,{"stream_name":"stdout","time":5115.535191572,"data":"[Fold 5] Ep 46/80 | train_loss=0.0775 | inner_val_mae=0.9499 mm\n"}
+,{"stream_name":"stdout","time":5115.747260648,"data":"[Fold 5] Ep 46/80 | train_loss=0.0775 | inner_val_mae=0.9499 mm\n"}
+,{"stream_name":"stdout","time":5145.696194786,"data":"[Fold 5] Ep 47/80 | train_loss=0.0767 | inner_val_mae=0.9503 mm\n"}
+,{"stream_name":"stdout","time":5145.908512328,"data":"[Fold 5] Ep 47/80 | train_loss=0.0767 | inner_val_mae=0.9503 mm\n"}
+,{"stream_name":"stdout","time":5175.94832362,"data":"[Fold 5] Ep 48/80 | train_loss=0.0757 | inner_val_mae=0.9504 mm\n"}
+,{"stream_name":"stdout","time":5176.163710113,"data":"[Fold 5] Ep 48/80 | train_loss=0.0757 | inner_val_mae=0.9504 mm\n"}
+,{"stream_name":"stdout","time":5206.059007338,"data":"[Fold 5] Ep 49/80 | train_loss=0.0766 | inner_val_mae=0.9472 mm\n"}
+,{"stream_name":"stdout","time":5206.273331355,"data":"[Fold 5] Ep 49/80 | train_loss=0.0766 | inner_val_mae=0.9472 mm\n"}
+,{"stream_name":"stdout","time":5236.389494522,"data":"[Fold 5] Ep 50/80 | train_loss=0.0759 | inner_val_mae=0.9633 mm\n"}
+,{"stream_name":"stdout","time":5236.617314259,"data":"[Fold 5] Ep 50/80 | train_loss=0.0759 | inner_val_mae=0.9633 mm\n"}
+,{"stream_name":"stdout","time":5266.887201359,"data":"[Fold 5] Ep 51/80 | train_loss=0.0725 | inner_val_mae=0.9516 mm\n"}
+,{"stream_name":"stdout","time":5267.099216679,"data":"[Fold 5] Ep 51/80 | train_loss=0.0725 | inner_val_mae=0.9516 mm\n"}
+,{"stream_name":"stdout","time":5297.028134984,"data":"[Fold 5] Ep 52/80 | train_loss=0.0744 | inner_val_mae=0.9510 mm\n"}
+,{"stream_name":"stdout","time":5297.244530511,"data":"[Fold 5] Ep 52/80 | train_loss=0.0744 | inner_val_mae=0.9510 mm\n"}
+,{"stream_name":"stdout","time":5327.164378411,"data":"[Fold 5] Ep 53/80 | train_loss=0.0765 | inner_val_mae=0.9618 mm\n"}
+,{"stream_name":"stdout","time":5327.379952512,"data":"[Fold 5] Ep 53/80 | train_loss=0.0765 | inner_val_mae=0.9618 mm\n"}
+,{"stream_name":"stdout","time":5357.236473174,"data":"[Fold 5] Ep 54/80 | train_loss=0.0736 | inner_val_mae=0.9559 mm\n"}
+,{"stream_name":"stdout","time":5357.452009097,"data":"[Fold 5] Ep 54/80 | train_loss=0.0736 | inner_val_mae=0.9559 mm\n"}
+,{"stream_name":"stdout","time":5387.5721939,"data":"[Fold 5] Ep 55/80 | train_loss=0.0752 | inner_val_mae=0.9483 mm\n"}
+,{"stream_name":"stdout","time":5387.786383729,"data":"[Fold 5] Ep 55/80 | train_loss=0.0752 | inner_val_mae=0.9483 mm\n"}
+,{"stream_name":"stdout","time":5418.209398557,"data":"[Fold 5] Ep 56/80 | train_loss=0.0745 | inner_val_mae=0.9756 mm\n"}
+,{"stream_name":"stdout","time":5418.425215147,"data":"[Fold 5] Ep 56/80 | train_loss=0.0745 | inner_val_mae=0.9756 mm\n"}
+,{"stream_name":"stdout","time":5423.346338358,"data":"[Fold 5] Best ep=44 (inner_val=0.9315 mm) | OOF TTA MAE=0.8382 mm\n"}
+,{"stream_name":"stdout","time":5423.346391564,"data":"OOF Summary: {\n"}
+,{"stream_name":"stdout","time":5423.34639768,"data":"  \"with_outlier\": {\n"}
+,{"stream_name":"stdout","time":5423.346403405,"data":"    \"n_images\": 864,\n"}
+,{"stream_name":"stdout","time":5423.34640808,"data":"    \"n_patients\": 658,\n"}
+,{"stream_name":"stdout","time":5423.346412911,"data":"    \"fl_mae_mm\": 1.0562153949332904,\n"}
+,{"stream_name":"stdout","time":5423.346416702,"data":"    \"fl_median_mm\": 0.4927363896551924,\n"}
+,{"stream_name":"stdout","time":5423.346420983,"data":"    \"fl_rmse_mm\": 4.4498933639805935\n"}
+,{"stream_name":"stdout","time":5423.346425459,"data":"  },\n"}
+,{"stream_name":"stdout","time":5423.34642985,"data":"  \"without_005_3FL\": {\n"}
+,{"stream_name":"stdout","time":5423.34643397,"data":"    \"n_images\": 863,\n"}
+,{"stream_name":"stdout","time":5423.34643789,"data":"    \"n_patients\": 658,\n"}
+,{"stream_name":"stdout","time":5423.34644218,"data":"    \"fl_mae_mm\": 0.9234637379220836,\n"}
+,{"stream_name":"stdout","time":5423.34645579,"data":"    \"fl_median_mm\": 0.49269044520269745,\n"}
+,{"stream_name":"stdout","time":5423.346460678,"data":"    \"fl_rmse_mm\": 2.0818557796225456\n"}
+,{"stream_name":"stdout","time":5423.346464716,"data":"  }\n"}
+,{"stream_name":"stdout","time":5423.346468829,"data":"}\n"}
+,{"stream_name":"stdout","time":5423.548529726,"data":"[Fold 5] Best ep=44 (inner_val=0.9315 mm) | OOF TTA MAE=0.8382 mm\n"}
+,{"stream_name":"stdout","time":5423.548564191,"data":"OOF Summary: {\n"}
+,{"stream_name":"stdout","time":5423.548569582,"data":"  \"with_outlier\": {\n"}
+,{"stream_name":"stdout","time":5423.548573984,"data":"    \"n_images\": 864,\n"}
+,{"stream_name":"stdout","time":5423.548579709,"data":"    \"n_patients\": 658,\n"}
+,{"stream_name":"stdout","time":5423.548588424,"data":"    \"fl_mae_mm\": 1.0562153949332904,\n"}
+,{"stream_name":"stdout","time":5423.548592193,"data":"    \"fl_median_mm\": 0.4927363896551924,\n"}
+,{"stream_name":"stdout","time":5423.54859518,"data":"    \"fl_rmse_mm\": 4.4498933639805935\n"}
+,{"stream_name":"stdout","time":5423.548598059,"data":"  },\n"}
+,{"stream_name":"stdout","time":5423.548600777,"data":"  \"without_005_3FL\": {\n"}
+,{"stream_name":"stdout","time":5423.548616698,"data":"    \"n_images\": 863,\n"}
+,{"stream_name":"stdout","time":5423.548619212,"data":"    \"n_patients\": 658,\n"}
+,{"stream_name":"stdout","time":5423.548621433,"data":"    \"fl_mae_mm\": 0.9234637379220836,\n"}
+,{"stream_name":"stdout","time":5423.548623806,"data":"    \"fl_median_mm\": 0.49269044520269745,\n"}
+,{"stream_name":"stdout","time":5423.548626089,"data":"    \"fl_rmse_mm\": 2.0818557796225456\n"}
+,{"stream_name":"stdout","time":5423.548628436,"data":"  }\n"}
+,{"stream_name":"stdout","time":5423.548630571,"data":"}\n"}
+,{"stream_name":"stderr","time":5431.615914295,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":5431.615944294,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":5431.768119221,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":5431.76814508,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":5432.541294113,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":5432.633342712,"data":"[NbConvertApp] Writing 28209 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":5435.092733356,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":5435.583305718,"data":"[NbConvertApp] Writing 305539 bytes to __results__.html\n"}
+]
