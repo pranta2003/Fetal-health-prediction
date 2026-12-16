@@ -37,10 +37,17 @@ RAW_LIVE_BIRTHS_BY_YEAR = {
 }
 
 CDC_PUBLISHED_REFS = {
-    "source_title": "CDC NCHS: Fetal Mortality: United States, 2022 & NCHS Data Brief No. 530 (Perinatal Mortality in the United States, 2022 and 2023)",
-    "source_url": "https://www.cdc.gov/nchs/products/index.htm",
+    "source_title": "CDC NVSR Vol. 74, No. 8 (Fetal Mortality: United States, 2023), Table 1, p. 10",
+    "source_url": "https://www.cdc.gov/nchs/data/nvsr/nvsr74/nvsr-74-08.pdf",
+    "rate_definition": "fetal deaths >=20 weeks per 1,000 live births + fetal deaths",
+    "published_2022_fetal_deaths": 20202,
+    "published_2022_live_births": 3667758,
     "published_2022_per_1000": 5.48,
+    "published_2023_fetal_deaths": 20005,
+    "published_2023_live_births": 3596017,
     "published_2023_per_1000": 5.53,
+    "published_2022_2023_fetal_deaths": 40207,
+    "published_2022_2023_live_births": 7263775,
 }
 
 
@@ -113,7 +120,7 @@ def main():
         f"| **2022–2023** | **{s22['stillbirths_ge20w_cleaned']:,}** | **{s22['raw_live_births']:,}** | **{s22['rate']:.6f}** | **{s22['per_1000']:.2f}** |",
         f"| **2016–2023** | **{sall['stillbirths_ge20w_cleaned']:,}** | **{sall['raw_live_births']:,}** | **{sall['rate']:.6f}** | **{sall['per_1000']:.2f}** |",
         "",
-        f"Cross-check: {CDC_PUBLISHED_REFS['source_title']} ({CDC_PUBLISHED_REFS['source_url']}) reports 2022 = {CDC_PUBLISHED_REFS['published_2022_per_1000']:.2f}/1,000 (ours: 5.48/1,000) and 2023 = {CDC_PUBLISHED_REFS['published_2023_per_1000']:.2f}/1,000 (ours: 5.51/1,000).",
+        f"Cross-check: {CDC_PUBLISHED_REFS['source_title']} ({CDC_PUBLISHED_REFS['source_url']}; {CDC_PUBLISHED_REFS['rate_definition']}) reports 2022 = 20,202 fetal deaths, 3,667,758 live births, rate 5.48/1,000 (ours: 5.48/1,000) and 2023 = 20,005 fetal deaths, 3,596,017 live births, rate 5.53/1,000 (ours: 5.51/1,000; 0.03/1,000 difference). Combined 2022–2023: ours 40,221 fetal deaths and 7,281,110 live births vs CDC 40,207 fetal deaths and 7,263,775 live births.",
     ])
     (out_dir / "cdc_prevalence_audit.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"Saved {out_dir / 'cdc_prevalence_audit.json'} (2022-2023 rate={s22['rate']:.6f})")
