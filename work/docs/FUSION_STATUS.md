@@ -21,6 +21,8 @@
    - **Why Hadlock 1991 is Default**: Bukowski et al., *PLoS Med* 2014 (`https://pmc.ncbi.nlm.nih.gov/articles/PMC3995658`) showed SGA `<10th` using Hadlock norms had stillbirth OR `4.67` (95% CI `3.69–5.92`, adjusted `4.27` [`3.27–5.59`]) and `<5th` adjusted OR `5.44` (`4.03–7.33`), vs population norms OR `3.00` (`2.22–4.04`); abnormal growth (SGA or LGA) was identified in 25% of stillbirths with population norms vs 57% with ultrasound (Hadlock) norms.
    - **Caveats**: (1) Bukowski et al. applied Hadlock norms to birth weight at delivery rather than antepartum ultrasound EFW (ultrasound EFW measurement error will attenuate the association); (2) the Stage-2 tabular E4 model already includes smoking (`CIG_REC`) and hypertension (`RF_GHYPE`, `RF_EHYPE`), risking double counting; (3) no linked `(ultrasound, stillbirth)` cohort exists locally to validate the combined risk.
    - Verified in [tests/test_growth_bridge.py](file:///C:/fetal-github-clone/work/tests/test_growth_bridge.py) (including the 1403.0 g Hadlock vector and boundary weeks 20 and 42).
+5. **End-to-End Pipeline (`src/fetal/pipeline/run_pipeline.py`)**:
+   - Observed regression differences vs stored predictions (fp32 CPU vs GPU): **HC** up to `0.99 mm` (`<= 1.0 mm` tolerance), **AC** up to `2.32 mm` (`<= 2.5 mm` tolerance), **FL** up to `0.15 mm` (`<= 0.5 mm` tolerance). **The pipeline is NOT yet confirmed to reproduce the evaluation numbers for HC and AC.**
 
 ---
 

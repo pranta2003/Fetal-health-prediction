@@ -1,0 +1,181 @@
+# FIELD: HC18
+# MODEL: 5-Fold nnU-Net v2 + 5-Fold EfficientNet-B4 Blend (50/50 + measfix)
+# STEP: inference
+# USED BY: work/src/fetal/pipeline/run_pipeline.py, work/tests/test_hc18_pipeline_regression.py
+
+"""hc_infer.py: Single-image HC18 inference using the 5-fold nnU-Net + 5-fold EffB4 blend."""
+
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+from typing import Any
+
+import cv2
+import numpy as np
+import segmentation_models_pytorch as smp
+import torch
+
+from fetal.eval.ellipse_fitting import fit_ellipse_robust
+
+NNUNET_BACKUP_DIR = Path(r"E:\fetal_backup\hc18_nnunet")
+EFFB4_BACKUP_DIR = Path(r"E:\fetal_backup\hc18_effb4")
+NNUNET_VENV_PYTHON = Path(__file__).resolve().parents[4] / ".venv-nnunet" / "Scripts" / "python.exe"
+MEASFIX_DELTA_R_MM = 0.1134
+
+
+def ramanujan_hc(a_mm: float, b_mm: float) -> float:
+    """Ramanujan ellipse circumference approximation (matches 80_process_nnunet_f01234_test.py)."""
+    return float(math.pi * (3.0 * (a_mm + b_mm) - math.sqrt((3.0 * a_mm + b_mm) * (a_mm + 3.0 * b_mm))))
+
+
+def circular_mean_pi(theta1: float, theta2: float) -> float:
+    """Circular mean modulo pi (matches 80_process_nnunet_f01234_test.py)."""
+    s = math.sin(2.0 * theta1) + math.sin(2.0 * theta2)
+    c = math.cos(2.0 * theta1) + math.cos(2.0 * theta2)
+    return float(math.atan2(s, c) / 2.0)
+
+
+def _predict_effb4_5fold_mask(img_gray: np.ndarray, ckpt_dir: Path = EFFB4_BACKUP_DIR) -> np.ndarray:
+    """Run 5-fold EfficientNet-B4 (384x384, 3-ch ImageNet-norm) and return binary mask at original size."""
+    h0, w0 = img_gray.shape[:2]
+    resized = cv2.resize(img_gray, (384, 384), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
+    rgb = np.stack([resized, resized, resized], axis=-1)
+    mean = np.array([0.485, 0.456, 0.406], dtype=np.float32)
+    std = np.array([0.229, 0.224, 0.225], dtype=np.float32)
+    normed = ((rgb - mean) / std).transpose(2, 0, 1)
+    x = torch.from_numpy(normed[None, :, :, :])  # (1, 3, 384, 384)
+
+    prob_sum = np.zeros((384, 384), dtype=np.float32)
+    for fold in range(1, 6):
+        ckpt_path = ckpt_dir / f"hc18_seg_fold{fold}_eff_b4_384.pt"
+        if not ckpt_path.is_file():
+            raise FileNotFoundError(f"Missing HC18 EffB4 checkpoint: {ckpt_path}")
+        model = smp.Unet(encoder_name="efficientnet-b4", encoder_weights=None, in_channels=3, classes=1)
+        state = torch.load(ckpt_path, map_location="cpu", weights_only=True)
+        model.load_state_dict(state)
+        model.eval()
+        with torch.no_grad():
+            logits = model(x)
+            prob_sum += torch.sigmoid(logits)[0, 0].cpu().numpy()
+
+    prob_mean = prob_sum / 5.0
+    mask_384 = (prob_mean >= 0.5).astype(np.uint8)
+    mask_orig = cv2.resize(mask_384, (w0, h0), interpolation=cv2.INTER_NEAREST)
+    return mask_orig
+
+
+def _predict_nnunet_5fold_mask(
+    image_path: Path,
+    nnunet_dir: Path = NNUNET_BACKUP_DIR,
+    venv_python: Path = NNUNET_VENV_PYTHON,
+) -> np.ndarray:
+    """Run 5-fold nnU-Net v2 on CPU via .venv-nnunet subprocess and return binary mask."""
+    if not venv_python.is_file():
+        raise FileNotFoundError(f"Missing .venv-nnunet python: {venv_python}")
+    for req in ["dataset.json", "plans.json"] + [f"fold_{f}_checkpoint.pth" for f in range(5)]:
+        if not (nnunet_dir / req).is_file():
+            raise FileNotFoundError(f"Missing nnU-Net artifact: {nnunet_dir / req}")
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        out_npy = Path(tmpdir) / "nnunet_mask.npy"
+        script = f"""
+import shutil, tempfile
+from pathlib import Path
+import numpy as np
+from PIL import Image
+import torch
+from nnunetv2.inference.predict_from_raw_data import nnUNetPredictor
+
+backup_dir = Path({str(nnunet_dir)!r})
+with tempfile.TemporaryDirectory() as mtmp:
+    mdir = Path(mtmp)
+    shutil.copy2(backup_dir / "dataset.json", mdir / "dataset.json")
+    shutil.copy2(backup_dir / "plans.json", mdir / "plans.json")
+    for f in range(5):
+        fdir = mdir / f"fold_{{f}}"
+        fdir.mkdir()
+        shutil.copy2(backup_dir / f"fold_{{f}}_checkpoint.pth", fdir / "checkpoint_final.pth")
+    arr = np.array(Image.open({str(image_path)!r}).convert("L"), dtype=np.float32)[None, None, :, :]
+    predictor = nnUNetPredictor(
+        tile_step_size=0.5, use_gaussian=True, use_mirroring=True,
+        perform_everything_on_device=False, device=torch.device("cpu"),
+        verbose=False, verbose_preprocessing=False, allow_tqdm=False,
+    )
+    predictor.initialize_from_trained_model_folder(str(mdir), use_folds=(0, 1, 2, 3, 4), checkpoint_name="checkpoint_final.pth")
+    seg = predictor.predict_single_npy_array(arr, {{"spacing": [999.0, 1.0, 1.0]}}, None, None, False)
+    np.save({str(out_npy)!r}, (seg[0] > 0).astype(np.uint8))
+"""
+        proc = subprocess.run([str(venv_python), "-c", script], capture_output=True, text=True, check=False)
+        if proc.returncode != 0:
+            raise RuntimeError(f"nnU-Net subprocess failed: {proc.stderr[-500:]}")
+        return np.load(out_npy)
+
+
+def _ellipse_from_mask_measfix(mask: np.ndarray, pixel_size_mm: float, delta_r_mm: float = MEASFIX_DELTA_R_MM) -> dict[str, float]:
+    """Fit ellipse to binary mask and apply measfix semi-axis shrink."""
+    contours, _ = cv2.findContours((mask > 0).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    if not contours:
+        raise ValueError("No foreground contour found in predicted head mask.")
+    largest = max(contours, key=cv2.contourArea)
+    (cx_px, cy_px), (w_px, h_px), angle_deg = fit_ellipse_robust(largest)
+    semi_1 = (max(w_px, h_px) / 2.0) * pixel_size_mm
+    semi_2 = (min(w_px, h_px) / 2.0) * pixel_size_mm
+    a_mm = max(1e-3, semi_1 - delta_r_mm)
+    b_mm = max(1e-3, semi_2 - delta_r_mm)
+    if a_mm < b_mm:
+        a_mm, b_mm = b_mm, a_mm
+    return {
+        "center_x_mm": float(cx_px * pixel_size_mm),
+        "center_y_mm": float(cy_px * pixel_size_mm),
+        "semi_axes_a_mm": a_mm,
+        "semi_axes_b_mm": b_mm,
+        "angle_rad": float(math.radians(angle_deg)),
+        "hc_mm": ramanujan_hc(a_mm, b_mm),
+    }
+
+
+def predict_hc_blend(
+    image_path: str | Path,
+    mm_per_pixel: float,
+    nnunet_dir: Path = NNUNET_BACKUP_DIR,
+    effb4_dir: Path = EFFB4_BACKUP_DIR,
+    venv_python: Path = NNUNET_VENV_PYTHON,
+) -> dict[str, Any]:
+    """Predict HC (mm) and BPD (2*b_mm) using 5-fold nnU-Net + 5-fold EffB4 50/50 blend + measfix."""
+    if mm_per_pixel is None or float(mm_per_pixel) <= 0:
+        raise ValueError(f"mm_per_pixel must be > 0, got {mm_per_pixel}")
+    img_path = Path(image_path)
+    if not img_path.is_file():
+        raise FileNotFoundError(f"Head image not found: {img_path}")
+
+    img_gray = cv2.imread(str(img_path), cv2.IMREAD_GRAYSCALE)
+    if img_gray is None:
+        raise ValueError(f"Could not read head image: {img_path}")
+
+    mask_nn = _predict_nnunet_5fold_mask(img_path, nnunet_dir=nnunet_dir, venv_python=venv_python)
+    mask_eb = _predict_effb4_5fold_mask(img_gray, ckpt_dir=effb4_dir)
+
+    e_nn = _ellipse_from_mask_measfix(mask_nn, float(mm_per_pixel))
+    e_eb = _ellipse_from_mask_measfix(mask_eb, float(mm_per_pixel))
+
+    a_blend = (e_nn["semi_axes_a_mm"] + e_eb["semi_axes_a_mm"]) / 2.0
+    b_blend = (e_nn["semi_axes_b_mm"] + e_eb["semi_axes_b_mm"]) / 2.0
+    if a_blend < b_blend:
+        a_blend, b_blend = b_blend, a_blend
+    angle_blend = circular_mean_pi(e_nn["angle_rad"], e_eb["angle_rad"])
+    hc_mm = ramanujan_hc(a_blend, b_blend)
+
+    return {
+        "hc_mm": hc_mm,
+        "bpd_mm": 2.0 * b_blend,  # Minor axis diameter (2 * semi_axes_b_mm)
+        "semi_axes_a_mm": a_blend,
+        "semi_axes_b_mm": b_blend,
+        "angle_rad": angle_blend,
+        "nnunet_hc_mm": e_nn["hc_mm"],
+        "effb4_hc_mm": e_eb["hc_mm"],
+    }
