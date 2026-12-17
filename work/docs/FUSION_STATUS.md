@@ -32,19 +32,17 @@
 
 ---
 
-## 3. Open Design Question: Joining the Growth Feature to the Stillbirth Risk Model
+## 3. Chosen Design: Option 2 (Decoupled Log-Odds Update — Illustrative, Not Validated)
 
-Because the ultrasound cohorts (HC18, FP, UCL) and the CDC NVSS vital-statistics cohort ($N=532,392$) come from **disjoint patient populations**, we cannot train an end-to-end multimodal model on paired `(ultrasound, stillbirth)` rows. Two options exist to bridge the growth feature (`SGA` / $Z_{\text{growth}}$) to the tabular stillbirth risk model:
+> [!WARNING]
+> **illustrative, not validated**: the OR comes from a case-control study of birth weight at delivery (US 2006-2008), not ultrasound EFW; the tabular model already contains smoking and hypertension (double counting); no linked ultrasound-to-stillbirth cohort exists. Do not present the result as a clinical prediction.
 
-### Option 1: Train Tabular Risk Model with CDC Birth-Weight Proxy (`DBWT` -> $Z_{\text{growth}}$ / `SGA`) During Training, Swap in Ultrasound Hadlock EFW at Inference
-- **Mechanism**: During training on CDC $\le 2021$, compute `Z_growth` and `SGA` from delivered birth weight `DBWT` vs live-birth `gestational_percentiles.csv` (or train a weight-conditioned risk model); at inference, compute `EFW` from ultrasound biometrics and feed it into the same `Z_growth` / `SGA` feature slot.
-- **Pros**: Directly learns the empirical log-odds relationship between fetal growth restriction (`SGA`) and stillbirth across 402,282 real deliveries with zero synthetic assumptions.
-- **Cons**: **Domain / measurement shift** — `DBWT` is post-delivery scale weight (available only after birth, and for stillbirths may reflect post-mortem maceration/weight loss or delivery timing), whereas `EFW` is antepartum ultrasound estimation with ~8–10% measurement error; also risks **label leakage** if `DBWT` reflects delivery-event pathology rather than antepartum growth status.
+Because the ultrasound cohorts (HC18, FP, UCL) and the CDC NVSS vital-statistics cohort ($N=532,392$) come from **disjoint patient populations**, **Option 2** is implemented in [src/fetal/fusion/risk_update.py](file:///C:/fetal-github-clone/work/src/fetal/fusion/risk_update.py) (verified by [tests/test_risk_update.py](file:///C:/fetal-github-clone/work/tests/test_risk_update.py)):
+1. **Baseline Prior-Shift Calibration** ([src/fetal/clinical/eval.py](file:///C:/fetal-github-clone/work/src/fetal/clinical/eval.py)): Raw E4 XGBoost probabilities trained on the enriched CDC $\le 2021$ cohort (`pi_train = 132,604 / 402,282 = 0.329629`, odds `0.491712`) are rescaled to `TRUE_PREVALENCE = 0.005494` (odds `0.005524`, sampling ratio multiplier `~0.011235`) via `odds_corr = odds * (TRUE_PREVALENCE / (1 - TRUE_PREVALENCE)) / (pi_train / (1 - pi_train))`.
+2. **Log-Odds Update**: $\text{logit}(p_{\text{updated}}) = \text{logit}(p_{\text{baseline}}) + \ln(\text{OR})$ using fixed adjusted ORs from Bukowski et al., *PLoS Med* 2014 (`https://pmc.ncbi.nlm.nih.gov/articles/PMC3995658`, Hadlock norms): SGA `<10th` OR `4.27` (`3.27–5.59`), severe SGA `<5th` OR `5.44` (`4.03–7.33`, sensitivity), LGA `>90th` OR `2.90` (`1.92–4.37`), AGA `10th–90th` OR `1.0`.
+3. **Monte Carlo Uncertainty**: Jointly resamples EFW/Hadlock percentile draws (`propagate_efw_uncertainty` OOF residuals) and log-normal OR draws from the published 95% CIs, reporting `p_baseline`, `p_updated_median`, `p_updated_ci90`, `category_probabilities`, and `risk_ratio_median`.
 
-### Option 2: Two-Stage Decoupled Prior / Likelihood Ratio Calibration (Plan B / Bayesian Log-Odds Update)
-- **Mechanism**: Keep the tabular maternal risk model $P_{\text{tab}}(\text{Stillbirth} \mid X_{\text{maternal}})$ strictly free of `DBWT`, and apply a calibrated external obstetric likelihood ratio (or log-odds offset $\Delta_{\text{SGA}}$ derived from published SGA stillbirth relative risk adjusted for ultrasound EFW error) when `assess_fetal_growth` flags `below_p10` / $Z_{\text{growth}} < -1.28$.
-- **Pros**: Zero post-delivery `DBWT` leakage in the tabular model; modular, transparent, and explicitly accounts for ultrasound EFW uncertainty without conflating post-mortem `DBWT` with antepartum `EFW`.
-- **Cons**: Assumes conditional independence between maternal covariates in `P_tab` and the `SGA` likelihood ratio (may double-count risk factors like hypertension/diabetes that already drive both `P_tab` and `SGA`), and lacks paired validation data to tune the exact log-odds weight.
+**Why Option 2 over Option 1 (`DBWT` Proxy)**: Option 1 would inject post-delivery birth weight (`DBWT`, unavailable antepartum and subject to post-mortem maceration/delivery-timing leakage) into the tabular model, whereas Option 2 keeps the E4 tabular model strictly free of `DBWT` and explicitly propagates ultrasound EFW and OR uncertainty.
 
 ---
 
