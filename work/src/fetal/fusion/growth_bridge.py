@@ -86,6 +86,15 @@ def _classify_pct(pct: float) -> str:
     return "p10_to_p90"
 
 
+def _cdc_empirical_pct_approx(efw_g: float | np.ndarray, ref: dict[str, float]) -> float | np.ndarray:
+    """Crude 3-point piecewise-linear interpolation on CDC p10/p50/p90 (only 3 quantiles available)."""
+    upper = max(ref["p90"] * 1.5, float(np.max(efw_g)) + 1.0)
+    xp = [0.0, ref["p10"], ref["p50"], ref["p90"], upper]
+    fp = [0.0, 10.0, 50.0, 90.0, 100.0]
+    res = np.interp(efw_g, xp, fp)
+    return float(res) if np.ndim(efw_g) == 0 else res
+
+
 def assess_fetal_growth(
     hc_mm: float,
     ac_mm: float,
@@ -95,19 +104,26 @@ def assess_fetal_growth(
     percentiles_path: str | Path | None = None,
     ga_days: int = 0,
 ) -> dict[str, Any]:
-    """Compute Hadlock 4-parameter EFW (g) and CDC live-birth percentile band (default)."""
+    """Compute Hadlock 4-parameter EFW (g), Hadlock 1991 percentile/SGA (default), and CDC sensitivity."""
     week, exact_weeks = _validate_ga(ga_weeks, ga_days=ga_days)
 
     bpd_used = float(bpd_mm) if bpd_mm is not None else float(hc_mm) / 3.5
     efw_g = float(calculate_efw(hc_mm=hc_mm, bpd_mm=bpd_used, ac_mm=ac_mm, fl_mm=fl_mm))
+
+    had_pct, had_z = growth_percentile(efw_g, exact_weeks)
+    had_mean, had_sd = hadlock_reference_mean_sd(exact_weeks)
+    had_p10 = float(had_mean + norm.ppf(0.10) * had_sd)
+    had_p50 = float(had_mean)
+    had_p90 = float(had_mean + norm.ppf(0.90) * had_sd)
+    had_band = _classify_pct(float(had_pct))
 
     table = load_cdc_percentiles(str(percentiles_path) if percentiles_path is not None else None)
     if week not in table:
         raise KeyError(f"Gestational week {week} missing from CDC percentiles table")
     ref = table[week]
 
-    band = classify_percentile_band(efw_g, ref["p10"], ref["p90"])
-    z_score = (efw_g - ref["mean"]) / ref["std"] if ref["std"] > 0 else 0.0
+    cdc_band = classify_percentile_band(efw_g, ref["p10"], ref["p90"])
+    cdc_pct_approx = float(_cdc_empirical_pct_approx(efw_g, ref))
 
     return {
         "efw_g": efw_g,
@@ -115,12 +131,24 @@ def assess_fetal_growth(
         "ga_weeks": week,
         "ga_days": int(ga_days),
         "ga_exact_weeks": exact_weeks,
-        "band": band,
-        "sga": band == "below_p10",
-        "z_score": float(z_score),
-        "p10": ref["p10"],
-        "p50": ref["p50"],
-        "p90": ref["p90"],
+        "reference": "hadlock_1991",
+        "band": had_band,
+        "sga": bool(had_pct < 10.0),
+        "percentile": float(had_pct),
+        "z_score": float(had_z),
+        "p10": had_p10,
+        "p50": had_p50,
+        "p90": had_p90,
+        "sensitivity": {
+            "reference": "cdc_live_birth",
+            "band": cdc_band,
+            "sga": cdc_band == "below_p10",
+            "p10": ref["p10"],
+            "p50": ref["p50"],
+            "p90": ref["p90"],
+            "percentile_approx": cdc_pct_approx,
+            "percentile_note": "crude 3-point interpolation on p10/p50/p90 only (skewed live-birth data)",
+        },
     }
 
 
@@ -133,8 +161,8 @@ def compare_percentile_references(
     bpd_mm: float | None = None,
     percentiles_path: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Compare CDC live-birth bands vs Hadlock 1991 EFW regression percentiles."""
-    cdc = assess_fetal_growth(
+    """Compare Hadlock 1991 EFW regression percentiles (default) vs CDC live-birth sensitivity."""
+    res = assess_fetal_growth(
         hc_mm=hc_mm,
         ac_mm=ac_mm,
         fl_mm=fl_mm,
@@ -143,13 +171,15 @@ def compare_percentile_references(
         percentiles_path=percentiles_path,
         ga_days=ga_days,
     )
-    efw_g = cdc["efw_g"]
-    exact_weeks = cdc["ga_exact_weeks"]
-    week = cdc["ga_weeks"]
+    efw_g = res["efw_g"]
+    exact_weeks = res["ga_exact_weeks"]
+    week = res["ga_weeks"]
+    cdc = res["sensitivity"]
 
-    had_pct, had_z = growth_percentile(efw_g, exact_weeks)
+    had_pct = res["percentile"]
+    had_z = res["z_score"]
     had_mean, had_sd = hadlock_reference_mean_sd(exact_weeks)
-    cdc_pct = float(norm.cdf(cdc["z_score"]) * 100.0)
+    cdc_pct = cdc["percentile_approx"]
 
     table = load_cdc_percentiles(str(percentiles_path) if percentiles_path is not None else None)
     had_pct_m1 = growth_percentile(efw_g, max(20.0, exact_weeks - 1.0))[0]
@@ -167,8 +197,8 @@ def compare_percentile_references(
         "ga_exact_weeks": exact_weeks,
         "cdc_band": cdc["band"],
         "cdc_sga": cdc["sga"],
-        "cdc_z": cdc["z_score"],
-        "cdc_percentile_norm": cdc_pct,
+        "cdc_percentile_approx": cdc_pct,
+        "cdc_percentile_note": cdc["percentile_note"],
         "cdc_p10": cdc["p10"],
         "cdc_p50": cdc["p50"],
         "cdc_p90": cdc["p90"],
@@ -176,8 +206,8 @@ def compare_percentile_references(
         "hadlock_sd_g": float(had_sd),
         "hadlock_z": float(had_z),
         "hadlock_percentile": float(had_pct),
-        "hadlock_band": _classify_pct(float(had_pct)),
-        "hadlock_sga": bool(had_pct < 10.0),
+        "hadlock_band": res["band"],
+        "hadlock_sga": res["sga"],
         "percentile_diff_hadlock_minus_cdc": float(had_pct - cdc_pct),
         "ga_minus_1w_hadlock_pct": float(had_pct_m1),
         "ga_plus_1w_hadlock_pct": float(had_pct_p1),
@@ -268,8 +298,7 @@ def propagate_efw_uncertainty(
 
     table = load_cdc_percentiles(str(percentiles_path) if percentiles_path is not None else None)
     cdc_ref = table[week]
-    cdc_z_draws = (efw_draws - cdc_ref["mean"]) / cdc_ref["std"]
-    cdc_pct_draws = norm.cdf(cdc_z_draws) * 100.0
+    cdc_pct_draws = _cdc_empirical_pct_approx(efw_draws, cdc_ref)
 
     had_mean, had_sd = hadlock_reference_mean_sd(exact_weeks)
     had_z_draws = (efw_draws - had_mean) / had_sd

@@ -6,7 +6,8 @@
     "bpd_mm": 915
   },
   "n_draws": 10000,
-  "default_reference": "CDC live-birth bands (unchanged)",
+  "default_reference": "Hadlock 1991 regression (ln EFW = 0.578 + 0.332*GA - 0.00354*GA^2, SD 12.7%; comparison with the published table not independently verified); CDC live-birth bands retained as sensitivity",
+  "cdc_percentile_method": "crude 3-point piecewise-linear interpolation on p10/p50/p90 only (gestational_percentiles.csv lacks full quantile grid)",
   "vectors": [
     {
       "id": "V01_22w0d_AGA",
@@ -16,8 +17,8 @@
       "ga_exact_weeks": 22.0,
       "cdc_band": "p10_to_p90",
       "cdc_sga": false,
-      "cdc_z": -0.3381360819883199,
-      "cdc_percentile_norm": 36.76303203898898,
+      "cdc_percentile_approx": 40.079591225584025,
+      "cdc_percentile_note": "crude 3-point interpolation on p10/p50/p90 only (skewed live-birth data)",
       "cdc_p10": 375.6,
       "cdc_p50": 501.0,
       "cdc_p90": 719.5,
@@ -27,7 +28,7 @@
       "hadlock_percentile": 44.98975355957058,
       "hadlock_band": "p10_to_p90",
       "hadlock_sga": false,
-      "percentile_diff_hadlock_minus_cdc": 8.226721520581599,
+      "percentile_diff_hadlock_minus_cdc": 4.910162333986555,
       "ga_minus_1w_hadlock_pct": 91.92580446706118,
       "ga_plus_1w_hadlock_pct": 8.773336075770471,
       "ga_minus_1w_cdc_band": "p10_to_p90",
@@ -40,8 +41,8 @@
           519.699406781525
         ],
         "cdc_percentile_ci90": [
-          31.56116615457782,
-          43.35455337614836
+          26.883677782976964,
+          53.42323236275057
         ],
         "cdc_prob_sga": 0.0094,
         "hadlock_percentile_ci90": [
@@ -59,8 +60,8 @@
       "ga_exact_weeks": 25.428571428571427,
       "cdc_band": "p10_to_p90",
       "cdc_sga": false,
-      "cdc_z": -0.5631334490253775,
-      "cdc_percentile_norm": 28.66720080498467,
+      "cdc_percentile_approx": 23.37901972173075,
+      "cdc_percentile_note": "crude 3-point interpolation on p10/p50/p90 only (skewed live-birth data)",
       "cdc_p10": 535.5,
       "cdc_p50": 793.5,
       "cdc_p90": 2055.0,
@@ -70,7 +71,7 @@
       "hadlock_percentile": 2.1024801384031586,
       "hadlock_band": "below_p10",
       "hadlock_sga": true,
-      "percentile_diff_hadlock_minus_cdc": -26.56472066658151,
+      "percentile_diff_hadlock_minus_cdc": -21.27653958332759,
       "ga_minus_1w_hadlock_pct": 14.679217597807053,
       "ga_plus_1w_hadlock_pct": 0.22648079723469058,
       "ga_minus_1w_cdc_band": "p10_to_p90",
@@ -83,8 +84,8 @@
           684.4624373148039
         ],
         "cdc_percentile_ci90": [
-          25.793482700130944,
-          32.320442212981526
+          15.318590250484231,
+          33.094951521675014
         ],
         "cdc_prob_sga": 0.0221,
         "hadlock_percentile_ci90": [
@@ -102,8 +103,8 @@
       "ga_exact_weeks": 28.571428571428573,
       "cdc_band": "p10_to_p90",
       "cdc_sga": false,
-      "cdc_z": -0.33721190323657635,
-      "cdc_percentile_norm": 36.797858239328576,
+      "cdc_percentile_approx": 50.4360527523342,
+      "cdc_percentile_note": "crude 3-point interpolation on p10/p50/p90 only (skewed live-birth data)",
       "cdc_p10": 740.0,
       "cdc_p50": 1191.0,
       "cdc_p90": 3095.2,
@@ -113,7 +114,7 @@
       "hadlock_percentile": 28.695478216392935,
       "hadlock_band": "p10_to_p90",
       "hadlock_sga": false,
-      "percentile_diff_hadlock_minus_cdc": -8.102380022935641,
+      "percentile_diff_hadlock_minus_cdc": -21.740574535941263,
       "ga_minus_1w_hadlock_pct": 68.43550478602694,
       "ga_plus_1w_hadlock_pct": 7.649857562246027,
       "ga_minus_1w_cdc_band": "p10_to_p90",
@@ -126,8 +127,8 @@
           1317.5733495093486
         ],
         "cdc_percentile_ci90": [
-          32.93405073440482,
-          41.6596358624604
+          44.092942573611765,
+          52.65882469298075
         ],
         "cdc_prob_sga": 0.0001,
         "hadlock_percentile_ci90": [
@@ -145,8 +146,8 @@
       "ga_exact_weeks": 30.0,
       "cdc_band": "p10_to_p90",
       "cdc_sga": false,
-      "cdc_z": -0.6225848602324296,
-      "cdc_percentile_norm": 26.67786813494104,
+      "cdc_percentile_approx": 33.76954047660965,
+      "cdc_percentile_note": "crude 3-point interpolation on p10/p50/p90 only (skewed live-birth data)",
       "cdc_p10": 1091.0,
       "cdc_p50": 1616.0,
       "cdc_p90": 3240.0,
@@ -156,7 +157,7 @@
       "hadlock_percentile": 21.49245830218842,
       "hadlock_band": "p10_to_p90",
       "hadlock_sga": false,
-      "percentile_diff_hadlock_minus_cdc": -5.185409832752619,
+      "percentile_diff_hadlock_minus_cdc": -12.277082174421228,
       "ga_minus_1w_hadlock_pct": 55.52477654032598,
       "ga_plus_1w_hadlock_pct": 5.870196200982113,
       "ga_minus_1w_cdc_band": "p10_to_p90",
@@ -169,8 +170,8 @@
           1522.3319026507322
         ],
         "cdc_percentile_ci90": [
-          22.937179607864675,
-          31.61581859258748
+          26.302651539297248,
+          42.86338305910341
         ],
         "cdc_prob_sga": 0.0022,
         "hadlock_percentile_ci90": [
@@ -188,8 +189,8 @@
       "ga_exact_weeks": 32.285714285714285,
       "cdc_band": "below_p10",
       "cdc_sga": true,
-      "cdc_z": -1.066409949562297,
-      "cdc_percentile_norm": 14.31191829854166,
+      "cdc_percentile_approx": 9.79843553318372,
+      "cdc_percentile_note": "crude 3-point interpolation on p10/p50/p90 only (skewed live-birth data)",
       "cdc_p10": 1442.0,
       "cdc_p50": 1984.0,
       "cdc_p90": 3345.0,
@@ -199,7 +200,7 @@
       "hadlock_percentile": 0.9528448718426112,
       "hadlock_band": "below_p10",
       "hadlock_sga": true,
-      "percentile_diff_hadlock_minus_cdc": -13.359073426699048,
+      "percentile_diff_hadlock_minus_cdc": -8.84559066134111,
       "ga_minus_1w_hadlock_pct": 4.269817106029313,
       "ga_plus_1w_hadlock_pct": 0.20522788890447244,
       "ga_minus_1w_cdc_band": "p10_to_p90",
@@ -212,8 +213,8 @@
           1531.017420527637
         ],
         "cdc_percentile_ci90": [
-          11.489554876322924,
-          18.274860340819657
+          9.11639326982619,
+          16.569551330452907
         ],
         "cdc_prob_sga": 0.7096,
         "hadlock_percentile_ci90": [
@@ -231,8 +232,8 @@
       "ga_exact_weeks": 34.714285714285715,
       "cdc_band": "p10_to_p90",
       "cdc_sga": false,
-      "cdc_z": -0.2004039780384755,
-      "cdc_percentile_norm": 42.05823242862978,
+      "cdc_percentile_approx": 48.26187896341885,
+      "cdc_percentile_note": "crude 3-point interpolation on p10/p50/p90 only (skewed live-birth data)",
       "cdc_p10": 1800.0,
       "cdc_p50": 2410.0,
       "cdc_p90": 3370.0,
@@ -242,7 +243,7 @@
       "hadlock_percentile": 32.10700600430886,
       "hadlock_band": "p10_to_p90",
       "hadlock_sga": false,
-      "percentile_diff_hadlock_minus_cdc": -9.951226424320922,
+      "percentile_diff_hadlock_minus_cdc": -16.154872959109994,
       "ga_minus_1w_hadlock_pct": 59.13951317738372,
       "ga_plus_1w_hadlock_pct": 14.624189990036879,
       "ga_minus_1w_cdc_band": "p10_to_p90",
@@ -255,8 +256,8 @@
           2550.525752821383
         ],
         "cdc_percentile_ci90": [
-          33.512606526587945,
-          52.92994356605496
+          39.24891418069765,
+          55.855239700890955
         ],
         "cdc_prob_sga": 0.0004,
         "hadlock_percentile_ci90": [
@@ -274,8 +275,8 @@
       "ga_exact_weeks": 36.142857142857146,
       "cdc_band": "p10_to_p90",
       "cdc_sga": false,
-      "cdc_z": 1.1520432915083458,
-      "cdc_percentile_norm": 87.53483579061884,
+      "cdc_percentile_approx": 86.33991154335207,
+      "cdc_percentile_note": "crude 3-point interpolation on p10/p50/p90 only (skewed live-birth data)",
       "cdc_p10": 2245.3,
       "cdc_p50": 2860.0,
       "cdc_p90": 3545.0,
@@ -285,7 +286,7 @@
       "hadlock_percentile": 96.12979129292336,
       "hadlock_band": "above_p90",
       "hadlock_sga": false,
-      "percentile_diff_hadlock_minus_cdc": 8.594955502304515,
+      "percentile_diff_hadlock_minus_cdc": 9.789879749571284,
       "ga_minus_1w_hadlock_pct": 99.48436716250023,
       "ga_plus_1w_hadlock_pct": 86.24013460861084,
       "ga_minus_1w_cdc_band": "p10_to_p90",
@@ -298,8 +299,8 @@
           3693.818335356997
         ],
         "cdc_percentile_ci90": [
-          79.5951299465822,
-          94.03174014244497
+          76.44522452371359,
+          90.83959568607615
         ],
         "cdc_prob_sga": 0.0,
         "hadlock_percentile_ci90": [
@@ -317,8 +318,8 @@
       "ga_exact_weeks": 37.0,
       "cdc_band": "below_p10",
       "cdc_sga": true,
-      "cdc_z": -3.4100429010002036,
-      "cdc_percentile_norm": 0.03247633074210626,
+      "cdc_percentile_approx": 5.689275015229122,
+      "cdc_percentile_note": "crude 3-point interpolation on p10/p50/p90 only (skewed live-birth data)",
       "cdc_p10": 2466.0,
       "cdc_p50": 3033.0,
       "cdc_p90": 3665.6,
@@ -328,7 +329,7 @@
       "hadlock_percentile": 0.0011893178432926244,
       "hadlock_band": "below_p10",
       "hadlock_sga": true,
-      "percentile_diff_hadlock_minus_cdc": -0.03128701289881364,
+      "percentile_diff_hadlock_minus_cdc": -5.68808569738583,
       "ga_minus_1w_hadlock_pct": 0.003948974385111375,
       "ga_plus_1w_hadlock_pct": 0.00040842566747890724,
       "ga_minus_1w_cdc_band": "below_p10",
@@ -341,8 +342,8 @@
           1522.3319026507322
         ],
         "cdc_percentile_ci90": [
-          0.0151710843355694,
-          0.07790420977023874
+          5.291858481156838,
+          6.1732842767669585
         ],
         "cdc_prob_sga": 1.0,
         "hadlock_percentile_ci90": [
@@ -360,8 +361,8 @@
       "ga_exact_weeks": 38.57142857142857,
       "cdc_band": "p10_to_p90",
       "cdc_sga": false,
-      "cdc_z": 0.09087402330944494,
-      "cdc_percentile_norm": 53.62036544169445,
+      "cdc_percentile_approx": 53.621829335571945,
+      "cdc_percentile_note": "crude 3-point interpolation on p10/p50/p90 only (skewed live-birth data)",
       "cdc_p10": 2680.0,
       "cdc_p50": 3232.0,
       "cdc_p90": 3827.0,
@@ -371,7 +372,7 @@
       "hadlock_percentile": 43.90445180433522,
       "hadlock_band": "p10_to_p90",
       "hadlock_sga": false,
-      "percentile_diff_hadlock_minus_cdc": -9.715913637359236,
+      "percentile_diff_hadlock_minus_cdc": -9.717377531236728,
       "ga_minus_1w_hadlock_pct": 63.464062693045996,
       "ga_plus_1w_hadlock_pct": 28.457806699670147,
       "ga_minus_1w_cdc_band": "p10_to_p90",
@@ -384,8 +385,8 @@
           3486.757729719069
         ],
         "cdc_percentile_ci90": [
-          39.63952801816495,
-          70.0479424328979
+          42.06986276903415,
+          67.12657006514752
         ],
         "cdc_prob_sga": 0.0006,
         "hadlock_percentile_ci90": [
@@ -403,8 +404,8 @@
       "ga_exact_weeks": 40.42857142857143,
       "cdc_band": "above_p90",
       "cdc_sga": false,
-      "cdc_z": 1.6581587183315123,
-      "cdc_percentile_norm": 95.13572826668548,
+      "cdc_percentile_approx": 90.86262489044681,
+      "cdc_percentile_note": "crude 3-point interpolation on p10/p50/p90 only (skewed live-birth data)",
       "cdc_p10": 2945.0,
       "cdc_p50": 3459.0,
       "cdc_p90": 4030.0,
@@ -414,7 +415,7 @@
       "hadlock_percentile": 86.18163497546311,
       "hadlock_band": "p10_to_p90",
       "hadlock_sga": false,
-      "percentile_diff_hadlock_minus_cdc": -8.954093291222364,
+      "percentile_diff_hadlock_minus_cdc": -4.680989914983698,
       "ga_minus_1w_hadlock_pct": 93.84019040442097,
       "ga_plus_1w_hadlock_pct": 76.36046225808248,
       "ga_minus_1w_cdc_band": "above_p90",
@@ -427,8 +428,8 @@
           4433.118859501438
         ],
         "cdc_percentile_ci90": [
-          89.45706618926025,
-          98.53231463302606
+          89.6187063871691,
+          92.00058987345626
         ],
         "cdc_prob_sga": 0.0,
         "hadlock_percentile_ci90": [
