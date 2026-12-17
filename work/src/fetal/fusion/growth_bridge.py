@@ -262,7 +262,7 @@ def load_empirical_residuals(results_root: str | Path | None = None) -> dict[str
     }
 
 
-def propagate_efw_uncertainty(
+def _sample_efw_and_percentiles(
     hc_mm: float,
     ac_mm: float,
     fl_mm: float,
@@ -274,7 +274,7 @@ def propagate_efw_uncertainty(
     residuals: dict[str, np.ndarray] | None = None,
     percentiles_path: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Monte Carlo EFW uncertainty propagation by resampling measured OOF residuals."""
+    """Sample EFW, CDC approx percentiles, and Hadlock 1991 percentiles via OOF residual resampling."""
     week, exact_weeks = _validate_ga(ga_weeks, ga_days=ga_days)
     res = residuals if residuals is not None else load_empirical_residuals()
     rng = np.random.RandomState(seed)
@@ -293,8 +293,6 @@ def propagate_efw_uncertainty(
     bpd_d = np.clip(bpd_base - e_bpd, 15.0, 150.0)
 
     efw_draws = calculate_efw(hc_d, bpd_d, ac_d, fl_d)
-    efw_med = float(np.median(efw_draws))
-    efw_ci90 = [float(np.percentile(efw_draws, 5.0)), float(np.percentile(efw_draws, 95.0))]
 
     table = load_cdc_percentiles(str(percentiles_path) if percentiles_path is not None else None)
     cdc_ref = table[week]
@@ -303,6 +301,47 @@ def propagate_efw_uncertainty(
     had_mean, had_sd = hadlock_reference_mean_sd(exact_weeks)
     had_z_draws = (efw_draws - had_mean) / had_sd
     had_pct_draws = norm.cdf(had_z_draws) * 100.0
+
+    return {
+        "efw_draws": efw_draws,
+        "cdc_ref": cdc_ref,
+        "cdc_pct_draws": cdc_pct_draws,
+        "had_pct_draws": had_pct_draws,
+    }
+
+
+def propagate_efw_uncertainty(
+    hc_mm: float,
+    ac_mm: float,
+    fl_mm: float,
+    ga_weeks: int,
+    ga_days: int = 0,
+    bpd_mm: float | None = None,
+    n_draws: int = 10000,
+    seed: int = 42,
+    residuals: dict[str, np.ndarray] | None = None,
+    percentiles_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Monte Carlo EFW uncertainty propagation by resampling measured OOF residuals."""
+    sampled = _sample_efw_and_percentiles(
+        hc_mm=hc_mm,
+        ac_mm=ac_mm,
+        fl_mm=fl_mm,
+        ga_weeks=ga_weeks,
+        ga_days=ga_days,
+        bpd_mm=bpd_mm,
+        n_draws=n_draws,
+        seed=seed,
+        residuals=residuals,
+        percentiles_path=percentiles_path,
+    )
+    efw_draws = sampled["efw_draws"]
+    cdc_ref = sampled["cdc_ref"]
+    cdc_pct_draws = sampled["cdc_pct_draws"]
+    had_pct_draws = sampled["had_pct_draws"]
+
+    efw_med = float(np.median(efw_draws))
+    efw_ci90 = [float(np.percentile(efw_draws, 5.0)), float(np.percentile(efw_draws, 95.0))]
 
     return {
         "n_draws": int(n_draws),
