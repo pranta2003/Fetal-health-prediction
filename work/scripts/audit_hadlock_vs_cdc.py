@@ -67,7 +67,8 @@ def main():
     payload = {
         "residual_counts": {k: int(len(v)) for k, v in res.items()},
         "n_draws": 10000,
-        "default_reference": "CDC live-birth bands (unchanged)",
+        "default_reference": "Hadlock 1991 regression (ln EFW = 0.578 + 0.332*GA - 0.00354*GA^2, SD 12.7%; comparison with the published table not independently verified); CDC live-birth bands retained as sensitivity",
+        "cdc_percentile_method": "crude 3-point piecewise-linear interpolation on p10/p50/p90 only (gestational_percentiles.csv lacks full quantile grid)",
         "vectors": rows,
     }
     (out_dir / "hadlock_vs_cdc_audit.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
@@ -76,16 +77,16 @@ def main():
         "# Hadlock 1991 vs CDC Live-Birth Percentiles + MC Uncertainty (10 Vectors)",
         "",
         f"Residuals resampled (`n_draws=10,000`, seed `42`): HC `n={len(res['hc_mm'])}`, AC `n={len(res['ac_mm'])}`, FL `n={len(res['fl_mm'])}`, BPD `n={len(res['bpd_mm'])}`.",
-        "Default in `assess_fetal_growth()` remains **CDC live-birth bands**.",
+        "Default in `assess_fetal_growth()` implements the Hadlock 1991 regression (`ln EFW = 0.578 + 0.332*GA - 0.00354*GA^2`, SD 12.7%; comparison with the published table not independently verified); CDC live-birth bands are secondary `sensitivity` (crude 3-point `p10/p50/p90` interpolation).",
         "",
-        "| Vector | GA | EFW med [90% CI] (g) | CDC Band (norm pct) | Hadlock91 Pct [90% CI] | Diff (Had-CDC) | P(SGA) CDC / Had | +-1w Hadlock Pct |",
+        "| Vector | GA | EFW med [90% CI] (g) | CDC Band (crude 3-pt pct) | Hadlock91 Pct [90% CI] | Diff (Had-CDC) | P(SGA) CDC / Had | +-1w Hadlock Pct |",
         "|:---|:---|:---|:---|:---|---:|:---|:---|",
     ]
     for r in rows:
         mc = r["mc"]
         ga_str = f"{r['ga_weeks']}w+{r['ga_days']}d"
         efw_str = f"{mc['efw_median_g']:.0f} [{mc['efw_ci90_g'][0]:.0f}, {mc['efw_ci90_g'][1]:.0f}]"
-        cdc_str = f"{r['cdc_band']} ({r['cdc_percentile_norm']:.1f}%)"
+        cdc_str = f"{r['cdc_band']} ({r['cdc_percentile_approx']:.1f}%)"
         had_str = f"{r['hadlock_percentile']:.1f}% [{mc['hadlock_percentile_ci90'][0]:.1f}, {mc['hadlock_percentile_ci90'][1]:.1f}]"
         sga_str = f"{mc['cdc_prob_sga']:.3f} / {mc['hadlock_prob_sga']:.3f}"
         ga_sens = f"{r['ga_minus_1w_hadlock_pct']:.1f}% / {r['ga_plus_1w_hadlock_pct']:.1f}%"
