@@ -113,8 +113,12 @@ def run_pipeline(
         "hadlock_percentile": float(growth["percentile"]),
         "sga": bool(growth["sga"]),
         "baseline_risk": float(risk["p_baseline"]),
+        "updated_risk_mean": float(risk["p_updated_mean"]),
         "updated_risk_median": float(risk["p_updated_median"]),
         "updated_risk_ci90": list(risk["p_updated_ci90"]),
+        "risk_if_sga": float(risk["risk_if_sga"]),
+        "risk_if_aga": float(risk["risk_if_aga"]),
+        "risk_if_lga": float(risk["risk_if_lga"]),
         "risk_ratio_median": float(risk["risk_ratio_median"]),
         "category_probabilities": dict(risk["category_probabilities"]),
     }

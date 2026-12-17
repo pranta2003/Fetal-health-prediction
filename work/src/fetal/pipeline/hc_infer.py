@@ -17,10 +17,12 @@ from typing import Any
 
 import cv2
 import numpy as np
-import segmentation_models_pytorch as smp
+from PIL import Image
 import torch
 
 from fetal.eval.ellipse_fitting import fit_ellipse_robust
+from fetal.eval.hc18_eval import fit_submission_ellipse, predict_native_prob
+from fetal.models.hc18_unet import build_segmentation_model
 
 NNUNET_BACKUP_DIR = Path(r"E:\fetal_backup\hc18_nnunet")
 EFFB4_BACKUP_DIR = Path(r"E:\fetal_backup\hc18_effb4")
@@ -40,33 +42,39 @@ def circular_mean_pi(theta1: float, theta2: float) -> float:
     return float(math.atan2(s, c) / 2.0)
 
 
-def _predict_effb4_5fold_mask(img_gray: np.ndarray, ckpt_dir: Path = EFFB4_BACKUP_DIR) -> np.ndarray:
-    """Run 5-fold EfficientNet-B4 (384x384, 3-ch ImageNet-norm) and return binary mask at original size."""
-    h0, w0 = img_gray.shape[:2]
-    resized = cv2.resize(img_gray, (384, 384), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
-    rgb = np.stack([resized, resized, resized], axis=-1)
-    mean = np.array([0.485, 0.456, 0.406], dtype=np.float32)
-    std = np.array([0.229, 0.224, 0.225], dtype=np.float32)
-    normed = ((rgb - mean) / std).transpose(2, 0, 1)
-    x = torch.from_numpy(normed[None, :, :, :])  # (1, 3, 384, 384)
-
-    prob_sum = np.zeros((384, 384), dtype=np.float32)
-    for fold in range(1, 6):
-        ckpt_path = ckpt_dir / f"hc18_seg_fold{fold}_eff_b4_384.pt"
-        if not ckpt_path.is_file():
-            raise FileNotFoundError(f"Missing HC18 EffB4 checkpoint: {ckpt_path}")
-        model = smp.Unet(encoder_name="efficientnet-b4", encoder_weights=None, in_channels=3, classes=1)
-        state = torch.load(ckpt_path, map_location="cpu", weights_only=True)
-        model.load_state_dict(state)
-        model.eval()
-        with torch.no_grad():
-            logits = model(x)
-            prob_sum += torch.sigmoid(logits)[0, 0].cpu().numpy()
-
-    prob_mean = prob_sum / 5.0
-    mask_384 = (prob_mean >= 0.5).astype(np.uint8)
-    mask_orig = cv2.resize(mask_384, (w0, h0), interpolation=cv2.INTER_NEAREST)
-    return mask_orig
+def _predict_effb4_5fold_ellipse(
+    image_path: Path,
+    pixel_size_mm: float,
+    ckpt_dir: Path = EFFB4_BACKUP_DIR,
+    delta_r_mm: float = MEASFIX_DELTA_R_MM,
+) -> dict[str, float]:
+    """Run 5-fold EffB4 using exact original hc18_eval (predict_native_prob + fit_submission_ellipse) + measfix."""
+    dev = torch.device("cpu")
+    with Image.open(image_path) as img:
+        img_rgb = img.convert("RGB")
+        probs = []
+        for fold in range(1, 6):
+            ckpt_path = ckpt_dir / f"hc18_seg_fold{fold}_eff_b4_384.pt"
+            if not ckpt_path.is_file():
+                raise FileNotFoundError(f"Missing HC18 EffB4 checkpoint: {ckpt_path}")
+            model = build_segmentation_model(encoder_name="efficientnet-b4", encoder_weights=None, classes=1).to(dev)
+            model.load_state_dict(torch.load(str(ckpt_path), map_location=dev, weights_only=True))
+            model.eval()
+            probs.append(predict_native_prob(model, img_rgb, target_size=384, device=dev))
+    avg_prob = np.mean(probs, axis=0)
+    ell = fit_submission_ellipse(avg_prob, pixel_size=pixel_size_mm, filename=image_path.name)
+    a_mm = max(1e-3, float(ell["semi_axes_a_mm"]) - delta_r_mm)
+    b_mm = max(1e-3, float(ell["semi_axes_b_mm"]) - delta_r_mm)
+    if a_mm < b_mm:
+        a_mm, b_mm = b_mm, a_mm
+    return {
+        "center_x_mm": float(ell["center_x_mm"]),
+        "center_y_mm": float(ell["center_y_mm"]),
+        "semi_axes_a_mm": a_mm,
+        "semi_axes_b_mm": b_mm,
+        "angle_rad": float(ell["angle_rad"]),
+        "hc_mm": ramanujan_hc(a_mm, b_mm),
+    }
 
 
 def _predict_nnunet_5fold_mask(
@@ -158,10 +166,8 @@ def predict_hc_blend(
         raise ValueError(f"Could not read head image: {img_path}")
 
     mask_nn = _predict_nnunet_5fold_mask(img_path, nnunet_dir=nnunet_dir, venv_python=venv_python)
-    mask_eb = _predict_effb4_5fold_mask(img_gray, ckpt_dir=effb4_dir)
-
     e_nn = _ellipse_from_mask_measfix(mask_nn, float(mm_per_pixel))
-    e_eb = _ellipse_from_mask_measfix(mask_eb, float(mm_per_pixel))
+    e_eb = _predict_effb4_5fold_ellipse(img_path, float(mm_per_pixel), ckpt_dir=effb4_dir)
 
     a_blend = (e_nn["semi_axes_a_mm"] + e_eb["semi_axes_a_mm"]) / 2.0
     b_blend = (e_nn["semi_axes_b_mm"] + e_eb["semi_axes_b_mm"]) / 2.0

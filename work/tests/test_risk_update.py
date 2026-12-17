@@ -118,4 +118,6 @@ def test_monotonic_in_or_and_interval_ordering_and_sum_to_1():
     cats = res["category_probabilities"]
     assert sum(cats.values()) == pytest.approx(1.0, abs=1e-12)
     assert res["p_updated_ci90"][0] <= res["p_updated_median"] <= res["p_updated_ci90"][1]
+    assert 0.0 < res["risk_if_aga"] < res["risk_if_lga"] < res["risk_if_sga"] < 1.0
+    assert res["p_updated_ci90"][0] <= res["p_updated_mean"] <= 1.0
     assert res["severe_sga_sensitivity"]["p_updated_ci90"][0] <= res["severe_sga_sensitivity"]["p_updated_median"] <= res["severe_sga_sensitivity"]["p_updated_ci90"][1]

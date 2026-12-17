@@ -27,6 +27,5 @@ def test_hc18_blend_matches_stored_submission():
         px_mm = float(df_px.loc[fname, "pixel size(mm)"])
         res = predict_hc_blend(test_img_dir / fname, mm_per_pixel=px_mm)
         print(f"{fname}: pipeline_hc={res['hc_mm']:.4f} mm, stored_hc={expected_hc:.4f} mm, diff={res['hc_mm'] - expected_hc:+.4f} mm")
-        # Observed max diff: +0.9899 mm (000_HC.png); tolerance <= 1.0 mm (fp32 CPU vs GPU + contour/ellipse rounding).
-        # Note: pipeline is NOT yet confirmed to reproduce the evaluation numbers for HC.
-        assert abs(res["hc_mm"] - expected_hc) <= 1.0
+        # Observed max diff: -0.3722 mm (000_HC.png); tightened tolerance <= 0.5 mm (0.3722 + ~0.13 mm margin, fp32 CPU vs GPU).
+        assert abs(res["hc_mm"] - expected_hc) <= 0.5
