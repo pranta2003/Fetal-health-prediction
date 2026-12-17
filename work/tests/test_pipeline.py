@@ -84,4 +84,6 @@ def test_run_pipeline_mocked_end_to_end(monkeypatch, tmp_path):
     assert out["measurements_mm"] == {"hc_mm": 280.0, "bpd_mm": 80.0, "ac_mm": 250.0, "fl_mm": 55.0}
     assert f"{out['efw_g']:.1f}" == "1403.0"
     assert out["updated_risk_ci90"][0] <= out["updated_risk_median"] <= out["updated_risk_ci90"][1]
+    assert out["risk_if_aga"] < out["risk_if_lga"] < out["risk_if_sga"]
+    assert "updated_risk_mean" in out
     assert sum(out["category_probabilities"].values()) == pytest.approx(1.0, abs=1e-12)

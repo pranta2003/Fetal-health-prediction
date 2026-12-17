@@ -184,6 +184,7 @@ def compute_fusion_risk_update(
     or_draws_sev = np.where(is_sev_sga, or_sev, or_draws)
     p_upd_sev_draws = expit(base_logit + np.log(or_draws_sev))
 
+    p_upd_mean = float(np.mean(p_upd_draws))
     p_upd_med = float(np.median(p_upd_draws))
     p_upd_ci90 = [float(np.percentile(p_upd_draws, 5.0)), float(np.percentile(p_upd_draws, 95.0))]
 
@@ -204,8 +205,12 @@ def compute_fusion_risk_update(
             "aga_10_90": float(np.mean(is_aga)),
             "lga_gt90": float(np.mean(is_lga)),
         },
+        "p_updated_mean": p_upd_mean,
         "p_updated_median": p_upd_med,
         "p_updated_ci90": p_upd_ci90,
+        "risk_if_sga": log_odds_update(p_baseline, GROWTH_CATEGORY_ORS["sga_lt10"]["or"]),
+        "risk_if_aga": log_odds_update(p_baseline, GROWTH_CATEGORY_ORS["aga_10_90"]["or"]),
+        "risk_if_lga": log_odds_update(p_baseline, GROWTH_CATEGORY_ORS["lga_gt90"]["or"]),
         "risk_ratio_median": float(p_upd_med / p_baseline),
         "risk_ratio_ci90": [float(p_upd_ci90[0] / p_baseline), float(p_upd_ci90[1] / p_baseline)],
         "severe_sga_sensitivity": {
