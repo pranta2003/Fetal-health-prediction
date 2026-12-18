@@ -47,6 +47,7 @@ def predict_ac(
     inpaint: bool = True,
     models: list | None = None,
     device: str | None = None,
+    agg: str = "mean",
 ) -> dict:
     """Predict AC, TAD, and APAD biometry in millimeters for a single ultrasound image.
 
@@ -114,14 +115,16 @@ def predict_ac(
     if models is None:
         models = load_ensemble_models(ckpt_paths, device=device)
 
-    # 4. Predict with flip-TTA and median ensemble
+    # 4. Predict with flip-TTA and mean/median landmark ensemble
+    if agg not in {"mean", "median"}:
+        raise ValueError(f"agg must be 'mean' or 'median', got {agg!r}")
     preds = [predict_batch(m, tensor_x, tta=flip_tta, device=device) for m in models]
     if len(models) == 1:
         pred = preds[0]
     else:
         ref = preds[0]
         stack = torch.stack([ref] + [match(p, ref)[0] for p in preds[1:]])
-        pred = stack.median(0).values
+        pred = stack.mean(0) if agg == "mean" else stack.median(0).values
 
     # 5. Measure lengths and Ramanujan ellipse circumference
     tp, ap = lengths_mm(pred, mmpp_tensor)

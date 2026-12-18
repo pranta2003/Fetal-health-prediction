@@ -125,16 +125,18 @@ Fetal Abdominal Structures Segmentation Dataset (artery, liver, stomach, vein). 
 | `src/fetal/clinical/model.py` | The XGBoost model |
 | `src/fetal/clinical/eval.py` | AUC, confidence interval, prevalence correction, feature importance |
 | `src/fetal/clinical/audit.py` | The 14 audit rows that prove where the old 0.97 came from |
+| `src/fetal/clinical/shap_e4.py` | TreeExplainer SHAP utilities (`explain_case`) and readable E4 feature labels |
 | `scripts/07_audit_clinical.py` | The button that runs the audit |
 | `scripts/18_bench_stream3.py` | Benchmarks XGBoost against Logistic Regression, Random Forest, and LightGBM |
 | `scripts/53_make_stream3_modern_kernel.py` | Generates modern Optuna tuning kernel for CatBoost, LightGBM, and XGBoost on Kaggle CPU |
 | `scripts/62_train_stream3_modern.py` | Trains and evaluates modern tuned clinical models (LightGBM, XGBoost, CatBoost, Calibrated Blend) on 2022+ cohort |
 | `scripts/derive_cdc_prevalence.py` | Derives CDC NVSS 2022-2023 >=20w stillbirth prevalence (`0.005494`) and audits `constants.py` |
 | `scripts/run_tabular_e4_campaign.py` | Runs 30-trial E4 (+ E1) tuning campaign (XGBoost, LightGBM, CatBoost, blend, isotonic calibration) |
+| `scripts/make_shap_e4.py` | Generates global SHAP beeswarm and bar plots on 5,000 >=2022 test rows (`docs/figures/`) |
 | `scripts/export_tabular_e4.py` | Exports E4 XGBoost pipeline + preprocessing metadata to `E:\fetal_backup\tabular_e4` |
 | `notebooks/S3_clinical_audit.ipynb` | The same audit as a notebook |
 | `notebooks/benchmarks/stream3_bench.ipynb` | Executed notebook comparing Stream 3 tabular risk models and reproducing XGBoost |
-| `tests/test_clinical_*.py`, `tests/test_stream3_*.py`, `tests/test_cdc_prevalence.py`, `tests/test_tabular_e4_campaign.py` | Tests, including the guard against forbidden features, prevalence constant, E4 campaign, and row consistency |
+| `tests/test_clinical_*.py`, `tests/test_stream3_*.py`, `tests/test_cdc_prevalence.py`, `tests/test_tabular_e4_campaign.py`, `tests/test_shap_e4.py` | Tests, including the guard against forbidden features, prevalence constant, E4 campaign, SHAP additivity, and row consistency |
 | Results | `docs/results/stream3_bench/` | Stream 3 benchmark comparison metrics and markdown table |
 
 ## WEIGHT FORMULA (Hadlock) & GROWTH BRIDGE

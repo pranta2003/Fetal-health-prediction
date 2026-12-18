@@ -22,7 +22,10 @@
    - **Caveats**: (1) Bukowski et al. applied Hadlock norms to birth weight at delivery rather than antepartum ultrasound EFW (ultrasound EFW measurement error will attenuate the association); (2) the Stage-2 tabular E4 model already includes smoking (`CIG_REC`) and hypertension (`RF_GHYPE`, `RF_EHYPE`), risking double counting; (3) no linked `(ultrasound, stillbirth)` cohort exists locally to validate the combined risk.
    - Verified in [tests/test_growth_bridge.py](file:///C:/fetal-github-clone/work/tests/test_growth_bridge.py) (including the 1403.0 g Hadlock vector and boundary weeks 20 and 42).
 5. **End-to-End Pipeline (`src/fetal/pipeline/run_pipeline.py`)**:
-   - Observed regression differences vs stored predictions (fp32 CPU vs GPU): **HC** up to `0.37 mm` (`<= 0.5 mm` tightened tolerance using `hc18_eval` `predict_native_prob` + `fit_submission_ellipse`), **AC** up to `2.32 mm` (`<= 2.5 mm` tolerance; `predict_ac()` uses `median` landmark aggregation whereas `ensemble_test_predictions.csv` used `eval_ensemble(..., agg="mean")`, which matches `E:\fetal_backup\ac_final` within `0.032 mm`), **FL** up to `0.15 mm` (`<= 0.5 mm` tolerance).
+   - Observed regression differences vs stored predictions (fp32 CPU vs GPU): **HC** up to `0.37 mm` (`<= 0.5 mm` tightened tolerance using `hc18_eval` `predict_native_prob` + `fit_submission_ellipse`), **AC** up to `0.032 mm` (`<= 0.1 mm` tightened tolerance after switching `ac_infer.py:predict_ac()` default to `agg="mean"`, matching `05_train_ensemble.py:109` `4.4693 mm` / `NME 0.0751`), **FL** up to `0.15 mm` (`<= 0.5 mm` tolerance).
+6. **Tabular E4 SHAP (`src/fetal/clinical/shap_e4.py`, `scripts/make_shap_e4.py`)**:
+   - Global `TreeExplainer` beeswarm and mean-|SHAP| bar plots on `5,000` random test rows (`>=2022`, seed `42`) saved to [docs/figures/shap_e4_beeswarm.png](file:///C:/fetal-github-clone/work/docs/figures/shap_e4_beeswarm.png) and [docs/figures/shap_e4_bar.png](file:///C:/fetal-github-clone/work/docs/figures/shap_e4_bar.png); per-case `explain_case()` included in `run_pipeline()`.
+   - **Notes**: contributions are in the model's training-distribution log-odds (the prior shift is a constant offset); SHAP shows association, not causation; `PRECARE` and `SEX` are excluded from E4.
 
 ---
 

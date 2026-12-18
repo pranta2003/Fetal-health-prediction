@@ -56,6 +56,11 @@ def test_run_pipeline_mocked_end_to_end(monkeypatch, tmp_path):
     monkeypatch.setattr(rp_mod, "predict_ac", lambda *a, **kw: {"ac_mm": 250.0})
     monkeypatch.setattr(rp_mod, "predict_fl_ensemble", lambda *a, **kw: {"fl_mm": 55.0})
     monkeypatch.setattr(rp_mod.joblib, "load", lambda *a, **kw: _DummyPipe())
+    monkeypatch.setattr(
+        rp_mod,
+        "explain_case",
+        lambda *a, **kw: {"base_value_log_odds": 0.0, "margin_log_odds": -0.7, "top_features": [], "note": "mock"},
+    )
 
     meta_path = tmp_path / "e4_metadata.json"
     meta_path.write_text(
@@ -86,4 +91,5 @@ def test_run_pipeline_mocked_end_to_end(monkeypatch, tmp_path):
     assert out["updated_risk_ci90"][0] <= out["updated_risk_median"] <= out["updated_risk_ci90"][1]
     assert out["risk_if_aga"] < out["risk_if_lga"] < out["risk_if_sga"]
     assert "updated_risk_mean" in out
+    assert "clinical_explanation" in out
     assert sum(out["category_probabilities"].values()) == pytest.approx(1.0, abs=1e-12)
