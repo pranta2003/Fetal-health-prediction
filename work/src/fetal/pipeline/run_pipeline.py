@@ -15,6 +15,7 @@ import joblib
 import pandas as pd
 
 from fetal.clinical.constants import FEATURE_SETS
+from fetal.clinical.shap_e4 import explain_case
 from fetal.fusion.growth_bridge import assess_fetal_growth
 from fetal.fusion.risk_update import ILLUSTRATIVE_DISCLAIMER, compute_fusion_risk_update
 from fetal.infer.ac_infer import predict_ac
@@ -86,6 +87,7 @@ def run_pipeline(
     meta = json.loads(Path(tabular_meta_path).read_text(encoding="utf-8"))
     row_df = pd.DataFrame([{k: maternal_features[k] for k in meta["feature_order"]}])
     p_raw = float(pipe.predict_proba(row_df)[:, 1][0])
+    clinical_explanation = explain_case(maternal_features, pipe=pipe, top_k=5)
 
     risk = compute_fusion_risk_update(
         p_baseline_raw=p_raw,
@@ -121,4 +123,5 @@ def run_pipeline(
         "risk_if_lga": float(risk["risk_if_lga"]),
         "risk_ratio_median": float(risk["risk_ratio_median"]),
         "category_probabilities": dict(risk["category_probabilities"]),
+        "clinical_explanation": clinical_explanation,
     }

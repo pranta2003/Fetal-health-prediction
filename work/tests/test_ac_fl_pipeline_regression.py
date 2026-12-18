@@ -42,9 +42,8 @@ def test_ac_4seed_matches_stored_predictions():
         stored_ac = float(row["ac_pred"])
         res = predict_ac(img_path, ckpt_paths=AC_BACKUP_CKPTS, flip_tta=True, mm_per_pixel=px_mm, device="cpu")
         print(f"AC {img_name}: pipeline={res['ac_mm']:.4f} mm, stored={stored_ac:.4f} mm")
-        # Observed max diff: -2.3213 mm (Patient00696_Plane2_1_of_1.png); tolerance <= 2.5 mm (fp32 CPU vs GPU).
-        # Note: pipeline is NOT yet confirmed to reproduce the evaluation numbers for AC.
-        assert abs(res["ac_mm"] - stored_ac) <= 2.5
+        # Observed max diff: -0.0320 mm (Patient00696_Plane2_1_of_1.png) with agg='mean'; tightened tolerance <= 0.1 mm (0.032 + ~0.068 mm margin, fp32 CPU vs GPU).
+        assert abs(res["ac_mm"] - stored_ac) <= 0.1
 
 
 @pytest.mark.slow
