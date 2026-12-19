@@ -2,6 +2,8 @@
 
 Newest entries appear at the top. Every metric cites its source file path in the repository; any unrecorded detail is marked `not in files`.
 
+- **Running Job (`hc18_pipeline_reg_v2`)**: started `2026-12-17 17:52` (+06), expected finish `~17:59` (~7 min for 3 HC18 images on CPU with `hc18_eval`), log `C:\fetal-github-clone\work\logs\hc18_pipeline_reg_v2.log`.
+
 ---
 
 ## 2026-12-15 — Hadlock 1991 vs CDC Reference Audit & MC Uncertainty (`growth_bridge.py`)
@@ -152,3 +154,5 @@ Newest entries appear at the top. Every metric cites its source file path in the
 - **5-Fold nnU-Net Ensemble + Measfix (`submission_nnunet_f01234_measfix.csv`)**: Official Grand Challenge Test Set (`335` images): **1.7832 mm** Abs Diff MAE, **+0.0684 mm** signed bias, **98.08%** Dice, **1.1623 mm** HD, **Rank 40**, source `work/docs/results/RESULTS_LEDGER.md` and `work/docs/results/hc18_official/metrics_nnunet_f01234_measfix.json`.
 - **Heterogeneous Blend (`metrics_blend_nnunetf01234_ens5_measfix.json`)**: Official Test Set (`335` images, hidden labels): **1.7226 mm** platform-reported Abs Diff MAE (`98.12%` Dice, `1.1438 mm` HD, `+0.0708 mm` signed bias), source `work/docs/results/hc18_official/metrics_blend_nnunetf01234_ens5_measfix.json`. (Rank attribution for `1.72 mm`: `not in files` as a standalone leaderboard table entry; `work/docs/results/literature/BEST_PUBLISHED.md` lists leaderboard entries at `1.72 mm` from `Linpengwei` and `THU_XBSJ`.)
 - **5-Fold EfficientNet-B4 Ensemble + Measfix (`metrics_ensemble_5fold_measfix.json`)**: **1.8350 mm** Abs Diff MAE, **98.02%** Dice, **1.1990 mm** HD, source `work/docs/MODEL_SELECTION_TABLES.md`.
+
+- **Grad-CAM Audit (`gradcam_audit`)**: started `2026-12-19 13:10 +06:00`, expected finish `~13:20-13:25 +06:00` (CPU, 30 images x 3 models), log `C:\fetal-github-clone\work\logs\gradcam_audit.log`, outputs `C:\fetal-github-clone\work\docs\results\fusion\gradcam_audit.json` and `C:\fetal-github-clone\work\docs\figures\gradcam_femur_failures_vs_controls.png`.

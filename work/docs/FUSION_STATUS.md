@@ -76,3 +76,17 @@ Audited from [src/fetal/clinical/constants.py](file:///C:/fetal-github-clone/wor
 **Verdict on Valid Antepartum Model**:
 - **E4 (`clinical_only`, 13 features, Test AUC 0.707)** is the **strictly clean, unambiguously valid antepartum prediction model**: all 13 features are pure maternal clinical history/risk factors known prior to delivery without vital-statistics certificate reporting artifacts.
 - **E1 (`primary`, 15 features, Test AUC 0.7383)** is **free of direct delivery-time variables** (`DBWT`, `COMBGEST`), **but** includes the two doubtful reporting-sensitive fields (`PRECARE`, `SEX`), which explain the E1 vs E4 AUC gap (0.738 vs 0.707) and may partially reflect certificate-recording differences rather than pure antepartum risk.
+
+## 5. Grad-CAM Explainability & Sanity Audit
+
+> **Disclaimer**: **Grad-CAM shows where the model looks, not that its reasoning is correct.**
+
+Implemented in [src/fetal/explain/gradcam.py](file:///C:/fetal-github-clone/work/src/fetal/explain/gradcam.py) and audited by [scripts/run_gradcam_audit.py](file:///C:/fetal-github-clone/work/scripts/run_gradcam_audit.py) (`seed=42`, `n=30` test images per model; full JSON in [docs/results/fusion/gradcam_audit.json](file:///C:/fetal-github-clone/work/docs/results/fusion/gradcam_audit.json)).
+
+| Model | Main Layer (Last Encoder Stage) | Enc vs `decoder.blocks[-1]` (Spearman / SSIM) | Cascading Randomisation Spearman (`head` -> `dec` -> `enc`) | Deletion Drop Mean (95% CI, `frac=0.15`) vs Random |
+|---|---|---|---|---|
+| **AC** (`s1/best.pt`) | `encoder._blocks[-1]` | `0.1473` / `0.5234` | `0.6561` -> `-0.2284` -> `0.4111` | `+0.00010` `[+0.000001, +0.00024]` vs `-0.00010` `[-0.00027, +0.00011]` |
+| **Femur** (`s42/fold_1_best.pt`) | `encoder.model.stages_3` | `0.0422` / `0.0602` | `0.8832` -> `0.1484` -> `0.0342` | `-0.00049` `[-0.00077, -0.00027]` vs `-0.00078` `[-0.00103, -0.00058]` |
+| **HC18** (`hc18_seg_fold1_eff_b4_384.pt`) | `encoder._blocks[-1]` | `0.7174` / `0.6898` | `-0.6241` -> `-0.4424` -> `0.0820` | `-29.2026` `[-32.7254, -25.2881]` vs `+11.2248` `[+8.9424, +13.8815]` |
+
+- **Femur Failure-vs-Control Figure**: [docs/figures/gradcam_femur_failures_vs_controls.png](file:///C:/fetal-github-clone/work/docs/figures/gradcam_femur_failures_vs_controls.png) compares the 6 persistent failures (`NME > 0.5` in `fl-mambaout-3seed-avg`) against 6 `FP`-source controls (`NME < 0.03`) matched by closest `fl_true_mm`.
