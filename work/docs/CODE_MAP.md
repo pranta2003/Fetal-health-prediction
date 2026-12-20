@@ -184,6 +184,7 @@ Fetal Abdominal Structures Segmentation Dataset (artery, liver, stomach, vein). 
 | `tests/test_benchmark_summary.py`, `tests/test_lit_benchmark.py`, `tests/test_report_numbers.py`, `tests/test_readme_counts.py`, `tests/test_femur_cv_split.py`, `tests/test_femur_eval_campaign.py`, `tests/test_femur_nme_eval.py`, `tests/test_femur_nme_infer_smoke.py`, `tests/test_nme_formula.py`, `tests/test_femur_linehead.py`, `tests/test_femur_official_split.py`, `tests/test_femur_robust_eval.py` | Unit tests ensuring AC Ours/Claim consistency, published references, dynamic ladder notes, literature benchmark generation, calibration candidate integrity, and report numbers verification |
 | `scripts/run_all.ps1` | One command to run groups of the buttons above |
 | `src/fetal/explain/gradcam.py`, `scripts/run_gradcam_audit.py`, `tests/test_gradcam.py` | Grad-CAM hooks on last encoder stages (AC, Femur, HC18), cascading weight randomisation, deletion test, and femur failure-vs-control audit |
+| `src/fetal/explain/occlusion.py`, `scripts/run_occlusion_audit.py`, `tests/test_occlusion.py` | Sliding-window occlusion sensitivity (`32 px` patch, `16 px` stride, mm landmark shift) for AC and Femur, 20% top-vs-random sanity check, and femur failure figure |
 
 ## How the whole system fits (the flow)
 Head image -> HC18 model -> HC and BPD.
