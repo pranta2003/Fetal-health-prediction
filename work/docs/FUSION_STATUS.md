@@ -77,16 +77,31 @@ Audited from [src/fetal/clinical/constants.py](file:///C:/fetal-github-clone/wor
 - **E4 (`clinical_only`, 13 features, Test AUC 0.707)** is the **strictly clean, unambiguously valid antepartum prediction model**: all 13 features are pure maternal clinical history/risk factors known prior to delivery without vital-statistics certificate reporting artifacts.
 - **E1 (`primary`, 15 features, Test AUC 0.7383)** is **free of direct delivery-time variables** (`DBWT`, `COMBGEST`), **but** includes the two doubtful reporting-sensitive fields (`PRECARE`, `SEX`), which explain the E1 vs E4 AUC gap (0.738 vs 0.707) and may partially reflect certificate-recording differences rather than pure antepartum risk.
 
-## 5. Grad-CAM Explainability & Sanity Audit
+## 5. Grad-CAM Explainability & Sanity Audit (FAILED — Not Used)
 
-> **Disclaimer**: **Grad-CAM shows where the model looks, not that its reasoning is correct.**
+> **Verdict**: **AC, Femur, and HC18 Grad-CAM FAILED the pre-set sanity checks and are NOT used as explanations.** Grad-CAM shows where the model looks, not that its reasoning is correct.
 
-Implemented in [src/fetal/explain/gradcam.py](file:///C:/fetal-github-clone/work/src/fetal/explain/gradcam.py) and audited by [scripts/run_gradcam_audit.py](file:///C:/fetal-github-clone/work/scripts/run_gradcam_audit.py) (`seed=42`, `n=30` test images per model; full JSON in [docs/results/fusion/gradcam_audit.json](file:///C:/fetal-github-clone/work/docs/results/fusion/gradcam_audit.json)).
+Implemented in [src/fetal/explain/gradcam.py](file:///C:/fetal-github-clone/work/src/fetal/explain/gradcam.py) and audited by [scripts/run_gradcam_audit.py](file:///C:/fetal-github-clone/work/scripts/run_gradcam_audit.py) (`seed=42`, `n=30` test images per model; [docs/results/fusion/gradcam_audit.json](file:///C:/fetal-github-clone/work/docs/results/fusion/gradcam_audit.json)).
+- **Deletion metric definition & sign convention**: `drop = s0 - s_masked` after replacing the top `15%` Grad-CAM pixels (vs `15%` random pixels) with the per-image channel mean (`s0` = unmasked target scalar: mean peak logit for AC/Femur; sum of foreground logits inside predicted `sigmoid >= 0.5` mask for HC18). Positive = masking drops the target; negative = masking *increases* the target. Pre-set PASS rule: Grad-CAM drop > random drop with 95% bootstrap CI excluding `0`, plus monotonic/near-zero decay under cascading weight randomisation.
 
-| Model | Main Layer (Last Encoder Stage) | Enc vs `decoder.blocks[-1]` (Spearman / SSIM) | Cascading Randomisation Spearman (`head` -> `dec` -> `enc`) | Deletion Drop Mean (95% CI, `frac=0.15`) vs Random |
-|---|---|---|---|---|
-| **AC** (`s1/best.pt`) | `encoder._blocks[-1]` | `0.1473` / `0.5234` | `0.6561` -> `-0.2284` -> `0.4111` | `+0.00010` `[+0.000001, +0.00024]` vs `-0.00010` `[-0.00027, +0.00011]` |
-| **Femur** (`s42/fold_1_best.pt`) | `encoder.model.stages_3` | `0.0422` / `0.0602` | `0.8832` -> `0.1484` -> `0.0342` | `-0.00049` `[-0.00077, -0.00027]` vs `-0.00078` `[-0.00103, -0.00058]` |
-| **HC18** (`hc18_seg_fold1_eff_b4_384.pt`) | `encoder._blocks[-1]` | `0.7174` / `0.6898` | `-0.6241` -> `-0.4424` -> `0.0820` | `-29.2026` `[-32.7254, -25.2881]` vs `+11.2248` `[+8.9424, +13.8815]` |
+| Model (`n=30`) | Deletion: Grad-CAM Mean [95% CI] | Deletion: Random Mean [95% CI] | Deletion Check | Cascading Spearman (Signed / `|r|`: `head` -> `dec` -> `enc`) | Randomisation Check | Overall |
+|---|---|---|---|---|---|---|
+| **AC** (`encoder._blocks[-1]`) | `+0.00010` `[+1.2e-6, +0.00024]` | `-0.00010` `[-0.00027, +0.00011]` | **FAIL** (overlapping CIs, `~1e-4` negligible) | `+0.6561` / `0.6561` -> `-0.2284` / `0.2284` -> `+0.4111` / `0.4111` | **FAIL** (rebounds at `encoder`) | **FAIL** |
+| **Femur** (`encoder.model.stages_3`) | `-0.00049` `[-0.00077, -0.00027]` | `-0.00078` `[-0.00103, -0.00058]` | **FAIL** (negative drop; CIs overlap) | `+0.8832` / `0.8832` -> `+0.1484` / `0.1484` -> `+0.0342` / `0.0342` | PASS | **FAIL** |
+| **HC18** (`encoder._blocks[-1]`) | `-29.2026` `[-32.7254, -25.2881]` | `+11.2248` `[+8.9424, +13.8815]` | **FAIL** (negative drop; worse than random) | `-0.6241` / `0.6241` -> `-0.4424` / `0.4424` -> `+0.0820` / `0.0820` | PASS (near-0 at `enc`) | **FAIL** |
 
-- **Femur Failure-vs-Control Figure**: [docs/figures/gradcam_femur_failures_vs_controls.png](file:///C:/fetal-github-clone/work/docs/figures/gradcam_femur_failures_vs_controls.png) compares the 6 persistent failures (`NME > 0.5` in `fl-mambaout-3seed-avg`) against 6 `FP`-source controls (`NME < 0.03`) matched by closest `fl_true_mm`.
+- **Why HC18 Spearman starts negative (`-0.6241`)**: Randomising the 1-channel `segmentation_head` (`Conv2d(16, 1, 1)`) flips the signs of the channel-to-logit weights, inverting the gradient weights `alpha_k` so ReLU-clamped Grad-CAM highlights previously suppressed regions and zeroes out previously active ones.
+- **Femur Failure-vs-Control Figure (NOT VALIDATED)**: [docs/figures/gradcam_femur_failures_vs_controls.png](file:///C:/fetal-github-clone/work/docs/figures/gradcam_femur_failures_vs_controls.png) is **not validated** (Grad-CAM failed the deletion sanity check) and is retained only as an unvalidated diagnostic record; occlusion sensitivity (Section 6) replaces Grad-CAM for AC and Femur.
+
+## 6. Occlusion Sensitivity Audit (AC & Femur — PASSED)
+
+> **Disclaimer**: **Occlusion shows what the prediction depends on in this image, not that its reasoning is correct.**
+
+Implemented in [src/fetal/explain/occlusion.py](file:///C:/fetal-github-clone/work/src/fetal/explain/occlusion.py) and audited by [scripts/run_occlusion_audit.py](file:///C:/fetal-github-clone/work/scripts/run_occlusion_audit.py) (`patch=32 px`, `stride=16 px`, `fill=image mean`, `top_frac=0.20`, `seed=42`, `n=30` test images per model; [docs/results/fusion/occlusion_audit.json](file:///C:/fetal-github-clone/work/docs/results/fusion/occlusion_audit.json)). Metric = mean Euclidean shift (mm) of predicted landmarks.
+
+| Model (`n=30`) | Top-20% Occlusion Shift Mean [95% CI] | Random-20% Occlusion Shift Mean [95% CI] | Sanity Check |
+|---|---|---|---|
+| **AC** (`E:\fetal_backup\ac_final\s1\best.pt`) | `23.32 mm` `[19.67, 27.06]` | `12.92 mm` `[9.25, 17.25]` | **PASS** (non-overlapping CIs; ~1.8x random) |
+| **Femur** (`E:\fetal_backup\femur_final\s42\fold_1_best.pt`) | `73.96 mm` `[61.84, 85.79]` | `37.24 mm` `[25.96, 49.40]` | **PASS** (non-overlapping CIs; ~2.0x random) |
+
+- **Femur Failure-vs-Control Figure**: [docs/figures/occlusion_femur_failures_vs_controls.png](file:///C:/fetal-github-clone/work/docs/figures/occlusion_femur_failures_vs_controls.png). In all 6 persistent failures, two competing bright bone-like structures appear in the same frame; sensitivity concentrates on the predicted wrong bone or spans both bones in 4/6 cases (`01221`, `01035`, `01050`, `01652`), while in `00896` and `01324` occluding the unselected true bone causes the largest shift (`22.28–24.57 mm`). In all 6 matched controls, hotspots sit tightly on the single femur endpoints with lower mean shift (`0.05–0.20 mm` vs `0.20–0.72 mm`).

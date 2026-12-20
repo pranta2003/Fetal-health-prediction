@@ -1,0 +1,140 @@
+{
+  "seed": 42,
+  "patch_size": 32,
+  "stride": 16,
+  "top_frac": 0.2,
+  "note": "Occlusion shows what the prediction depends on in this image, not that its reasoning is correct.",
+  "ac": {
+    "checkpoint": "E:\\fetal_backup\\ac_final\\s1\\best.pt",
+    "n_images": 30,
+    "top_frac": 0.2,
+    "patch_size": 32,
+    "stride": 16,
+    "top_shift_mean_mm": 23.320020325978597,
+    "top_shift_ci95_mm": [
+      19.67415363073349,
+      27.05594901959101
+    ],
+    "random_shift_mean_mm": 12.922209922472636,
+    "random_shift_ci95_mm": [
+      9.249047831694286,
+      17.249350663423538
+    ]
+  },
+  "femur": {
+    "checkpoint": "E:\\fetal_backup\\femur_final\\s42\\fold_1_best.pt",
+    "n_images": 30,
+    "top_frac": 0.2,
+    "patch_size": 32,
+    "stride": 16,
+    "top_shift_mean_mm": 73.95572776794434,
+    "top_shift_ci95_mm": [
+      61.83730618476868,
+      85.78917725245157
+    ],
+    "random_shift_mean_mm": 37.23716019392013,
+    "random_shift_ci95_mm": [
+      25.964779519836107,
+      49.396103172004224
+    ]
+  },
+  "femur_figure_stats": [
+    {
+      "kind": "Failure",
+      "image_name": "Patient00896_Plane5_1_of_3.png",
+      "nme": 1.4044988114010029,
+      "fl_true_mm": 30.49847221374512,
+      "max_shift_mm": 22.279743194580078,
+      "mean_shift_mm": 0.47849953174591064
+    },
+    {
+      "kind": "Failure",
+      "image_name": "Patient01050_Plane5_2_of_2.png",
+      "nme": 1.1815979417652895,
+      "fl_true_mm": 15.984054565429688,
+      "max_shift_mm": 10.382713317871094,
+      "mean_shift_mm": 0.6165984272956848
+    },
+    {
+      "kind": "Failure",
+      "image_name": "Patient01324_Plane5_1_of_3.png",
+      "nme": 0.7029937327528242,
+      "fl_true_mm": 35.33352279663086,
+      "max_shift_mm": 24.57052230834961,
+      "mean_shift_mm": 0.3997556269168854
+    },
+    {
+      "kind": "Failure",
+      "image_name": "Patient01221_Plane5_2_of_2.png",
+      "nme": 1.012750507022354,
+      "fl_true_mm": 16.16075325012207,
+      "max_shift_mm": 16.006908416748047,
+      "mean_shift_mm": 0.7242240905761719
+    },
+    {
+      "kind": "Failure",
+      "image_name": "Patient01035_Plane5_2_of_4.png",
+      "nme": 0.899944193825217,
+      "fl_true_mm": 20.340591430664062,
+      "max_shift_mm": 17.318655014038086,
+      "mean_shift_mm": 0.2039494663476944
+    },
+    {
+      "kind": "Failure",
+      "image_name": "Patient01652_Plane5_1_of_1.png",
+      "nme": 0.5065384582330005,
+      "fl_true_mm": 35.33872604370117,
+      "max_shift_mm": 15.457588195800781,
+      "mean_shift_mm": 0.3260771930217743
+    },
+    {
+      "kind": "Control",
+      "image_name": "Patient00737_Plane5_2_of_2.png",
+      "nme": 0.0181266798059848,
+      "fl_true_mm": 30.49625396728516,
+      "max_shift_mm": 1.847327709197998,
+      "mean_shift_mm": 0.04764917492866516
+    },
+    {
+      "kind": "Control",
+      "image_name": "Patient01365_Plane5_1_of_2.png",
+      "nme": 0.0088269179036788,
+      "fl_true_mm": 15.615047454833984,
+      "max_shift_mm": 6.765470027923584,
+      "mean_shift_mm": 0.09564301371574402
+    },
+    {
+      "kind": "Control",
+      "image_name": "Patient01546_Plane5_1_of_1.png",
+      "nme": 0.0140682958890032,
+      "fl_true_mm": 35.309226989746094,
+      "max_shift_mm": 15.3173189163208,
+      "mean_shift_mm": 0.19698701798915863
+    },
+    {
+      "kind": "Control",
+      "image_name": "Patient00789_Plane5_1_of_2.png",
+      "nme": 0.0210721340612539,
+      "fl_true_mm": 16.75186538696289,
+      "max_shift_mm": 6.114934921264648,
+      "mean_shift_mm": 0.07795613259077072
+    },
+    {
+      "kind": "Control",
+      "image_name": "Patient01614_Plane5_1_of_1.png",
+      "nme": 0.0260311495235869,
+      "fl_true_mm": 19.29088020324707,
+      "max_shift_mm": 2.046715497970581,
+      "mean_shift_mm": 0.03731797635555267
+    },
+    {
+      "kind": "Control",
+      "image_name": "Patient01467_Plane5_1_of_1.png",
+      "nme": 0.0120206266881514,
+      "fl_true_mm": 35.30173110961914,
+      "max_shift_mm": 17.43372344970703,
+      "mean_shift_mm": 0.18359078466892242
+    }
+  ],
+  "total_seconds": 104736.7
+}
