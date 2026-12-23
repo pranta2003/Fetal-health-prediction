@@ -86,3 +86,4 @@ def test_explain_case_top5_readable_and_note():
         assert isinstance(item["shap_log_odds"], float)
     assert res["note"] == SHAP_E4_NOTE
     assert "PRECARE and SEX are excluded" in res["note"]
+    assert "direction may reflect record-keeping differences, not a clinical effect" in res["record_keeping_warning"]

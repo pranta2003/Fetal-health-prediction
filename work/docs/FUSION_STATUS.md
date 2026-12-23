@@ -1,4 +1,4 @@
-# Growth-Bridge Fusion Status
+ick in the link of webste .# Growth-Bridge Fusion Status
 
 **Last Updated**: 2026-11-27  
 **Design Reference**: [docs/FUSION_DESIGN.md](file:///C:/fetal-github-clone/work/docs/FUSION_DESIGN.md)
@@ -105,3 +105,12 @@ Implemented in [src/fetal/explain/occlusion.py](file:///C:/fetal-github-clone/wo
 | **Femur** (`E:\fetal_backup\femur_final\s42\fold_1_best.pt`) | `73.96 mm` `[61.84, 85.79]` | `37.24 mm` `[25.96, 49.40]` | **PASS** (non-overlapping CIs; ~2.0x random) |
 
 - **Femur Failure-vs-Control Figure**: [docs/figures/occlusion_femur_failures_vs_controls.png](file:///C:/fetal-github-clone/work/docs/figures/occlusion_femur_failures_vs_controls.png). In all 6 persistent failures, two competing bright bone-like structures appear in the same frame; sensitivity concentrates on the predicted wrong bone or spans both bones in 4/6 cases (`01221`, `01035`, `01050`, `01652`), while in `00896` and `01324` occluding the unselected true bone causes the largest shift (`22.28–24.57 mm`). In all 6 matched controls, hotspots sit tightly on the single femur endpoints with lower mean shift (`0.05–0.20 mm` vs `0.20–0.72 mm`).
+
+## 7. Stream 3 E4 SHAP & Record-Keeping Sensitivity Audit
+
+> **Warning (`RF_GDIAB`, `RF_GHYPE`)**: **direction may reflect record-keeping differences, not a clinical effect.**
+
+Audited read-only on `COMBGEST >= 20`, `YEAR <= 2020` (`n=336,220`: `111,485` stillbirths, `224,735` live births) by [scripts/audit_e4_data_and_sensitivity.py](file:///C:/fetal-github-clone/work/scripts/audit_e4_data_and_sensitivity.py) ([docs/results/stream3_e4_audit/e4_train_data_and_sensitivity_audit.md](file:///C:/fetal-github-clone/work/docs/results/stream3_e4_audit/e4_train_data_and_sensitivity_audit.md)):
+- **Why `RF_GDIAB` and `RF_GHYPE` have negative SHAP**: Both have a **lower recorded `Y` rate among stillbirths** than live births (`RF_GDIAB`: `4.34%` all / `4.68%` non-missing vs `6.79%`; `RF_GHYPE`: `6.23%` all / `6.72%` non-missing vs `7.17%`/`7.18%`) **and** ~92x higher unknown/missingness (`U`/`NaN`: `7.35%` in stillbirths vs `0.08%` in live births, imputed to `N` by `SimpleImputer(most_frequent)`), reflecting fetal-death vs live-birth record-keeping differences (and earlier delivery truncation before late-gestation diagnosis), not a protective clinical effect. By contrast, `RF_EHYPE` (`0.62%` vs `0.27%`), `CIG_REC` (`9.12%` vs `6.29%`), and `RF_CESAR` (`13.49%` vs `12.50%` all; `14.56%` vs `15.64%` non-missing with `20.06%` LB missingness) have higher overall recorded `Y` rates in stillbirths.
+- **Sensitivity retrain (without `RF_GDIAB`, `RF_GHYPE`; exported model unchanged)**: `YEAR <= 2021` train / `YEAR >= 2022` test, same `make_pipe` (`n_estimators=300`, `random_state=42`): Test AUC = **`0.698035`** (5000-bootstrap 95% CI `[0.694752, 0.701337]`), difference vs `0.7070` = **`-0.008965`**.
+- **Global SHAP figures**: [docs/figures/shap_e4_beeswarm.png](file:///C:/fetal-github-clone/work/docs/figures/shap_e4_beeswarm.png) and [docs/figures/shap_e4_bar.png](file:///C:/fetal-github-clone/work/docs/figures/shap_e4_bar.png) (`Y=1` red, `N=0` blue, `Unknown=grey`).
