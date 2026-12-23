@@ -42,6 +42,8 @@ SHAP_E4_NOTE = (
     "(prior shift is a constant offset); SHAP shows association, not causation; "
     "PRECARE and SEX are excluded from E4"
 )
+RECORD_KEEPING_WARNING_FEATURES = {"RF_GDIAB", "RF_GHYPE"}
+RECORD_KEEPING_WARNING = "direction may reflect record-keeping differences, not a clinical effect"
 
 
 def _group_feature_name(encoded_name: str, features: list[str]) -> str:
@@ -93,18 +95,21 @@ def explain_case(
     row_shap = grouped.iloc[0]
 
     ranked = sorted(E4_FEATURES, key=lambda c: abs(float(row_shap[c])), reverse=True)[:top_k]
-    top_features = [
-        {
+    top_features = []
+    for c in ranked:
+        item: dict[str, Any] = {
             "feature": c,
             "label": E4_FEATURE_LABELS[c],
             "value": features[c],
             "shap_log_odds": float(row_shap[c]),
         }
-        for c in ranked
-    ]
+        if c in RECORD_KEEPING_WARNING_FEATURES:
+            item["warning"] = RECORD_KEEPING_WARNING
+        top_features.append(item)
     return {
         "base_value_log_odds": float(base_val),
         "margin_log_odds": float(base_val + float(row_shap.sum())),
         "top_features": top_features,
+        "record_keeping_warning": f"RF_GDIAB, RF_GHYPE: {RECORD_KEEPING_WARNING}",
         "note": SHAP_E4_NOTE,
     }

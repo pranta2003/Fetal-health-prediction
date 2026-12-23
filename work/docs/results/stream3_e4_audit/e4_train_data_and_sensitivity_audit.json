@@ -1,0 +1,243 @@
+{
+  "train_audit_split": "COMBGEST >= 20 and YEAR <= 2020 (deduplicated)",
+  "train_audit_n": 336220,
+  "train_audit_sb_n": 111485,
+  "train_audit_lb_n": 224735,
+  "years_present": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023
+  ],
+  "features": [
+    {
+      "feature": "MAGER",
+      "label": "Maternal age (years)",
+      "stat_kind": "mean",
+      "stillbirth_val": 29.236148,
+      "livebirth_val": 28.992306,
+      "stillbirth_nonmissing_val": 29.236148,
+      "livebirth_nonmissing_val": 28.992306,
+      "missing_share_all": 0.0,
+      "missing_share_sb": 0.0,
+      "missing_share_lb": 0.0,
+      "raw_unknown_codes": [],
+      "pipeline_unknown_encoding": "SimpleImputer(median)"
+    },
+    {
+      "feature": "BMI",
+      "label": "Pre-pregnancy BMI (kg/m^2)",
+      "stat_kind": "mean",
+      "stillbirth_val": 38.164384,
+      "livebirth_val": 28.869299,
+      "stillbirth_nonmissing_val": 38.164384,
+      "livebirth_nonmissing_val": 28.869299,
+      "missing_share_all": 0.005,
+      "missing_share_sb": 0.015078,
+      "missing_share_lb": 0.0,
+      "raw_unknown_codes": [
+        "nan"
+      ],
+      "pipeline_unknown_encoding": "SimpleImputer(median)"
+    },
+    {
+      "feature": "PRIORDEAD",
+      "label": "Prior fetal losses / stillbirths (count)",
+      "stat_kind": "mean",
+      "stillbirth_val": 5.832812,
+      "livebirth_val": 0.248399,
+      "stillbirth_nonmissing_val": 5.832812,
+      "livebirth_nonmissing_val": 0.248399,
+      "missing_share_all": 0.0,
+      "missing_share_sb": 0.0,
+      "missing_share_lb": 0.0,
+      "raw_unknown_codes": [],
+      "pipeline_unknown_encoding": "SimpleImputer(median)"
+    },
+    {
+      "feature": "PRIORLIVE",
+      "label": "Prior live births (count)",
+      "stat_kind": "mean",
+      "stillbirth_val": 5.330412,
+      "livebirth_val": 1.28005,
+      "stillbirth_nonmissing_val": 5.330412,
+      "livebirth_nonmissing_val": 1.28005,
+      "missing_share_all": 0.0,
+      "missing_share_sb": 0.0,
+      "missing_share_lb": 0.0,
+      "raw_unknown_codes": [],
+      "pipeline_unknown_encoding": "SimpleImputer(median)"
+    },
+    {
+      "feature": "RF_GDIAB",
+      "label": "Gestational diabetes (Y/N)",
+      "stat_kind": "share_Y",
+      "stillbirth_val": 0.043378,
+      "livebirth_val": 0.067889,
+      "stillbirth_nonmissing_val": 0.046817,
+      "livebirth_nonmissing_val": 0.067942,
+      "missing_share_all": 0.02488,
+      "missing_share_sb": 0.073454,
+      "missing_share_lb": 0.000783,
+      "raw_unknown_codes": [
+        "U",
+        "nan"
+      ],
+      "pipeline_unknown_encoding": "UNKNOWN_CODES->NaN -> SimpleImputer(most_frequent) -> OneHotEncoder"
+    },
+    {
+      "feature": "RF_GHYPE",
+      "label": "Gestational hypertension (Y/N)",
+      "stat_kind": "share_Y",
+      "stillbirth_val": 0.062286,
+      "livebirth_val": 0.071729,
+      "stillbirth_nonmissing_val": 0.067224,
+      "livebirth_nonmissing_val": 0.071785,
+      "missing_share_all": 0.02488,
+      "missing_share_sb": 0.073454,
+      "missing_share_lb": 0.000783,
+      "raw_unknown_codes": [
+        "U",
+        "nan"
+      ],
+      "pipeline_unknown_encoding": "UNKNOWN_CODES->NaN -> SimpleImputer(most_frequent) -> OneHotEncoder"
+    },
+    {
+      "feature": "RF_EHYPE",
+      "label": "Pre-pregnancy chronic hypertension (Y/N)",
+      "stat_kind": "share_Y",
+      "stillbirth_val": 0.006234,
+      "livebirth_val": 0.002674,
+      "stillbirth_nonmissing_val": 0.006728,
+      "livebirth_nonmissing_val": 0.002676,
+      "missing_share_all": 0.02488,
+      "missing_share_sb": 0.073454,
+      "missing_share_lb": 0.000783,
+      "raw_unknown_codes": [
+        "U",
+        "nan"
+      ],
+      "pipeline_unknown_encoding": "UNKNOWN_CODES->NaN -> SimpleImputer(most_frequent) -> OneHotEncoder"
+    },
+    {
+      "feature": "RF_CESAR",
+      "label": "Previous cesarean delivery (Y/N)",
+      "stat_kind": "share_Y",
+      "stillbirth_val": 0.134879,
+      "livebirth_val": 0.125023,
+      "stillbirth_nonmissing_val": 0.145572,
+      "livebirth_nonmissing_val": 0.156392,
+      "missing_share_all": 0.158426,
+      "missing_share_sb": 0.073454,
+      "missing_share_lb": 0.200578,
+      "raw_unknown_codes": [
+        "U",
+        "nan"
+      ],
+      "pipeline_unknown_encoding": "UNKNOWN_CODES->NaN -> SimpleImputer(most_frequent) -> OneHotEncoder"
+    },
+    {
+      "feature": "RF_ARTEC",
+      "label": "Assisted reproductive technology / IVF (Y/N)",
+      "stat_kind": "share_Y",
+      "stillbirth_val": 0.016316,
+      "livebirth_val": 0.012223,
+      "stillbirth_nonmissing_val": 0.017633,
+      "livebirth_nonmissing_val": 0.012247,
+      "missing_share_all": 0.026031,
+      "missing_share_sb": 0.074674,
+      "missing_share_lb": 0.0019,
+      "raw_unknown_codes": [
+        "U",
+        "nan"
+      ],
+      "pipeline_unknown_encoding": "UNKNOWN_CODES->NaN -> SimpleImputer(most_frequent) -> OneHotEncoder"
+    },
+    {
+      "feature": "RF_INFTR",
+      "label": "Infertility treatment used (Y/N)",
+      "stat_kind": "share_Y",
+      "stillbirth_val": 0.025779,
+      "livebirth_val": 0.019654,
+      "stillbirth_nonmissing_val": 0.027823,
+      "livebirth_nonmissing_val": 0.01967,
+      "missing_share_all": 0.02488,
+      "missing_share_sb": 0.073454,
+      "missing_share_lb": 0.000783,
+      "raw_unknown_codes": [
+        "U",
+        "nan"
+      ],
+      "pipeline_unknown_encoding": "UNKNOWN_CODES->NaN -> SimpleImputer(most_frequent) -> OneHotEncoder"
+    },
+    {
+      "feature": "RF_FEDRG",
+      "label": "Fertility-enhancing drugs used (Y/N)",
+      "stat_kind": "share_Y",
+      "stillbirth_val": 0.009983,
+      "livebirth_val": 0.007831,
+      "stillbirth_nonmissing_val": 0.010789,
+      "livebirth_nonmissing_val": 0.007846,
+      "missing_share_all": 0.026031,
+      "missing_share_sb": 0.074674,
+      "missing_share_lb": 0.0019,
+      "raw_unknown_codes": [
+        "U",
+        "nan"
+      ],
+      "pipeline_unknown_encoding": "UNKNOWN_CODES->NaN -> SimpleImputer(most_frequent) -> OneHotEncoder"
+    },
+    {
+      "feature": "CIG_REC",
+      "label": "Maternal smoking recode (Y/N)",
+      "stat_kind": "share_Y",
+      "stillbirth_val": 0.09125,
+      "livebirth_val": 0.062919,
+      "stillbirth_nonmissing_val": 0.100638,
+      "livebirth_nonmissing_val": 0.063201,
+      "missing_share_all": 0.033918,
+      "missing_share_sb": 0.093286,
+      "missing_share_lb": 0.004467,
+      "raw_unknown_codes": [
+        "U",
+        "nan"
+      ],
+      "pipeline_unknown_encoding": "UNKNOWN_CODES->NaN -> SimpleImputer(most_frequent) -> OneHotEncoder"
+    },
+    {
+      "feature": "DPLURAL",
+      "label": "Plurality (1=singleton, 2=twin, 3=triplet+)",
+      "stat_kind": "share_plural>=2",
+      "stillbirth_val": 0.075741,
+      "livebirth_val": 0.032919,
+      "stillbirth_nonmissing_val": 0.075741,
+      "livebirth_nonmissing_val": 0.032919,
+      "missing_share_all": 0.0,
+      "missing_share_sb": 0.0,
+      "missing_share_lb": 0.0,
+      "raw_unknown_codes": [],
+      "pipeline_unknown_encoding": "UNKNOWN_CODES->NaN -> SimpleImputer(most_frequent) -> OneHotEncoder"
+    }
+  ],
+  "sensitivity_without_gdiab_ghype": {
+    "dropped_features": [
+      "RF_GDIAB",
+      "RF_GHYPE"
+    ],
+    "train_split": "YEAR <= 2021",
+    "test_split": "YEAR >= 2022",
+    "n_boot": 5000,
+    "seed": 42,
+    "test_auc": 0.698035,
+    "test_auc_ci95": [
+      0.694752,
+      0.701337
+    ],
+    "baseline_ref_auc": 0.707,
+    "diff_vs_0_7070": -0.008965
+  }
+}

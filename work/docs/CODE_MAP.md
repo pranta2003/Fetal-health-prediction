@@ -185,6 +185,7 @@ Fetal Abdominal Structures Segmentation Dataset (artery, liver, stomach, vein). 
 | `scripts/run_all.ps1` | One command to run groups of the buttons above |
 | `src/fetal/explain/gradcam.py`, `scripts/run_gradcam_audit.py`, `tests/test_gradcam.py` | Grad-CAM hooks on last encoder stages (AC, Femur, HC18), cascading weight randomisation, deletion test, and femur failure-vs-control audit |
 | `src/fetal/explain/occlusion.py`, `scripts/run_occlusion_audit.py`, `tests/test_occlusion.py` | Sliding-window occlusion sensitivity (`32 px` patch, `16 px` stride, mm landmark shift) for AC and Femur, 20% top-vs-random sanity check, and femur failure figure |
+| `scripts/audit_e4_data_and_sensitivity.py` | Read-only E4 `YEAR<=2020` missingness/rate audit and 11-feature sensitivity retrain without `RF_GDIAB` and `RF_GHYPE` |
 
 ## How the whole system fits (the flow)
 Head image -> HC18 model -> HC and BPD.
