@@ -187,6 +187,7 @@ Fetal Abdominal Structures Segmentation Dataset (artery, liver, stomach, vein). 
 | `src/fetal/explain/occlusion.py`, `scripts/run_occlusion_audit.py`, `tests/test_occlusion.py` | Sliding-window occlusion sensitivity (`32 px` patch, `16 px` stride, mm landmark shift) for AC and Femur, 20% top-vs-random sanity check, and femur failure figure |
 | `scripts/audit_e4_data_and_sensitivity.py` | Read-only E4 `YEAR<=2020` missingness/rate audit and 11-feature sensitivity retrain without `RF_GDIAB` and `RF_GHYPE` |
 | `scripts/audit_prompt32_e4_metrics_and_e1.py` | Reweighted E4 plain metrics (AUC, top-k% recall/PPV), 10-bin prior-shift calibration check, shared antepartum artefact audit, and E1 SEX/PRECARE sensitivity |
+| `scripts/audit_prompt33_precare_and_lc.py` | PRECARE GA-strata audit (E1-no-SEX vs E4) and E4 13-feature learning curve (10/25/50/100%) |
 
 ## How the whole system fits (the flow)
 Head image -> HC18 model -> HC and BPD.
