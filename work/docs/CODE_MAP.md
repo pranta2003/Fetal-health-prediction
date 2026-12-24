@@ -188,6 +188,7 @@ Fetal Abdominal Structures Segmentation Dataset (artery, liver, stomach, vein). 
 | `scripts/audit_e4_data_and_sensitivity.py` | Read-only E4 `YEAR<=2020` missingness/rate audit and 11-feature sensitivity retrain without `RF_GDIAB` and `RF_GHYPE` |
 | `scripts/audit_prompt32_e4_metrics_and_e1.py` | Reweighted E4 plain metrics (AUC, top-k% recall/PPV), 10-bin prior-shift calibration check, shared antepartum artefact audit, and E1 SEX/PRECARE sensitivity |
 | `scripts/audit_prompt33_precare_and_lc.py` | PRECARE GA-strata audit (E1-no-SEX vs E4) and E4 13-feature learning curve (10/25/50/100%) |
+| `scripts/audit_prompt34_30fields_and_ga_eval.py` | 30-field audit table, labelled demographic sensitivities (`RESTATUS`, `MBSTATE_REC`, `MRACE6`), and exported E4 GA-window AUCs |
 
 ## How the whole system fits (the flow)
 Head image -> HC18 model -> HC and BPD.

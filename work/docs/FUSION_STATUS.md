@@ -133,3 +133,10 @@ Audited by [scripts/audit_prompt33_precare_and_lc.py](file:///C:/fetal-github-cl
 - **PRECARE Verdict (`SUSPECT`, kept excluded from E4)**: `0` = no care (`7.81%` SB vs `1.77%` LB), `1..10` = month care began (mean `2.51` vs `2.90`), `99`/`NaN` = unknown (`14.44%` SB vs `2.37%` LB). Inside delivery-GA strata (`YEAR >= 2022`), `E1-no-SEX` vs `E4` AUC gap narrows from `+0.0311` overall to `+0.0155` (`20–27w`), `+0.0285` (`28–36w`), and `+0.0186` (`37+w`) — **partially mechanical** (late-start months require longer gestation) and **partially certificate-reporting artefact** (`6x` higher missingness / `4.4x` higher `0` rate in SB).
 - **E4 13-Feature Learning Curve (`YEAR >= 2022`)**: `10%` (`40,228`) `0.702015` -> `25%` (`100,570`) `0.705195` -> `50%` (`201,141`) `0.706377` -> `100%` (`402,282`) `0.706956`.
 - **Decision Rule (`>= 0.002` AUC from 50% -> 100%)**: Observed gain = **`+0.000579` AUC** (< `0.002`) -> **STOP; no Kaggle E5 run**.
+
+## 10. 30-Field Audit, Protected Sensitivities & Exported E4 GA-Window AUCs
+
+Audited by [scripts/audit_prompt34_30fields_and_ga_eval.py](file:///C:/fetal-github-clone/work/scripts/audit_prompt34_30fields_and_ga_eval.py) ([e4_30field_sensitivity_and_ga_eval.md](file:///C:/fetal-github-clone/work/docs/results/stream3_e4_audit/e4_30field_sensitivity_and_ga_eval.md); exported E4 unchanged).
+
+- **30-field audit**: **zero clean, non-protected unused fields** exist outside E4 (`MAGER`, `BMI`, `PRIORDEAD`, `PRIORLIVE`, `DPLURAL` are all already in E4). Labelled protected/demographic sensitivities (never headline): `E4 + RESTATUS` `0.707928` (`+0.000971`), `E4 + MBSTATE_REC` `0.719025` (`+0.012069`), `E4 + MRACE6` `0.724037` (`+0.017080`), all 3 `0.735568` (`+0.028612`). Decision rule (`>= +0.005`, CI excluding 0, no suspect/protected field) -> **keep E4 unchanged**.
+- **Exported E4 inside delivery GA windows (`YEAR >= 2022`, 5000-boot 95% CI)**: `overall` `0.706956 [0.703585, 0.710187]`, `20–27w` `0.579958 [0.559674, 0.600205]`, `28–36w` `0.626369 [0.619169, 0.633385]`, `37+w` `0.686104 [0.679194, 0.692871]`.

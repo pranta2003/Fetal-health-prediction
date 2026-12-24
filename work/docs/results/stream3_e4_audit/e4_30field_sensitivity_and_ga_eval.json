@@ -1,0 +1,418 @@
+{
+  "seed": 42,
+  "n_boot": 5000,
+  "clean_nonprotected_unused_fields": 0,
+  "table_30": [
+    {
+      "field": "MAGER",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0,
+      "missing_lb": 0.0,
+      "value_shift_by_outcome": "SB mean=29.236, LB mean=28.992",
+      "verdict": "clean",
+      "used_now": "E4 + E1"
+    },
+    {
+      "field": "BMI",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0151,
+      "missing_lb": 0.0,
+      "value_shift_by_outcome": "SB mean=38.164, LB mean=28.869",
+      "verdict": "clean",
+      "used_now": "E4 + E1"
+    },
+    {
+      "field": "PRECARE",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes (with certificate reporting caveat)",
+      "missing_sb": 0.1455,
+      "missing_lb": 0.0243,
+      "value_shift_by_outcome": "SB mean=2.514, LB mean=2.901",
+      "verdict": "suspect",
+      "used_now": "E1 only"
+    },
+    {
+      "field": "PRIORDEAD",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0,
+      "missing_lb": 0.0,
+      "value_shift_by_outcome": "SB mean=5.833, LB mean=0.248",
+      "verdict": "clean",
+      "used_now": "E4 + E1"
+    },
+    {
+      "field": "PRIORLIVE",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0,
+      "missing_lb": 0.0,
+      "value_shift_by_outcome": "SB mean=5.330, LB mean=1.280",
+      "verdict": "clean",
+      "used_now": "E4 + E1"
+    },
+    {
+      "field": "MEDUC",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.1394,
+      "missing_lb": 0.013,
+      "value_shift_by_outcome": "SB mean=3.950, LB mean=4.349",
+      "verdict": "suspect",
+      "used_now": "No"
+    },
+    {
+      "field": "RF_GDIAB",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0735,
+      "missing_lb": 0.0008,
+      "value_shift_by_outcome": "SB={'N': 0.883, 'U': 0.058, 'Y': 0.043}; LB={'N': 0.931, 'Y': 0.068, 'U': 0.001}",
+      "verdict": "suspect",
+      "used_now": "E4 + E1"
+    },
+    {
+      "field": "RF_GHYPE",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0735,
+      "missing_lb": 0.0008,
+      "value_shift_by_outcome": "SB={'N': 0.864, 'Y': 0.062, 'U': 0.058}; LB={'N': 0.927, 'Y': 0.072, 'U': 0.001}",
+      "verdict": "suspect",
+      "used_now": "E4 + E1"
+    },
+    {
+      "field": "RF_EHYPE",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0735,
+      "missing_lb": 0.0008,
+      "value_shift_by_outcome": "SB={'N': 0.92, 'U': 0.058, 'NaN': 0.015}; LB={'N': 0.997, 'Y': 0.003, 'U': 0.001}",
+      "verdict": "suspect",
+      "used_now": "E4 + E1"
+    },
+    {
+      "field": "RF_CESAR",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0735,
+      "missing_lb": 0.2006,
+      "value_shift_by_outcome": "SB={'N': 0.792, 'Y': 0.135, 'U': 0.058}; LB={'N': 0.674, 'NaN': 0.2, 'Y': 0.125}",
+      "verdict": "suspect",
+      "used_now": "E4 + E1"
+    },
+    {
+      "field": "RF_ARTEC",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0747,
+      "missing_lb": 0.0019,
+      "value_shift_by_outcome": "SB={'X': 0.901, 'U': 0.06, 'Y': 0.016}; LB={'X': 0.98, 'Y': 0.012, 'N': 0.006}",
+      "verdict": "suspect",
+      "used_now": "E4 + E1"
+    },
+    {
+      "field": "RF_INFTR",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0735,
+      "missing_lb": 0.0008,
+      "value_shift_by_outcome": "SB={'N': 0.901, 'U': 0.058, 'Y': 0.026}; LB={'N': 0.98, 'Y': 0.02, 'U': 0.001}",
+      "verdict": "suspect",
+      "used_now": "E4 + E1"
+    },
+    {
+      "field": "RF_FEDRG",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0747,
+      "missing_lb": 0.0019,
+      "value_shift_by_outcome": "SB={'X': 0.901, 'U': 0.06, 'NaN': 0.015}; LB={'X': 0.98, 'N': 0.011, 'Y': 0.008}",
+      "verdict": "suspect",
+      "used_now": "E4 + E1"
+    },
+    {
+      "field": "CIG_REC",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0933,
+      "missing_lb": 0.0045,
+      "value_shift_by_outcome": "SB={'N': 0.815, 'Y': 0.091, 'U': 0.078}; LB={'N': 0.933, 'Y': 0.063, 'U': 0.004}",
+      "verdict": "suspect",
+      "used_now": "E4 + E1"
+    },
+    {
+      "field": "WIC",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.2046,
+      "missing_lb": 0.0113,
+      "value_shift_by_outcome": "SB={'N': 0.573, 'Y': 0.223, 'U': 0.189}; LB={'N': 0.636, 'Y': 0.352, 'U': 0.011}",
+      "verdict": "suspect",
+      "used_now": "No"
+    },
+    {
+      "field": "DPLURAL",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0,
+      "missing_lb": 0.0,
+      "value_shift_by_outcome": "SB mean=1.087, LB mean=1.034",
+      "verdict": "clean",
+      "used_now": "E4 + E1"
+    },
+    {
+      "field": "SEX",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes (with certificate reporting caveat)",
+      "missing_sb": 0.0155,
+      "missing_lb": 0.0,
+      "value_shift_by_outcome": "SB={'M': 0.515, 'F': 0.469, 'U': 0.015}; LB={'M': 0.512, 'F': 0.488}",
+      "verdict": "suspect",
+      "used_now": "E1 only"
+    },
+    {
+      "field": "MRACE6",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0151,
+      "missing_lb": 0.0,
+      "value_shift_by_outcome": "SB mean=1.570, LB mean=1.527",
+      "verdict": "suspect",
+      "used_now": "No"
+    },
+    {
+      "field": "MBSTATE_REC",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0,
+      "missing_lb": 0.0,
+      "value_shift_by_outcome": "SB mean=1.313, LB mean=1.232",
+      "verdict": "suspect",
+      "used_now": "No"
+    },
+    {
+      "field": "RESTATUS",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0,
+      "missing_lb": 0.0,
+      "value_shift_by_outcome": "SB mean=1.369, LB mean=1.333",
+      "verdict": "suspect",
+      "used_now": "No"
+    },
+    {
+      "field": "MHISPX",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0365,
+      "missing_lb": 0.4053,
+      "value_shift_by_outcome": "SB mean=3.679, LB mean=0.584",
+      "verdict": "suspect",
+      "used_now": "No"
+    },
+    {
+      "field": "FAGECOMB",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.2726,
+      "missing_lb": 0.1174,
+      "value_shift_by_outcome": "SB mean=32.032, LB mean=31.782",
+      "verdict": "suspect",
+      "used_now": "No"
+    },
+    {
+      "field": "ILLB_R",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.1489,
+      "missing_lb": 0.0335,
+      "value_shift_by_outcome": "SB mean=414.769, LB mean=377.377",
+      "verdict": "suspect",
+      "used_now": "No"
+    },
+    {
+      "field": "CIG_0",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0927,
+      "missing_lb": 0.0046,
+      "value_shift_by_outcome": "SB mean=1.492, LB mean=1.096",
+      "verdict": "suspect",
+      "used_now": "No"
+    },
+    {
+      "field": "CIG_1",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0936,
+      "missing_lb": 0.0045,
+      "value_shift_by_outcome": "SB mean=1.047, LB mean=0.677",
+      "verdict": "suspect",
+      "used_now": "No"
+    },
+    {
+      "field": "CIG_2",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0945,
+      "missing_lb": 0.0046,
+      "value_shift_by_outcome": "SB mean=0.854, LB mean=0.510",
+      "verdict": "suspect",
+      "used_now": "No"
+    },
+    {
+      "field": "CIG_3",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.3546,
+      "missing_lb": 0.0072,
+      "value_shift_by_outcome": "SB mean=0.807, LB mean=0.448",
+      "verdict": "suspect",
+      "used_now": "No"
+    },
+    {
+      "field": "M_Ht_In",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.0799,
+      "missing_lb": 0.0055,
+      "value_shift_by_outcome": "SB mean=64.072, LB mean=64.121",
+      "verdict": "suspect",
+      "used_now": "No"
+    },
+    {
+      "field": "PWgt_R",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.1338,
+      "missing_lb": 0.0221,
+      "value_shift_by_outcome": "SB mean=168.713, LB mean=159.046",
+      "verdict": "suspect",
+      "used_now": "No"
+    },
+    {
+      "field": "RF_CESARN",
+      "files": "Fetal death + Live birth",
+      "known_before_delivery": "Yes",
+      "missing_sb": 0.077,
+      "missing_lb": 0.2008,
+      "value_shift_by_outcome": "SB mean=0.220, LB mean=0.223",
+      "verdict": "suspect",
+      "used_now": "No"
+    }
+  ],
+  "labelled_demographic_sensitivities": [
+    {
+      "variant": "E4 + RESTATUS (labelled sensitivity)",
+      "added": [
+        "RESTATUS"
+      ],
+      "auc": 0.707928,
+      "ci95": [
+        0.70462,
+        0.711177
+      ],
+      "diff_vs_e4": 0.000971,
+      "diff_ci95": [
+        0.000492,
+        0.001474
+      ]
+    },
+    {
+      "variant": "E4 + MBSTATE_REC (labelled sensitivity)",
+      "added": [
+        "MBSTATE_REC"
+      ],
+      "auc": 0.719025,
+      "ci95": [
+        0.715772,
+        0.722167
+      ],
+      "diff_vs_e4": 0.012069,
+      "diff_ci95": [
+        0.011096,
+        0.013078
+      ]
+    },
+    {
+      "variant": "E4 + MRACE6 (labelled sensitivity)",
+      "added": [
+        "MRACE6"
+      ],
+      "auc": 0.724037,
+      "ci95": [
+        0.720877,
+        0.727119
+      ],
+      "diff_vs_e4": 0.01708,
+      "diff_ci95": [
+        0.015539,
+        0.018616
+      ]
+    },
+    {
+      "variant": "E4 + RESTATUS + MBSTATE_REC + MRACE6 (labelled sensitivity)",
+      "added": [
+        "RESTATUS",
+        "MBSTATE_REC",
+        "MRACE6"
+      ],
+      "auc": 0.735568,
+      "ci95": [
+        0.732398,
+        0.738601
+      ],
+      "diff_vs_e4": 0.028612,
+      "diff_ci95": [
+        0.026843,
+        0.030411
+      ]
+    }
+  ],
+  "exported_e4_ga_windows": [
+    {
+      "window": "overall",
+      "n_sb": 40221,
+      "n_lb": 89889,
+      "auc": 0.706956,
+      "ci95": [
+        0.703585,
+        0.710187
+      ]
+    },
+    {
+      "window": "20_27w",
+      "n_sb": 19378,
+      "n_lb": 567,
+      "auc": 0.579958,
+      "ci95": [
+        0.559674,
+        0.600205
+      ]
+    },
+    {
+      "window": "28_36w",
+      "n_sb": 13266,
+      "n_lb": 10458,
+      "auc": 0.626369,
+      "ci95": [
+        0.619169,
+        0.633385
+      ]
+    },
+    {
+      "window": "37plus_w",
+      "n_sb": 7577,
+      "n_lb": 78864,
+      "auc": 0.686104,
+      "ci95": [
+        0.679194,
+        0.692871
+      ]
+    }
+  ],
+  "replace_e4": false
+}
