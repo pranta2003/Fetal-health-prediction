@@ -30,6 +30,54 @@ from fetal.explain.hadlock import (
 RESULTS_ROOT = Path(__file__).resolve().parents[3] / "docs" / "results"
 DEFAULT_PERCENTILES_CSV = RESULTS_ROOT / "fusion" / "gestational_percentiles.csv"
 
+# Observed training/OOF min-max ranges (mm):
+# HC18 train (999), AC 4-seed OOF (642), FL MambaOut s42 OOF (864)
+TRAINING_BIOMETRY_RANGES_MM: dict[str, tuple[float, float]] = {
+    "hc_mm": (44.30, 346.40),
+    "ac_mm": (68.62, 391.08),
+    "fl_mm": (13.07, 138.20),
+}
+MAX_GA_ZSCORE_ABS = 4.0
+
+
+def check_biometry_plausibility(
+    hc_mm: float,
+    ac_mm: float,
+    fl_mm: float,
+    ga_weeks: int,
+    ga_days: int = 0,
+    bpd_mm: float | None = None,
+) -> dict[str, Any]:
+    """Check whether HC/AC/FL lie within training min-max bounds and plausible GA norm (|z| <= 4)."""
+    reasons: list[str] = []
+    for key, label, val in [
+        ("hc_mm", "HC", float(hc_mm)),
+        ("ac_mm", "AC", float(ac_mm)),
+        ("fl_mm", "FL", float(fl_mm)),
+    ]:
+        lo, hi = TRAINING_BIOMETRY_RANGES_MM[key]
+        if val < lo or val > hi:
+            reasons.append(f"{label}={val:.1f} mm is outside training range [{lo:.1f}, {hi:.1f}] mm")
+
+    _, exact_weeks = _validate_ga(ga_weeks, ga_days=ga_days)
+    bpd_used = float(bpd_mm) if bpd_mm is not None else float(hc_mm) / 3.5
+    efw_g = float(calculate_efw(hc_mm=hc_mm, bpd_mm=bpd_used, ac_mm=ac_mm, fl_mm=fl_mm))
+    _, z = growth_percentile(efw_g, exact_weeks)
+    if abs(float(z)) > MAX_GA_ZSCORE_ABS:
+        reasons.append(
+            f"EFW={efw_g:.1f} g is far from the {ga_weeks}w+{ga_days}d Hadlock norm (z={z:+.2f}, |z|>{MAX_GA_ZSCORE_ABS:.1f})"
+        )
+
+    plausible = len(reasons) == 0
+    message = ""
+    if not plausible:
+        message = (
+            "Implausible measurement(s) — percentile and risk are suppressed. "
+            "Please check pixel size (mm/px), ultrasound image plane, and gestational age. "
+            "Details: " + "; ".join(reasons) + "."
+        )
+    return {"plausible": plausible, "reasons": reasons, "message": message}
+
 
 def _validate_ga(ga_weeks: int | float, ga_days: int = 0) -> tuple[int, float]:
     """Validate gestational age (weeks + days) and return (int_week, exact_weeks)."""
@@ -287,10 +335,11 @@ def _sample_efw_and_percentiles(
     bpd_base = float(bpd_mm) if bpd_mm is not None else float(hc_mm) / 3.5
 
     # Observed = true + error => plausible true = observed - error
-    hc_d = np.clip(float(hc_mm) - e_hc, 50.0, 500.0)
-    ac_d = np.clip(float(ac_mm) - e_ac, 40.0, 500.0)
-    fl_d = np.clip(float(fl_mm) - e_fl, 10.0, 120.0)
-    bpd_d = np.clip(bpd_base - e_bpd, 15.0, 150.0)
+    # Keep only a positive physical floor (>0) so Monte Carlo CI brackets calculate_efw()
+    hc_d = np.maximum(float(hc_mm) - e_hc, 1.0)
+    ac_d = np.maximum(float(ac_mm) - e_ac, 1.0)
+    fl_d = np.maximum(float(fl_mm) - e_fl, 1.0)
+    bpd_d = np.maximum(bpd_base - e_bpd, 1.0)
 
     efw_draws = calculate_efw(hc_d, bpd_d, ac_d, fl_d)
 

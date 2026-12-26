@@ -16,7 +16,7 @@ import pandas as pd
 
 from fetal.clinical.constants import FEATURE_SETS
 from fetal.clinical.shap_e4 import explain_case
-from fetal.fusion.growth_bridge import assess_fetal_growth
+from fetal.fusion.growth_bridge import assess_fetal_growth, check_biometry_plausibility
 from fetal.fusion.risk_update import ILLUSTRATIVE_DISCLAIMER, compute_fusion_risk_update
 from fetal.infer.ac_infer import predict_ac
 from fetal.pipeline.fl_infer import predict_fl_ensemble
@@ -80,6 +80,35 @@ def run_pipeline(
     )
     fl_res = predict_fl_ensemble(femur_image, mm_per_pixel=float(femur_mm_per_px), fold=None, flip_tta=True)
 
+    plaus = check_biometry_plausibility(
+        hc_mm=hc_res["hc_mm"],
+        ac_mm=ac_res["ac_mm"],
+        fl_mm=fl_res["fl_mm"],
+        ga_weeks=int(ga_weeks),
+        ga_days=int(ga_days),
+        bpd_mm=hc_res["bpd_mm"],
+    )
+    if not plaus["plausible"]:
+        return {
+            "warnings": PIPELINE_WARNINGS,
+            "clinical_prediction": False,
+            "plausible": False,
+            "plausibility_message": plaus["message"],
+            "measurements_mm": {
+                "hc_mm": float(hc_res["hc_mm"]),
+                "bpd_mm": float(hc_res["bpd_mm"]),
+                "ac_mm": float(ac_res["ac_mm"]),
+                "fl_mm": float(fl_res["fl_mm"]),
+            },
+            "efw_g": None,
+            "hadlock_percentile": None,
+            "sga": None,
+            "baseline_risk": None,
+            "updated_risk_mean": None,
+            "updated_risk_median": None,
+            "updated_risk_ci90": None,
+        }
+
     growth = assess_fetal_growth(
         hc_mm=hc_res["hc_mm"],
         ac_mm=ac_res["ac_mm"],
@@ -112,6 +141,7 @@ def run_pipeline(
     return {
         "warnings": PIPELINE_WARNINGS,
         "clinical_prediction": False,
+        "plausible": True,
         "measurements_mm": {
             "hc_mm": float(hc_res["hc_mm"]),
             "bpd_mm": float(hc_res["bpd_mm"]),

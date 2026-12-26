@@ -9,7 +9,7 @@
     "Patient01274_Plane2_1_of_1.png",
     "Patient01274_Plane5_1_of_3.png"
   ],
-  "provenance_note": "Biometry from FP subject FP_1274 (Patient01274_Plane3_2_of_4.png [0.3077 mm/px], Patient01274_Plane2_1_of_1.png [0.4538 mm/px], Patient01274_Plane5_1_of_3.png [0.4538 mm/px]); GA (28w+4d) and all maternal pregnancy facts are ASSUMED for illustration.",
+  "provenance_note": "Biometry from FP subject FP_1274 (Patient01274_Plane3_2_of_4.png [0.1591 mm/px], Patient01274_Plane2_1_of_1.png [0.1864 mm/px], Patient01274_Plane5_1_of_3.png [0.1451 mm/px]); GA (28w+4d) and all maternal pregnancy facts are ASSUMED for illustration.",
   "model_used": "E8 (8-feature default, no RF_GDIAB/RF_GHYPE or fertility treatments)",
   "ga_weeks": 28,
   "ga_days": 4,
