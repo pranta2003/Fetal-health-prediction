@@ -1,0 +1,646 @@
+{
+  "evidence_table": [
+    {
+      "field": "MAGER",
+      "type": "numeric",
+      "guide": "Natality/Fetal Death User Guide: 12-50 (99=Unknown)",
+      "sentinel_counts": {
+        "99": {
+          "sb": 0,
+          "lb": 0
+        }
+      },
+      "raw_min_max_sb": [
+        12.0,
+        50.0
+      ],
+      "raw_min_max_lb": [
+        12.0,
+        50.0
+      ],
+      "clean_min_max_sb": [
+        12.0,
+        50.0
+      ],
+      "clean_min_max_lb": [
+        12.0,
+        50.0
+      ]
+    },
+    {
+      "field": "BMI",
+      "type": "numeric",
+      "guide": "Natality/Fetal Death User Guide: 13.0-69.9 (99.9=Unknown)",
+      "sentinel_counts": {
+        "99.9": {
+          "sb": 22836,
+          "lb": 8189
+        }
+      },
+      "raw_min_max_sb": [
+        13.0,
+        99.9
+      ],
+      "raw_min_max_lb": [
+        13.0,
+        99.9
+      ],
+      "clean_min_max_sb": [
+        13.0,
+        69.5
+      ],
+      "clean_min_max_lb": [
+        13.0,
+        69.0
+      ]
+    },
+    {
+      "field": "PRIORDEAD",
+      "type": "numeric",
+      "guide": "Natality/Fetal Death User Guide: 00-30 (99=Unknown)",
+      "sentinel_counts": {
+        "99": {
+          "sb": 10042,
+          "lb": 894
+        }
+      },
+      "raw_min_max_sb": [
+        0.0,
+        99.0
+      ],
+      "raw_min_max_lb": [
+        0.0,
+        99.0
+      ],
+      "clean_min_max_sb": [
+        0.0,
+        20.0
+      ],
+      "clean_min_max_lb": [
+        0.0,
+        12.0
+      ]
+    },
+    {
+      "field": "PRIORLIVE",
+      "type": "numeric",
+      "guide": "Natality/Fetal Death User Guide: 00-30 (99=Unknown)",
+      "sentinel_counts": {
+        "99": {
+          "sb": 7517,
+          "lb": 521
+        }
+      },
+      "raw_min_max_sb": [
+        0.0,
+        99.0
+      ],
+      "raw_min_max_lb": [
+        0.0,
+        99.0
+      ],
+      "clean_min_max_sb": [
+        0.0,
+        18.0
+      ],
+      "clean_min_max_lb": [
+        0.0,
+        19.0
+      ]
+    },
+    {
+      "field": "DPLURAL",
+      "type": "numeric",
+      "guide": "Natality/Fetal Death User Guide: 1-5 (9=Unknown)",
+      "sentinel_counts": {
+        "9": {
+          "sb": 138,
+          "lb": 0
+        }
+      },
+      "raw_min_max_sb": [
+        1.0,
+        9.0
+      ],
+      "raw_min_max_lb": [
+        1.0,
+        5.0
+      ],
+      "clean_min_max_sb": [
+        1.0,
+        5.0
+      ],
+      "clean_min_max_lb": [
+        1.0,
+        5.0
+      ]
+    },
+    {
+      "field": "M_Ht_In",
+      "type": "numeric",
+      "guide": "Natality/Fetal Death User Guide: 30-78 in (99=Unknown)",
+      "sentinel_counts": {
+        "99": {
+          "sb": 11488,
+          "lb": 1921
+        }
+      },
+      "raw_min_max_sb": [
+        30.0,
+        99.0
+      ],
+      "raw_min_max_lb": [
+        36.0,
+        99.0
+      ],
+      "clean_min_max_sb": [
+        30.0,
+        78.0
+      ],
+      "clean_min_max_lb": [
+        36.0,
+        78.0
+      ]
+    },
+    {
+      "field": "PWgt_R",
+      "type": "numeric",
+      "guide": "Natality/Fetal Death User Guide: 075-375 lbs (999=Unknown)",
+      "sentinel_counts": {
+        "999": {
+          "sb": 20696,
+          "lb": 7204
+        }
+      },
+      "raw_min_max_sb": [
+        75.0,
+        999.0
+      ],
+      "raw_min_max_lb": [
+        75.0,
+        999.0
+      ],
+      "clean_min_max_sb": [
+        75.0,
+        375.0
+      ],
+      "clean_min_max_lb": [
+        75.0,
+        375.0
+      ]
+    },
+    {
+      "field": "ILLB_R",
+      "type": "numeric",
+      "guide": "Natality/Fetal Death User Guide: 000-300 mo, 888=First birth, 999=Unknown",
+      "sentinel_counts": {
+        "999": {
+          "sb": 22568,
+          "lb": 11516
+        }
+      },
+      "raw_min_max_sb": [
+        3.0,
+        999.0
+      ],
+      "raw_min_max_lb": [
+        3.0,
+        999.0
+      ],
+      "clean_min_max_sb": [
+        3.0,
+        888.0
+      ],
+      "clean_min_max_lb": [
+        3.0,
+        888.0
+      ]
+    },
+    {
+      "field": "RF_EHYPE",
+      "type": "categorical",
+      "guide": "Natality/Fetal Death User Guide: Y=Yes, N=No, U/9=Unknown, X=Not applicable",
+      "counts_sb": {
+        "N": 160083,
+        "U": 9949,
+        "nan": 1681,
+        "Y": 1112
+      },
+      "counts_lb": {
+        "N": 358275,
+        "Y": 935,
+        "U": 357
+      }
+    },
+    {
+      "field": "RF_CESAR",
+      "type": "categorical",
+      "guide": "Natality/Fetal Death User Guide: Y=Yes, N=No, U/9=Unknown, X=Not applicable",
+      "counts_sb": {
+        "N": 137452,
+        "Y": 23743,
+        "U": 9949,
+        "nan": 1681
+      },
+      "counts_lb": {
+        "N": 265520,
+        "Y": 48789,
+        "nan": 44944,
+        "U": 314
+      }
+    },
+    {
+      "field": "CIG_REC",
+      "type": "categorical",
+      "guide": "Natality/Fetal Death User Guide: Y=Yes, N=No, U/9=Unknown, X=Not applicable",
+      "counts_sb": {
+        "N": 142731,
+        "U": 14286,
+        "Y": 14127,
+        "nan": 1681
+      },
+      "counts_lb": {
+        "N": 338952,
+        "Y": 19053,
+        "U": 1562
+      }
+    },
+    {
+      "field": "RF_INFTR",
+      "type": "categorical",
+      "guide": "Natality/Fetal Death User Guide: Y=Yes, N=No, U/9=Unknown, X=Not applicable",
+      "counts_sb": {
+        "N": 156572,
+        "U": 9949,
+        "Y": 4623,
+        "nan": 1681
+      },
+      "counts_lb": {
+        "N": 351600,
+        "Y": 7610,
+        "U": 357
+      }
+    },
+    {
+      "field": "RF_FEDRG",
+      "type": "categorical",
+      "guide": "Natality/Fetal Death User Guide: Y=Yes, N=No, U/9=Unknown, X=Not applicable",
+      "counts_sb": {
+        "X": 156572,
+        "U": 10157,
+        "N": 2698,
+        "Y": 1717,
+        "nan": 1681
+      },
+      "counts_lb": {
+        "X": 351600,
+        "N": 4440,
+        "Y": 2826,
+        "U": 701
+      }
+    },
+    {
+      "field": "RF_ARTEC",
+      "type": "categorical",
+      "guide": "Natality/Fetal Death User Guide: Y=Yes, N=No, U/9=Unknown, X=Not applicable",
+      "counts_sb": {
+        "X": 156572,
+        "U": 10157,
+        "Y": 3026,
+        "nan": 1681,
+        "N": 1389
+      },
+      "counts_lb": {
+        "X": 351600,
+        "Y": 5065,
+        "N": 2201,
+        "U": 701
+      }
+    },
+    {
+      "field": "RF_GDIAB",
+      "type": "categorical",
+      "guide": "Natality/Fetal Death User Guide: Y=Yes, N=No, U/9=Unknown, X=Not applicable",
+      "counts_sb": {
+        "N": 153468,
+        "U": 9949,
+        "Y": 7727,
+        "nan": 1681
+      },
+      "counts_lb": {
+        "N": 332949,
+        "Y": 26261,
+        "U": 357
+      }
+    },
+    {
+      "field": "RF_GHYPE",
+      "type": "categorical",
+      "guide": "Natality/Fetal Death User Guide: Y=Yes, N=No, U/9=Unknown, X=Not applicable",
+      "counts_sb": {
+        "N": 149656,
+        "Y": 11539,
+        "U": 9949,
+        "nan": 1681
+      },
+      "counts_lb": {
+        "N": 330068,
+        "Y": 29142,
+        "U": 357
+      }
+    }
+  ],
+  "cleaning_row_changes": [
+    {
+      "field": "MAGER",
+      "changed_sb": 0,
+      "changed_lb": 0
+    },
+    {
+      "field": "BMI",
+      "changed_sb": 22836,
+      "changed_lb": 8189
+    },
+    {
+      "field": "PRIORDEAD",
+      "changed_sb": 10042,
+      "changed_lb": 894
+    },
+    {
+      "field": "PRIORLIVE",
+      "changed_sb": 7517,
+      "changed_lb": 521
+    },
+    {
+      "field": "DPLURAL",
+      "changed_sb": 138,
+      "changed_lb": 0
+    },
+    {
+      "field": "M_Ht_In",
+      "changed_sb": 11488,
+      "changed_lb": 1921
+    },
+    {
+      "field": "PWgt_R",
+      "changed_sb": 20696,
+      "changed_lb": 7204
+    },
+    {
+      "field": "ILLB_R",
+      "changed_sb": 22568,
+      "changed_lb": 11516
+    },
+    {
+      "field": "RF_EHYPE",
+      "changed_sb": 9949,
+      "changed_lb": 357
+    },
+    {
+      "field": "RF_CESAR",
+      "changed_sb": 9949,
+      "changed_lb": 314
+    },
+    {
+      "field": "CIG_REC",
+      "changed_sb": 14286,
+      "changed_lb": 1562
+    },
+    {
+      "field": "RF_INFTR",
+      "changed_sb": 9949,
+      "changed_lb": 357
+    },
+    {
+      "field": "RF_FEDRG",
+      "changed_sb": 10157,
+      "changed_lb": 701
+    },
+    {
+      "field": "RF_ARTEC",
+      "changed_sb": 10157,
+      "changed_lb": 701
+    },
+    {
+      "field": "RF_GDIAB",
+      "changed_sb": 9949,
+      "changed_lb": 357
+    },
+    {
+      "field": "RF_GHYPE",
+      "changed_sb": 9949,
+      "changed_lb": 357
+    }
+  ],
+  "models": {
+    "E8c": {
+      "train_cc_n": 321317,
+      "train_cc_sb": 102783,
+      "train_cc_lb": 218534,
+      "pi_train_cc": 0.31988,
+      "pi_true_cc": 0.004392,
+      "lb_sampling_fraction": 0.012346,
+      "lb_weight": 81.0011,
+      "a_complete_case_headline": {
+        "n_sb": 31193,
+        "n_lb": 87300,
+        "auc": 0.654189,
+        "ci95": [
+          0.650455,
+          0.657869
+        ]
+      },
+      "b_all_train_native_nan_cc_test": {
+        "n_sb": 31193,
+        "n_lb": 87300,
+        "auc": 0.654356,
+        "ci95": [
+          0.650625,
+          0.658023
+        ]
+      },
+      "c_all_train_all_test_includes_damage_not_headline": {
+        "n_sb": 40221,
+        "n_lb": 89889,
+        "auc": 0.71716,
+        "ci95": [
+          0.713954,
+          0.720346
+        ]
+      },
+      "calibration_a_10bin": {
+        "weighted_brier": 0.004347,
+        "mean_pred": 0.004401,
+        "mean_obs": 0.004392,
+        "bins": [
+          {
+            "bin": 1,
+            "n_raw": 11847,
+            "pred_mean": 0.002098,
+            "obs_rate": 0.00209
+          },
+          {
+            "bin": 2,
+            "n_raw": 11851,
+            "pred_mean": 0.002507,
+            "obs_rate": 0.002595
+          },
+          {
+            "bin": 3,
+            "n_raw": 11849,
+            "pred_mean": 0.00278,
+            "obs_rate": 0.002701
+          },
+          {
+            "bin": 4,
+            "n_raw": 11850,
+            "pred_mean": 0.003045,
+            "obs_rate": 0.003126
+          },
+          {
+            "bin": 5,
+            "n_raw": 11825,
+            "pred_mean": 0.003365,
+            "obs_rate": 0.003467
+          },
+          {
+            "bin": 6,
+            "n_raw": 11874,
+            "pred_mean": 0.003746,
+            "obs_rate": 0.003783
+          },
+          {
+            "bin": 7,
+            "n_raw": 11848,
+            "pred_mean": 0.004305,
+            "obs_rate": 0.004396
+          },
+          {
+            "bin": 8,
+            "n_raw": 11850,
+            "pred_mean": 0.005064,
+            "obs_rate": 0.005092
+          },
+          {
+            "bin": 9,
+            "n_raw": 11843,
+            "pred_mean": 0.006262,
+            "obs_rate": 0.006335
+          },
+          {
+            "bin": 10,
+            "n_raw": 11856,
+            "pred_mean": 0.017552,
+            "obs_rate": 0.016669
+          }
+        ]
+      }
+    },
+    "E4c": {
+      "train_cc_n": 320936,
+      "train_cc_sb": 102636,
+      "train_cc_lb": 218300,
+      "pi_train_cc": 0.319802,
+      "pi_true_cc": 0.004389,
+      "lb_sampling_fraction": 0.012346,
+      "lb_weight": 81.0011,
+      "a_complete_case_headline": {
+        "n_sb": 31152,
+        "n_lb": 87250,
+        "auc": 0.664476,
+        "ci95": [
+          0.660844,
+          0.668081
+        ]
+      },
+      "b_all_train_native_nan_cc_test": {
+        "n_sb": 31152,
+        "n_lb": 87250,
+        "auc": 0.664515,
+        "ci95": [
+          0.660902,
+          0.668071
+        ]
+      },
+      "c_all_train_all_test_includes_damage_not_headline": {
+        "n_sb": 40221,
+        "n_lb": 89889,
+        "auc": 0.725048,
+        "ci95": [
+          0.721909,
+          0.728199
+        ]
+      },
+      "calibration_a_10bin": {
+        "weighted_brier": 0.004341,
+        "mean_pred": 0.004358,
+        "mean_obs": 0.004389,
+        "bins": [
+          {
+            "bin": 1,
+            "n_raw": 11839,
+            "pred_mean": 0.001919,
+            "obs_rate": 0.001878
+          },
+          {
+            "bin": 2,
+            "n_raw": 11842,
+            "pred_mean": 0.00243,
+            "obs_rate": 0.00248
+          },
+          {
+            "bin": 3,
+            "n_raw": 11840,
+            "pred_mean": 0.002736,
+            "obs_rate": 0.002685
+          },
+          {
+            "bin": 4,
+            "n_raw": 11833,
+            "pred_mean": 0.003012,
+            "obs_rate": 0.003074
+          },
+          {
+            "bin": 5,
+            "n_raw": 11847,
+            "pred_mean": 0.003301,
+            "obs_rate": 0.00338
+          },
+          {
+            "bin": 6,
+            "n_raw": 11837,
+            "pred_mean": 0.003661,
+            "obs_rate": 0.003812
+          },
+          {
+            "bin": 7,
+            "n_raw": 11840,
+            "pred_mean": 0.004189,
+            "obs_rate": 0.004301
+          },
+          {
+            "bin": 8,
+            "n_raw": 11843,
+            "pred_mean": 0.005062,
+            "obs_rate": 0.005117
+          },
+          {
+            "bin": 9,
+            "n_raw": 11840,
+            "pred_mean": 0.006506,
+            "obs_rate": 0.006533
+          },
+          {
+            "bin": 10,
+            "n_raw": 11841,
+            "pred_mean": 0.018382,
+            "obs_rate": 0.018121
+          }
+        ]
+      }
+    }
+  },
+  "export_dir": "E:\\fetal_backup\\tabular_clean",
+  "make_e8c_demo_default": true,
+  "old_e8_cc_auc_threshold": 0.6518
+}

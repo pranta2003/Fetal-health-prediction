@@ -1,3 +1,6 @@
+> [!WARNING]
+> **SUPERSEDED BY PROMPT 41**: Numbers in this document came from load_clean() before CDC numeric sentinel codes (BMI=99.9, PRIORDEAD=99, PRIORLIVE=99, DPLURAL=9) were converted to NaN. See prompt41_sentinel_clean_audit.md (E8c 0.654189, E4c 0.664476 complete-case).
+
 # Prompt 39: `ILLB_R`, `M_Ht_In`, `PWgt_R` Sensitivity & Clean-Only Missingness Artefact Check
 
 ## 1. Missing Rates by Outcome (`ILLB_R` `888` encoded explicitly as `first_birth`; `999`/`NaN` = missing)

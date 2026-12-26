@@ -1,3 +1,6 @@
+> [!WARNING]
+> **SUPERSEDED BY PROMPT 41**: Numbers in this document came from load_clean() before CDC numeric sentinel codes (BMI=99.9, PRIORDEAD=99, PRIORLIVE=99, DPLURAL=9) were converted to NaN. See prompt41_sentinel_clean_audit.md (E8c 0.654189, E4c 0.664476 complete-case).
+
 # Prompt 37: Koivu & Sairanen 2020 Benchmark Verification & LightGBM Ablation
 
 ## 1. E4-13 Early vs Pooled AUC Verification

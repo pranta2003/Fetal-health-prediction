@@ -1,3 +1,6 @@
+> [!WARNING]
+> **SUPERSEDED BY PROMPT 41**: Numbers in this document came from load_clean() before CDC numeric sentinel codes (BMI=99.9, PRIORDEAD=99, PRIORLIVE=99, DPLURAL=9) were converted to NaN. See prompt41_sentinel_clean_audit.md (E8c 0.654189, E4c 0.664476 complete-case).
+
 # Prompt 32: Plain Metrics, Prior-Shift Calibration, Artefact Audit & E5 Proposal
 
 - Test split (`YEAR >= 2022`): `n_sb=40,221`, `n_lb=89,889`, live-birth weight=`80.996` (sampling fraction=`0.012346` to match true prevalence `0.005494`).

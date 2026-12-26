@@ -1,3 +1,6 @@
+> [!WARNING]
+> **SUPERSEDED BY PROMPT 41**: Numbers in this document came from load_clean() before CDC numeric sentinel codes (BMI=99.9, PRIORDEAD=99, PRIORLIVE=99, DPLURAL=9) were converted to NaN. See prompt41_sentinel_clean_audit.md (E8c 0.654189, E4c 0.664476 complete-case).
+
 # Prompt 34: 30-Field Table, Labelled Demographic Sensitivities & Exported E4 GA-Window AUCs
 
 ## 1. 30-Field Shared Antepartum Audit Table

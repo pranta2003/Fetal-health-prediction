@@ -44,6 +44,10 @@ REPO_WORK = Path(__file__).resolve().parents[3]
 EXAMPLES_DIR = REPO_WORK / "docs" / "demo_examples"
 
 AC_BACKUP_CKPTS = [rf"E:\fetal_backup\ac_final\s{i}\best.pt" for i in range(1, 5)]
+E8C_PIPE_PATH = Path(r"E:\fetal_backup\tabular_clean\e8c_xgb_pipeline.joblib")
+E8C_META_PATH = Path(r"E:\fetal_backup\tabular_clean\e8c_metadata.json")
+E4C_PIPE_PATH = Path(r"E:\fetal_backup\tabular_clean\e4c_xgb_pipeline.joblib")
+E4C_META_PATH = Path(r"E:\fetal_backup\tabular_clean\e4c_metadata.json")
 E8_PIPE_PATH = Path(r"E:\fetal_backup\tabular_e8\e8_xgb_pipeline.joblib")
 E8_META_PATH = Path(r"E:\fetal_backup\tabular_e8\e8_metadata.json")
 E8X_PIPE_PATH = Path(r"E:\fetal_backup\tabular_e8x\e8x_xgb_pipeline.joblib")
@@ -51,12 +55,13 @@ E8X_META_PATH = Path(r"E:\fetal_backup\tabular_e8x\e8x_metadata.json")
 E11_PIPE_PATH = Path(r"E:\fetal_backup\tabular_e11\e11_xgb_pipeline.joblib")
 E11_META_PATH = Path(r"E:\fetal_backup\tabular_e11\e11_metadata.json")
 E4_PIPE_PATH = Path(r"E:\fetal_backup\tabular_e4\e4_xgb_pipeline.joblib")
-E4_META_PATH = Path(r"E:\fetal-github-clone") if False else Path(r"E:\fetal_backup\tabular_e4\e4_metadata.json")
+E4_META_PATH = Path(r"E:\fetal_backup\tabular_e4\e4_metadata.json")
 
-MODEL_CHOICE_E8 = "8-feature default (no GDIAB/GHYPE or fertility treatments)"
+MODEL_CHOICE_E8 = "E8c 8-feature cleaned default (complete-case, no sentinel codes)"
+MODEL_CHOICE_E4C = "E4c 13-feature cleaned headline (complete-case, includes GDIAB/GHYPE & fertility)"
 MODEL_CHOICE_E8X = "E8x optional (trained only on records where they are present; not comparable to pooled numbers)"
-MODEL_CHOICE_E11 = "11-feature model (includes fertility treatments, no GDIAB/GHYPE)"
-MODEL_CHOICE_E4 = "13-feature headline model (includes gestational diabetes / hypertension)"
+MODEL_CHOICE_E11 = "E11 legacy (includes fertility treatments, no GDIAB/GHYPE)"
+MODEL_CHOICE_E4 = "E4 legacy headline (uncleaned sentinels, includes GDIAB/GHYPE)"
 
 SYNTHETIC_EXAMPLE_LABEL = (
     "Synthetic scenario: gestational age and pregnancy facts are ASSUMED for illustration; "
@@ -161,8 +166,8 @@ def validate_demo_inputs(
         ("Pregnancy plurality", plurality),
     ]
     use_e8x = model_choice == MODEL_CHOICE_E8X
-    use_e11 = model_choice in (MODEL_CHOICE_E11, MODEL_CHOICE_E4)
-    use_headline = model_choice == MODEL_CHOICE_E4
+    use_e11 = model_choice in (MODEL_CHOICE_E11, MODEL_CHOICE_E4, MODEL_CHOICE_E4C)
+    use_headline = model_choice in (MODEL_CHOICE_E4, MODEL_CHOICE_E4C)
     if use_e8x:
         required_dropdowns.append(("Inter-pregnancy interval / first birth (E8x)", illb_group))
         if maternal_height_in is None or float(maternal_height_in) <= 0:
@@ -273,14 +278,16 @@ def evaluate_demo_case(
     if tabular_model_path and tabular_meta_path:
         pipe_path = Path(tabular_model_path)
         meta_path = Path(tabular_meta_path)
-    elif model_choice == MODEL_CHOICE_E8X:
-        pipe_path, meta_path = E8X_PIPE_PATH, E8X_META_PATH
+    elif model_choice == MODEL_CHOICE_E4C:
+        pipe_path, meta_path = E4C_PIPE_PATH, E4C_META_PATH
     elif model_choice == MODEL_CHOICE_E4:
         pipe_path, meta_path = E4_PIPE_PATH, E4_META_PATH
+    elif model_choice == MODEL_CHOICE_E8X:
+        pipe_path, meta_path = E8X_PIPE_PATH, E8X_META_PATH
     elif model_choice == MODEL_CHOICE_E11:
         pipe_path, meta_path = E11_PIPE_PATH, E11_META_PATH
     else:
-        pipe_path, meta_path = E8_PIPE_PATH, E8_META_PATH
+        pipe_path, meta_path = E8C_PIPE_PATH, E8C_META_PATH
 
     with tempfile.TemporaryDirectory(prefix="fetal_demo_") as tmp_dir:
         _step(0.05, "Step 1/6: Staging uploads in temporary folder")
@@ -381,6 +388,7 @@ def evaluate_demo_case(
             ga_days=validated["ga_days"],
             bpd_mm=hc_res["bpd_mm"],
             pi_train=float(meta["pi_train"]),
+            true_prevalence=float(meta.get("true_prevalence_cc", 0.005494)),
             n_draws=n_draws,
             seed=seed,
             residuals=residuals,
@@ -618,7 +626,7 @@ def build_demo_app() -> gr.Blocks:
 
             with gr.TabItem("Run Live 3-Plane CPU Inference"):
                 model_choice = gr.Radio(
-                    choices=[MODEL_CHOICE_E8, MODEL_CHOICE_E8X, MODEL_CHOICE_E11, MODEL_CHOICE_E4],
+                    choices=[MODEL_CHOICE_E8, MODEL_CHOICE_E4C, MODEL_CHOICE_E8X, MODEL_CHOICE_E11, MODEL_CHOICE_E4],
                     value=MODEL_CHOICE_E8,
                     label="Tabular Risk Model",
                 )
@@ -699,8 +707,8 @@ def build_demo_app() -> gr.Blocks:
 
                 def _toggle_model_fields(choice: str):
                     show_e8x = choice == MODEL_CHOICE_E8X
-                    show_e11 = choice in (MODEL_CHOICE_E11, MODEL_CHOICE_E4)
-                    show_e4 = choice == MODEL_CHOICE_E4
+                    show_e11 = choice in (MODEL_CHOICE_E11, MODEL_CHOICE_E4, MODEL_CHOICE_E4C)
+                    show_e4 = choice in (MODEL_CHOICE_E4, MODEL_CHOICE_E4C)
                     return (
                         gr.update(visible=show_e11),
                         gr.update(visible=show_e11),

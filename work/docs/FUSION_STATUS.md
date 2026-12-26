@@ -140,3 +140,15 @@ Audited by [scripts/audit_prompt34_30fields_and_ga_eval.py](file:///C:/fetal-git
 
 - **30-field audit**: **zero clean, non-protected unused fields** exist outside E4 (`MAGER`, `BMI`, `PRIORDEAD`, `PRIORLIVE`, `DPLURAL` are all already in E4). Labelled protected/demographic sensitivities (never headline): `E4 + RESTATUS` `0.707928` (`+0.000971`), `E4 + MBSTATE_REC` `0.719025` (`+0.012069`), `E4 + MRACE6` `0.724037` (`+0.017080`), all 3 `0.735568` (`+0.028612`). Decision rule (`>= +0.005`, CI excluding 0, no suspect/protected field) -> **keep E4 unchanged**.
 - **Exported E4 inside delivery GA windows (`YEAR >= 2022`, 5000-boot 95% CI)**: `overall` `0.706956 [0.703585, 0.710187]`, `20–27w` `0.579958 [0.559674, 0.600205]`, `28–36w` `0.626369 [0.619169, 0.633385]`, `37+w` `0.686104 [0.679194, 0.692871]`.
+
+
+## 11. Prompt 41: CDC Sentinel Cleaning, Complete-Case Headline (`E8c`, `E4c`) & Superseded Notice
+
+> [!WARNING]
+> **SUPERSEDED HISTORICAL STAGE-2 AUCs**: Earlier Stream 3 AUCs (`E4` `0.7070`, `E11` `0.6980`, `E8` `0.6976`, `E1` `0.7383`, Koivu `0.80`) were trained on `load_clean()` which did not convert numeric CDC sentinel codes (`BMI=99.9`, `PRIORDEAD=99`, `PRIORLIVE=99`, `DPLURAL=9`) to `NaN`. Those results are retained as historical audit records and **superseded** by `E8c` and `E4c` below.
+
+Audited and exported by [scripts/audit_prompt41_sentinel_clean.py](file:///C:/fetal-github-clone/work/scripts/audit_prompt41_sentinel_clean.py) ([prompt41_sentinel_clean_audit.md](file:///C:/fetal-github-clone/work/docs/results/stream3_e4_audit/prompt41_sentinel_clean_audit.md), [shap_e4c_bar.png](file:///C:/fetal-github-clone/work/docs/figures/shap_e4c_bar.png), [shap_e4c_beeswarm.png](file:///C:/fetal-github-clone/work/docs/figures/shap_e4c_beeswarm.png)):
+- **Cleaned Complete-Case Headline (`YEAR >= 2022`, `5000`-boot 95% CI)**:
+  - **`E8c` (8-feature cleaned default)**: **`0.654189`** `[0.650455, 0.657869]` (`n_sb=31,193`, `n_lb=87,300`, `pi_train_cc=0.319880`, `pi_true_cc=0.004392`, Weighted Brier `0.004347`). Beats old E8's complete-case `0.6518`, so `E8c` is the new demo default (`E:\fetal_backup\tabular_clean\e8c_xgb_pipeline.joblib`).
+  - **`E4c` (13-feature cleaned headline)**: **`0.664476`** `[0.660844, 0.668081]` (`n_sb=31,152`, `n_lb=87,250`, `pi_train_cc=0.319802`, `pi_true_cc=0.004389`, Weighted Brier `0.004341`). Exported to `E:\fetal_backup\tabular_clean\e4c_xgb_pipeline.joblib`.
+  - **All-rows native-NaN (`c`, includes record-damage pattern, not headline)**: `E8c` `0.717160`, `E4c` `0.725048`.

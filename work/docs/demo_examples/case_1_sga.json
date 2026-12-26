@@ -10,7 +10,7 @@
     "Patient01789_Plane5_1_of_1.png"
   ],
   "provenance_note": "Biometry from FP subject FP_1789 (Patient01789_Plane3_1_of_3.png [0.3261 mm/px], Patient01789_Plane2_1_of_2.png / _2_of_2.png [0.3828 mm/px], Patient01789_Plane5_1_of_1.png [0.3828 mm/px]); GA (31w+0d) and all maternal pregnancy facts are ASSUMED for illustration.",
-  "model_used": "E8 (8-feature default, no RF_GDIAB/RF_GHYPE or fertility treatments)",
+  "model_used": "E8c (8-feature cleaned complete-case default, no sentinel codes)",
   "ga_weeks": 31,
   "ga_days": 0,
   "maternal_features": {
@@ -61,46 +61,46 @@
     6.2
   ],
   "growth_category": "SGA (<10th)",
-  "baseline_risk": 0.002221061131501376,
-  "updated_risk_median": 0.009404590130574843,
+  "baseline_risk": 0.0022002931358906276,
+  "updated_risk_median": 0.009317279894974306,
   "updated_risk_ci90": [
-    0.007233745748877598,
-    0.011762157644342443
+    0.0071664433743868295,
+    0.011653217725405183
   ],
   "updated_risk_label": "illustrative, not validated",
   "clinical_explanation": {
-    "base_value_log_odds": -0.7108884453773499,
-    "margin_log_odds": -1.6188175678253174,
+    "base_value_log_odds": -0.7550767064094543,
+    "margin_log_odds": -1.4476637840270996,
     "top_features": [
-      {
-        "feature": "BMI",
-        "label": "Pre-pregnancy BMI (kg/m^2)",
-        "value": 22.5,
-        "shap_log_odds": -0.2911132276058197
-      },
       {
         "feature": "PRIORLIVE",
         "label": "Prior live births (count)",
         "value": 1,
-        "shap_log_odds": -0.22678883373737335
+        "shap_log_odds": -0.19990746676921844
+      },
+      {
+        "feature": "BMI",
+        "label": "Pre-pregnancy BMI (kg/m^2)",
+        "value": 22.5,
+        "shap_log_odds": -0.1783098429441452
       },
       {
         "feature": "PRIORDEAD",
         "label": "Prior fetal losses / stillbirths (count)",
         "value": 0,
-        "shap_log_odds": -0.1865616738796234
+        "shap_log_odds": -0.13538634777069092
       },
       {
         "feature": "MAGER",
         "label": "Maternal age (years)",
         "value": 27,
-        "shap_log_odds": -0.0876060351729393
+        "shap_log_odds": -0.07515498250722885
       },
       {
         "feature": "DPLURAL",
         "label": "Plurality (1=singleton, 2=twin, 3=triplet+)",
         "value": 1,
-        "shap_log_odds": -0.05235438048839569
+        "shap_log_odds": -0.054055001586675644
       }
     ],
     "record_keeping_warning": "RF_GDIAB, RF_GHYPE: direction may reflect record-keeping differences, not a clinical effect",
