@@ -1,0 +1,193 @@
+{
+  "missing_rates_by_outcome": {
+    "ILLB_R (999/NaN; 888=first_birth)": {
+      "train_sb_miss": 0.14095,
+      "train_lb_miss": 0.033678,
+      "test_sb_miss": 0.116331,
+      "test_lb_miss": 0.03031
+    },
+    "M_Ht_In (99/NaN)": {
+      "train_sb_miss": 0.069884,
+      "train_lb_miss": 0.005421,
+      "test_sb_miss": 0.063455,
+      "test_lb_miss": 0.005417
+    },
+    "PWgt_R (999/NaN)": {
+      "train_sb_miss": 0.121889,
+      "train_lb_miss": 0.020111,
+      "test_sb_miss": 0.121112,
+      "test_lb_miss": 0.020024
+    }
+  },
+  "e8_variants_pooled_2022plus": {
+    "E8_baseline": {
+      "auc": 0.687975,
+      "ci95": [
+        0.684871,
+        0.691202
+      ],
+      "diff_vs_base": 0.0,
+      "diff_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "E8_plus_ILLB_R": {
+      "auc": 0.712538,
+      "ci95": [
+        0.709336,
+        0.71572
+      ],
+      "diff_vs_base": 0.024563,
+      "diff_ci95": [
+        0.023046,
+        0.026145
+      ]
+    },
+    "E8_plus_M_Ht_In": {
+      "auc": 0.702955,
+      "ci95": [
+        0.699743,
+        0.706162
+      ],
+      "diff_vs_base": 0.01498,
+      "diff_ci95": [
+        0.013855,
+        0.016094
+      ]
+    },
+    "E8_plus_PWgt_R": {
+      "auc": 0.702851,
+      "ci95": [
+        0.699639,
+        0.706052
+      ],
+      "diff_vs_base": 0.014876,
+      "diff_ci95": [
+        0.01377,
+        0.015976
+      ]
+    },
+    "E8_plus_all3": {
+      "auc": 0.713984,
+      "ci95": [
+        0.710799,
+        0.717153
+      ],
+      "diff_vs_base": 0.026009,
+      "diff_ci95": [
+        0.02443,
+        0.027623
+      ]
+    }
+  },
+  "e4_variants_pooled_2022plus": {
+    "E4_13_baseline": {
+      "auc": 0.694203,
+      "ci95": [
+        0.691025,
+        0.697478
+      ],
+      "diff_vs_base": 0.0,
+      "diff_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "E4_13_plus_ILLB_R": {
+      "auc": 0.720995,
+      "ci95": [
+        0.717841,
+        0.724159
+      ],
+      "diff_vs_base": 0.026793,
+      "diff_ci95": [
+        0.025211,
+        0.028395
+      ]
+    },
+    "E4_13_plus_M_Ht_In": {
+      "auc": 0.712291,
+      "ci95": [
+        0.709148,
+        0.715489
+      ],
+      "diff_vs_base": 0.018088,
+      "diff_ci95": [
+        0.016838,
+        0.019275
+      ]
+    },
+    "E4_13_plus_PWgt_R": {
+      "auc": 0.712219,
+      "ci95": [
+        0.709048,
+        0.715401
+      ],
+      "diff_vs_base": 0.018017,
+      "diff_ci95": [
+        0.016823,
+        0.019176
+      ]
+    },
+    "E4_13_plus_all3": {
+      "auc": 0.722333,
+      "ci95": [
+        0.719145,
+        0.725462
+      ],
+      "diff_vs_base": 0.02813,
+      "diff_ci95": [
+        0.026516,
+        0.029754
+      ]
+    }
+  },
+  "replace_e8_rule": {
+    "rule": "AUC gain >= 0.005, CI excludes 0, and no suspect field added",
+    "replace_e8": false,
+    "reason": "ILLB_R, M_Ht_In, and PWgt_R are all rated suspect (4.4x-14.5x higher SB missingness in Prompt 34 30-field audit)."
+  },
+  "clean_only_artefact_check": {
+    "early": {
+      "complete_case": {
+        "n_sb": 11395,
+        "n_lb": 71294,
+        "auc": 0.689935,
+        "auc_evaluated_on_complete_case_rows": 0.689935
+      },
+      "median_mode_imputed": {
+        "n_sb": 14689,
+        "n_lb": 74663,
+        "auc": 0.736687,
+        "auc_evaluated_on_complete_case_rows": 0.690433
+      },
+      "random_nonmissing_fill_constant_missingness": {
+        "n_sb": 14689,
+        "n_lb": 74663,
+        "auc": 0.726249,
+        "auc_evaluated_on_complete_case_rows": 0.690281
+      }
+    },
+    "late": {
+      "complete_case": {
+        "n_sb": 16557,
+        "n_lb": 71294,
+        "auc": 0.675593,
+        "auc_evaluated_on_complete_case_rows": 0.675593
+      },
+      "median_mode_imputed": {
+        "n_sb": 20390,
+        "n_lb": 74663,
+        "auc": 0.713305,
+        "auc_evaluated_on_complete_case_rows": 0.676
+      },
+      "random_nonmissing_fill_constant_missingness": {
+        "n_sb": 20390,
+        "n_lb": 74663,
+        "auc": 0.705166,
+        "auc_evaluated_on_complete_case_rows": 0.676192
+      }
+    }
+  }
+}
