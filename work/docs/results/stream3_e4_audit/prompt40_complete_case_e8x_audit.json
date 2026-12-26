@@ -1,0 +1,169 @@
+{
+  "prompt39_row_audit_note": {
+    "were_prompt39_rows_identical": true,
+    "prompt39_caveat": "Prompt 39 baseline and extended models were evaluated on identical imputed test rows (n_sb=40,221, n_lb=89,889 in full load_clean; note prompt39 script deduplicated on 16 usecols which dropped duplicate clinical rows), so the +0.026 gain mixed true signal with 4x-14x SB missingness.",
+    "full_load_clean_test_counts": {
+      "n_sb": 40221,
+      "n_lb": 89889
+    }
+  },
+  "identical_complete_case_counts": {
+    "train_le_2020": {
+      "n": 298571,
+      "n_sb": 86167,
+      "n_lb": 212404
+    },
+    "test_ge_2022": {
+      "n": 117301,
+      "n_sb": 31848,
+      "n_lb": 85453,
+      "lb_weight": 67.4642
+    }
+  },
+  "identical_complete_case_results": {
+    "E8": {
+      "auc": 0.652695,
+      "ci95": [
+        0.649109,
+        0.656278
+      ],
+      "diff_vs_e8": 0.0,
+      "diff_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "E8_plus_ILLB_R": {
+      "auc": 0.658489,
+      "ci95": [
+        0.654842,
+        0.662028
+      ],
+      "diff_vs_e8": 0.005794,
+      "diff_ci95": [
+        0.00467,
+        0.00691
+      ]
+    },
+    "E8_plus_M_Ht_In": {
+      "auc": 0.653931,
+      "ci95": [
+        0.650335,
+        0.657487
+      ],
+      "diff_vs_e8": 0.001236,
+      "diff_ci95": [
+        0.000641,
+        0.001813
+      ]
+    },
+    "E8_plus_PWgt_R": {
+      "auc": 0.65384,
+      "ci95": [
+        0.650263,
+        0.657388
+      ],
+      "diff_vs_e8": 0.001145,
+      "diff_ci95": [
+        0.000623,
+        0.001672
+      ]
+    },
+    "E8x_plus_all3": {
+      "auc": 0.659946,
+      "ci95": [
+        0.656397,
+        0.663495
+      ],
+      "diff_vs_e8": 0.00725,
+      "diff_ci95": [
+        0.005973,
+        0.008514
+      ]
+    },
+    "E4_13": {
+      "auc": 0.663552,
+      "ci95": [
+        0.659931,
+        0.66705
+      ],
+      "diff_vs_e8": 0.010856,
+      "diff_ci95": [
+        0.009546,
+        0.012215
+      ]
+    }
+  },
+  "selection_check": {
+    "sb_complete_vs_incomplete_distributions_2022plus": [
+      {
+        "feature": "MAGER",
+        "kind": "mean",
+        "complete_sb": 29.6943,
+        "incomplete_sb": 30.4442
+      },
+      {
+        "feature": "BMI",
+        "kind": "mean",
+        "complete_sb": 29.3776,
+        "incomplete_sb": 77.2333
+      },
+      {
+        "feature": "PRIORDEAD",
+        "kind": "mean",
+        "complete_sb": 0.8862,
+        "incomplete_sb": 25.7419
+      },
+      {
+        "feature": "PRIORLIVE",
+        "kind": "mean",
+        "complete_sb": 1.2277,
+        "incomplete_sb": 22.8899
+      },
+      {
+        "feature": "RF_EHYPE",
+        "kind": "share_Y / share_missing",
+        "complete_sb": "0.0073 / 0.0274",
+        "incomplete_sb": "0.0069 / 0.1605"
+      },
+      {
+        "feature": "RF_CESAR",
+        "kind": "share_Y / share_missing",
+        "complete_sb": "0.1502 / 0.0274",
+        "incomplete_sb": "0.1095 / 0.1605"
+      },
+      {
+        "feature": "CIG_REC",
+        "kind": "share_Y / share_missing",
+        "complete_sb": "0.0626 / 0.0429",
+        "incomplete_sb": "0.0434 / 0.2844"
+      },
+      {
+        "feature": "DPLURAL",
+        "kind": "share_plural>=2",
+        "complete_sb": 0.075,
+        "incomplete_sb": 0.0609
+      }
+    ],
+    "exported_e8_on_complete_rows": {
+      "n_sb": 31848,
+      "n_lb": 85453,
+      "auc": 0.651814,
+      "ci95": [
+        0.64828,
+        0.655294
+      ]
+    },
+    "exported_e8_on_incomplete_rows": {
+      "n_sb": 8373,
+      "n_lb": 4436,
+      "auc": 0.78331,
+      "ci95": [
+        0.775182,
+        0.791369
+      ]
+    }
+  },
+  "export_e8x_rule_passed": true,
+  "e8x_dir": "E:\\fetal_backup\\tabular_e8x"
+}

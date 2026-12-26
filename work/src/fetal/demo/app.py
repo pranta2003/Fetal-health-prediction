@@ -46,12 +46,15 @@ EXAMPLES_DIR = REPO_WORK / "docs" / "demo_examples"
 AC_BACKUP_CKPTS = [rf"E:\fetal_backup\ac_final\s{i}\best.pt" for i in range(1, 5)]
 E8_PIPE_PATH = Path(r"E:\fetal_backup\tabular_e8\e8_xgb_pipeline.joblib")
 E8_META_PATH = Path(r"E:\fetal_backup\tabular_e8\e8_metadata.json")
+E8X_PIPE_PATH = Path(r"E:\fetal_backup\tabular_e8x\e8x_xgb_pipeline.joblib")
+E8X_META_PATH = Path(r"E:\fetal_backup\tabular_e8x\e8x_metadata.json")
 E11_PIPE_PATH = Path(r"E:\fetal_backup\tabular_e11\e11_xgb_pipeline.joblib")
 E11_META_PATH = Path(r"E:\fetal_backup\tabular_e11\e11_metadata.json")
 E4_PIPE_PATH = Path(r"E:\fetal_backup\tabular_e4\e4_xgb_pipeline.joblib")
-E4_META_PATH = Path(r"E:\fetal_backup\tabular_e4\e4_metadata.json")
+E4_META_PATH = Path(r"E:\fetal-github-clone") if False else Path(r"E:\fetal_backup\tabular_e4\e4_metadata.json")
 
 MODEL_CHOICE_E8 = "8-feature default (no GDIAB/GHYPE or fertility treatments)"
+MODEL_CHOICE_E8X = "E8x optional (trained only on records where they are present; not comparable to pooled numbers)"
 MODEL_CHOICE_E11 = "11-feature model (includes fertility treatments, no GDIAB/GHYPE)"
 MODEL_CHOICE_E4 = "13-feature headline model (includes gestational diabetes / hypertension)"
 
@@ -78,6 +81,13 @@ PLURALITY_MAP: dict[str, int] = {
     "Twin (2)": 2,
     "Triplet or higher (3+)": 3,
 }
+ILLB_GROUP_MAP: dict[str, str] = {
+    "First live birth": "first_birth",
+    "< 18 months": "0_17m",
+    "18–35 months": "18_35m",
+    "36–59 months": "36_59m",
+    ">= 60 months": "60plus_m",
+}
 
 
 def validate_demo_inputs(
@@ -103,6 +113,9 @@ def validate_demo_inputs(
     model_choice: str = MODEL_CHOICE_E8,
     gestational_diabetes: str | None = None,
     gestational_hypertension: str | None = None,
+    illb_group: str | None = None,
+    maternal_height_in: float | None = None,
+    prepreg_weight_lbs: float | None = None,
 ) -> dict[str, Any]:
     """Validate all required demo inputs; raise ValueError with a clear message if anything is missing."""
     missing: list[str] = []
@@ -147,8 +160,15 @@ def validate_demo_inputs(
         ("Previous cesarean delivery", previous_cesarean),
         ("Pregnancy plurality", plurality),
     ]
+    use_e8x = model_choice == MODEL_CHOICE_E8X
     use_e11 = model_choice in (MODEL_CHOICE_E11, MODEL_CHOICE_E4)
     use_headline = model_choice == MODEL_CHOICE_E4
+    if use_e8x:
+        required_dropdowns.append(("Inter-pregnancy interval / first birth (E8x)", illb_group))
+        if maternal_height_in is None or float(maternal_height_in) <= 0:
+            missing.append("Maternal height in inches (E8x)")
+        if prepreg_weight_lbs is None or float(prepreg_weight_lbs) <= 0:
+            missing.append("Pre-pregnancy weight in lbs (E8x)")
     if use_e11:
         required_dropdowns.extend(
             [
@@ -184,6 +204,10 @@ def validate_demo_inputs(
         "CIG_REC": YNU_MAP[str(smoking)],
         "DPLURAL": PLURALITY_MAP[str(plurality)],
     }
+    if use_e8x:
+        maternal_features["ILLB_R_GROUP"] = ILLB_GROUP_MAP[str(illb_group)]
+        maternal_features["M_Ht_In"] = float(maternal_height_in)
+        maternal_features["PWgt_R"] = float(prepreg_weight_lbs)
     if use_e11:
         maternal_features["RF_ARTEC"] = YNU_MAP[str(art_ivf)]
         maternal_features["RF_INFTR"] = YNU_MAP[str(infertility_treatment)]
@@ -249,6 +273,8 @@ def evaluate_demo_case(
     if tabular_model_path and tabular_meta_path:
         pipe_path = Path(tabular_model_path)
         meta_path = Path(tabular_meta_path)
+    elif model_choice == MODEL_CHOICE_E8X:
+        pipe_path, meta_path = E8X_PIPE_PATH, E8X_META_PATH
     elif model_choice == MODEL_CHOICE_E4:
         pipe_path, meta_path = E4_PIPE_PATH, E4_META_PATH
     elif model_choice == MODEL_CHOICE_E11:
@@ -454,6 +480,9 @@ def run_demo_submission(
     model_choice: str,
     gestational_diabetes: str | None,
     gestational_hypertension: str | None,
+    illb_group: str | None = None,
+    maternal_height_in: float | None = None,
+    prepreg_weight_lbs: float | None = None,
     progress: gr.Progress = gr.Progress(),
 ):
     """Gradio click handler: validate strictly, run CPU inference in temp dir, return cards + warnings."""
@@ -481,6 +510,9 @@ def run_demo_submission(
             model_choice=model_choice,
             gestational_diabetes=gestational_diabetes,
             gestational_hypertension=gestational_hypertension,
+            illb_group=illb_group,
+            maternal_height_in=maternal_height_in,
+            prepreg_weight_lbs=prepreg_weight_lbs,
         )
         res = evaluate_demo_case(validated, progress_cb=progress)
         if not res.get("plausible", True):
@@ -586,7 +618,7 @@ def build_demo_app() -> gr.Blocks:
 
             with gr.TabItem("Run Live 3-Plane CPU Inference"):
                 model_choice = gr.Radio(
-                    choices=[MODEL_CHOICE_E8, MODEL_CHOICE_E11, MODEL_CHOICE_E4],
+                    choices=[MODEL_CHOICE_E8, MODEL_CHOICE_E8X, MODEL_CHOICE_E11, MODEL_CHOICE_E4],
                     value=MODEL_CHOICE_E8,
                     label="Tabular Risk Model",
                 )
@@ -641,7 +673,32 @@ def build_demo_app() -> gr.Blocks:
                         label="Gestational hypertension (13-feature headline model)",
                     )
 
+                with gr.Row():
+                    illb_group = gr.Dropdown(
+                        choices=list(ILLB_GROUP_MAP.keys()),
+                        value=None,
+                        visible=False,
+                        label="Inter-pregnancy interval / first birth (E8x)",
+                    )
+                    maternal_height_in = gr.Number(
+                        value=None,
+                        visible=False,
+                        minimum=30,
+                        maximum=90,
+                        precision=1,
+                        label="Maternal height in inches (E8x)",
+                    )
+                    prepreg_weight_lbs = gr.Number(
+                        value=None,
+                        visible=False,
+                        minimum=60,
+                        maximum=500,
+                        precision=1,
+                        label="Pre-pregnancy weight in lbs (E8x)",
+                    )
+
                 def _toggle_model_fields(choice: str):
+                    show_e8x = choice == MODEL_CHOICE_E8X
                     show_e11 = choice in (MODEL_CHOICE_E11, MODEL_CHOICE_E4)
                     show_e4 = choice == MODEL_CHOICE_E4
                     return (
@@ -650,12 +707,15 @@ def build_demo_app() -> gr.Blocks:
                         gr.update(visible=show_e11),
                         gr.update(visible=show_e4),
                         gr.update(visible=show_e4),
+                        gr.update(visible=show_e8x),
+                        gr.update(visible=show_e8x),
+                        gr.update(visible=show_e8x),
                     )
 
                 model_choice.change(
                     fn=_toggle_model_fields,
                     inputs=[model_choice],
-                    outputs=[art_ivf, inf_treat, fert_drugs, gdiab, ghype],
+                    outputs=[art_ivf, inf_treat, fert_drugs, gdiab, ghype, illb_group, maternal_height_in, prepreg_weight_lbs],
                 )
 
                 with gr.Row():
@@ -711,7 +771,7 @@ def build_demo_app() -> gr.Blocks:
                         ga_weeks, ga_days,
                         maternal_age, bmi, prior_losses, prior_live_births,
                         smoking, chronic_hype, prev_cesar, art_ivf, inf_treat, fert_drugs, plurality,
-                        model_choice, gdiab, ghype,
+                        model_choice, gdiab, ghype, illb_group, maternal_height_in, prepreg_weight_lbs,
                     ],
                     outputs=[live_status, live_bio, live_growth, live_risk, live_shap, live_shap_plot, live_warnings],
                 )

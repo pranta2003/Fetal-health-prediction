@@ -35,6 +35,9 @@ E4_FEATURE_LABELS: dict[str, str] = {
     "RF_FEDRG": "Fertility-enhancing drugs used (Y/N)",
     "CIG_REC": "Maternal smoking recode (Y/N)",
     "DPLURAL": "Plurality (1=singleton, 2=twin, 3=triplet+)",
+    "M_Ht_In": "Maternal height (inches)",
+    "PWgt_R": "Pre-pregnancy weight (lbs)",
+    "ILLB_R_GROUP": "Inter-pregnancy interval (first birth / months)",
 }
 
 SHAP_E4_NOTE = (
