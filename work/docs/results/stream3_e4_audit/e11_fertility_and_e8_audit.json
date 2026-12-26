@@ -1,0 +1,95 @@
+{
+  "train_audit_split": "YEAR <= 2020, COMBGEST >= 20",
+  "train_audit_n": 336220,
+  "audit_fields": [
+    {
+      "feature": "RF_INFTR",
+      "sb_yes_all": 0.025779,
+      "lb_yes_all": 0.019654,
+      "sb_yes_nonmissing": 0.027823,
+      "lb_yes_nonmissing": 0.01967,
+      "sb_missing_rate": 0.073454,
+      "lb_missing_rate": 0.000783
+    },
+    {
+      "feature": "RF_FEDRG",
+      "sb_yes_all": 0.009983,
+      "lb_yes_all": 0.007831,
+      "sb_yes_nonmissing": 0.010789,
+      "lb_yes_nonmissing": 0.007846,
+      "sb_missing_rate": 0.074674,
+      "lb_missing_rate": 0.0019
+    },
+    {
+      "feature": "RF_ARTEC",
+      "sb_yes_all": 0.016316,
+      "lb_yes_all": 0.012223,
+      "sb_yes_nonmissing": 0.017633,
+      "lb_yes_nonmissing": 0.012247,
+      "sb_missing_rate": 0.074674,
+      "lb_missing_rate": 0.0019
+    },
+    {
+      "feature": "RF_CESAR",
+      "sb_yes_all": 0.134879,
+      "lb_yes_all": 0.125023,
+      "sb_yes_nonmissing": 0.145572,
+      "lb_yes_nonmissing": 0.156392,
+      "sb_missing_rate": 0.073454,
+      "lb_missing_rate": 0.200578
+    },
+    {
+      "feature": "CIG_REC",
+      "sb_yes_all": 0.09125,
+      "lb_yes_all": 0.062919,
+      "sb_yes_nonmissing": 0.100638,
+      "lb_yes_nonmissing": 0.063201,
+      "sb_missing_rate": 0.093286,
+      "lb_missing_rate": 0.004467
+    },
+    {
+      "feature": "RF_EHYPE",
+      "sb_yes_all": 0.006234,
+      "lb_yes_all": 0.002674,
+      "sb_yes_nonmissing": 0.006728,
+      "lb_yes_nonmissing": 0.002676,
+      "sb_missing_rate": 0.073454,
+      "lb_missing_rate": 0.000783
+    }
+  ],
+  "test_split": "YEAR >= 2022, COMBGEST >= 20",
+  "lb_weight": 80.996279,
+  "n_boot": 5000,
+  "results": {
+    "clean5": {
+      "auc": 0.691433,
+      "ci95": [
+        0.688165,
+        0.694804
+      ]
+    },
+    "e8_no_fertility": {
+      "auc": 0.697581,
+      "ci95": [
+        0.694276,
+        0.700922
+      ]
+    },
+    "e11_ref": {
+      "auc": 0.698035,
+      "ci95": [
+        0.694752,
+        0.701337
+      ]
+    },
+    "diff_e8_minus_e11": {
+      "diff": -0.000455,
+      "ci95": [
+        -0.000735,
+        -0.000172
+      ]
+    }
+  },
+  "export_e8_rule_passed": true,
+  "e8_dir": "E:\\fetal_backup\\tabular_e8"
+}

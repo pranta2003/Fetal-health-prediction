@@ -19,7 +19,7 @@ class _DummyPipe:
         return np.array([[0.67, 0.33]], dtype=np.float64)
 
 
-def _valid_kwargs(tmp_path: Path, model_choice: str = app_mod.MODEL_CHOICE_E11):
+def _valid_kwargs(tmp_path: Path, model_choice: str = app_mod.MODEL_CHOICE_E8):
     h = tmp_path / "h.png"
     a = tmp_path / "a.png"
     f = tmp_path / "f.png"
@@ -41,14 +41,18 @@ def _valid_kwargs(tmp_path: Path, model_choice: str = app_mod.MODEL_CHOICE_E11):
         smoking="No",
         chronic_hypertension="No",
         previous_cesarean="No",
-        art_ivf="No",
-        infertility_treatment="No",
-        fertility_drugs="No",
+        art_ivf=None,
+        infertility_treatment=None,
+        fertility_drugs=None,
         plurality="Singleton (1)",
         model_choice=model_choice,
         gestational_diabetes=None,
         gestational_hypertension=None,
     )
+    if model_choice in (app_mod.MODEL_CHOICE_E11, app_mod.MODEL_CHOICE_E4):
+        kw["art_ivf"] = "No"
+        kw["infertility_treatment"] = "No"
+        kw["fertility_drugs"] = "No"
     if model_choice == app_mod.MODEL_CHOICE_E4:
         kw["gestational_diabetes"] = "No"
         kw["gestational_hypertension"] = "No"
@@ -100,13 +104,13 @@ def test_evaluate_demo_case_mocked_and_temp_cleanup(monkeypatch, tmp_path):
         },
     )
 
-    meta_path = tmp_path / "e11_metadata.json"
-    e11_keys = [
+    meta_path = tmp_path / "e8_metadata.json"
+    e8_keys = [
         "MAGER", "BMI", "PRIORDEAD", "PRIORLIVE",
-        "RF_EHYPE", "RF_CESAR", "RF_ARTEC", "RF_INFTR", "RF_FEDRG", "CIG_REC", "DPLURAL",
+        "RF_EHYPE", "RF_CESAR", "CIG_REC", "DPLURAL",
     ]
-    meta_path.write_text(json.dumps({"feature_order": e11_keys, "pi_train": 0.329629}), encoding="utf-8")
-    pipe_path = tmp_path / "e11.joblib"
+    meta_path.write_text(json.dumps({"feature_order": e8_keys, "pi_train": 0.329629}), encoding="utf-8")
+    pipe_path = tmp_path / "e8.joblib"
     pipe_path.write_bytes(b"dummy")
 
     val = app_mod.validate_demo_inputs(**_valid_kwargs(tmp_path))
@@ -131,7 +135,7 @@ def test_run_demo_submission_error_includes_standing_warnings():
     status, bio, growth, risk, shap_md, fig, warnings = app_mod.run_demo_submission(
         None, None, None, None, None, None, None, None,
         None, None, None, None, None, None, None, None, None, None, None,
-        app_mod.MODEL_CHOICE_E11, None, None,
+        app_mod.MODEL_CHOICE_E8, None, None,
     )
     assert "Input Error" in status
     assert "BPD not validated" in warnings
@@ -139,13 +143,14 @@ def test_run_demo_submission_error_includes_standing_warnings():
     assert "illustrative, not validated" in warnings
     assert "US vital-statistics" in warnings
     assert "Associations, not causes" in warnings
-    assert "RF_GDIAB" in warnings
+    assert "Low-importance Yes/No factors" in warnings
 
 
 def test_precomputed_examples_and_app_build():
     for cid in ("case_1_sga", "case_2_aga", "case_3_lga_highrisk"):
         header, bio, growth, risk, shap_md, g_fig, s_fig, warnings = app_mod.load_precomputed_example(cid)
         assert "Missing example file" not in header
+        assert "Synthetic scenario:" in header
         assert "Estimated Fetal Weight" in growth
         assert "illustrative, not validated" in risk
         assert Path(g_fig).is_file()

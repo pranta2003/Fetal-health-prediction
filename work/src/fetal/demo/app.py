@@ -43,13 +43,21 @@ REPO_WORK = Path(__file__).resolve().parents[3]
 EXAMPLES_DIR = REPO_WORK / "docs" / "demo_examples"
 
 AC_BACKUP_CKPTS = [rf"E:\fetal_backup\ac_final\s{i}\best.pt" for i in range(1, 5)]
+E8_PIPE_PATH = Path(r"E:\fetal_backup\tabular_e8\e8_xgb_pipeline.joblib")
+E8_META_PATH = Path(r"E:\fetal_backup\tabular_e8\e8_metadata.json")
 E11_PIPE_PATH = Path(r"E:\fetal_backup\tabular_e11\e11_xgb_pipeline.joblib")
 E11_META_PATH = Path(r"E:\fetal_backup\tabular_e11\e11_metadata.json")
 E4_PIPE_PATH = Path(r"E:\fetal_backup\tabular_e4\e4_xgb_pipeline.joblib")
 E4_META_PATH = Path(r"E:\fetal_backup\tabular_e4\e4_metadata.json")
 
-MODEL_CHOICE_E11 = "11-feature default (no gestational diabetes / hypertension)"
+MODEL_CHOICE_E8 = "8-feature default (no GDIAB/GHYPE or fertility treatments)"
+MODEL_CHOICE_E11 = "11-feature model (includes fertility treatments, no GDIAB/GHYPE)"
 MODEL_CHOICE_E4 = "13-feature headline model (includes gestational diabetes / hypertension)"
+
+SYNTHETIC_EXAMPLE_LABEL = (
+    "Synthetic scenario: gestational age and pregnancy facts are ASSUMED for illustration; "
+    "scans may come from different patients."
+)
 
 PERMANENT_BANNER = "Research prototype. Not a medical device. Not for clinical decisions."
 
@@ -60,7 +68,7 @@ STANDING_WARNINGS_MD = """
 - **Fusion illustrative, not validated**: The updated risk uses published delivery-weight odds ratios (Bukowski et al., *PLoS Med* 2014), not a linked ultrasound-to-stillbirth cohort, and overlaps with maternal risk factors.
 - **Model trained on US records**: Baseline risk is trained on CDC NVSS 2016–2021 US vital-statistics records and calibrated to US prevalence (0.549%).
 - **Associations, not causes**: SHAP feature contributions reflect statistical associations in vital-statistics records, not causal clinical effects.
-- **Diabetes / hypertension direction caveat**: In the 13-feature headline model, gestational diabetes (`RF_GDIAB`) and gestational hypertension (`RF_GHYPE`) can show negative log-odds due to fetal-death vs live-birth record-keeping differences and late-gestation diagnosis truncation, not a protective effect.
+- **Low-importance Yes/No factors direction caveat**: The direction of low-importance Yes/No clinical factors (such as `RF_GDIAB`/`RF_GHYPE` in the 13-feature headline model, or fertility and cesarean indicators) may reflect record-keeping differences and late-gestation diagnosis truncation rather than a clinical effect.
 """.strip()
 
 YNU_MAP: dict[str, Any] = {"No": "N", "Yes": "Y", "Unknown": np.nan}
@@ -87,11 +95,11 @@ def validate_demo_inputs(
     smoking: str | None,
     chronic_hypertension: str | None,
     previous_cesarean: str | None,
-    art_ivf: str | None,
-    infertility_treatment: str | None,
-    fertility_drugs: str | None,
-    plurality: str | None,
-    model_choice: str = MODEL_CHOICE_E11,
+    art_ivf: str | None = None,
+    infertility_treatment: str | None = None,
+    fertility_drugs: str | None = None,
+    plurality: str | None = None,
+    model_choice: str = MODEL_CHOICE_E8,
     gestational_diabetes: str | None = None,
     gestational_hypertension: str | None = None,
 ) -> dict[str, Any]:
@@ -136,12 +144,18 @@ def validate_demo_inputs(
         ("Smoking during pregnancy", smoking),
         ("Chronic hypertension", chronic_hypertension),
         ("Previous cesarean delivery", previous_cesarean),
-        ("Assisted reproductive technology (IVF)", art_ivf),
-        ("Infertility treatment", infertility_treatment),
-        ("Fertility-enhancing drugs", fertility_drugs),
         ("Pregnancy plurality", plurality),
     ]
+    use_e11 = model_choice in (MODEL_CHOICE_E11, MODEL_CHOICE_E4)
     use_headline = model_choice == MODEL_CHOICE_E4
+    if use_e11:
+        required_dropdowns.extend(
+            [
+                ("Assisted reproductive technology (IVF)", art_ivf),
+                ("Infertility treatment", infertility_treatment),
+                ("Fertility-enhancing drugs", fertility_drugs),
+            ]
+        )
     if use_headline:
         required_dropdowns.extend(
             [
@@ -166,12 +180,13 @@ def validate_demo_inputs(
         "PRIORLIVE": int(prior_live_births),
         "RF_EHYPE": YNU_MAP[str(chronic_hypertension)],
         "RF_CESAR": YNU_MAP[str(previous_cesarean)],
-        "RF_ARTEC": YNU_MAP[str(art_ivf)],
-        "RF_INFTR": YNU_MAP[str(infertility_treatment)],
-        "RF_FEDRG": YNU_MAP[str(fertility_drugs)],
         "CIG_REC": YNU_MAP[str(smoking)],
         "DPLURAL": PLURALITY_MAP[str(plurality)],
     }
+    if use_e11:
+        maternal_features["RF_ARTEC"] = YNU_MAP[str(art_ivf)]
+        maternal_features["RF_INFTR"] = YNU_MAP[str(infertility_treatment)]
+        maternal_features["RF_FEDRG"] = YNU_MAP[str(fertility_drugs)]
     if use_headline:
         maternal_features["RF_GDIAB"] = YNU_MAP[str(gestational_diabetes)]
         maternal_features["RF_GHYPE"] = YNU_MAP[str(gestational_hypertension)]
@@ -185,6 +200,7 @@ def validate_demo_inputs(
         "femur_mm_per_px": float(femur_mm_per_px),
         "ga_weeks": int(ga_weeks),
         "ga_days": int(ga_days),
+        "model_choice": model_choice,
         "use_headline": use_headline,
         "maternal_features": maternal_features,
     }
@@ -208,10 +224,10 @@ def _make_shap_plot(expl: dict[str, Any]):
     ax.barh(labels, vals, color=colors, height=0.55)
     ax.axvline(0.0, color="#0f172a", lw=1.0)
     ax.set_xlabel("SHAP Contribution (training log-odds)")
-    ax.set_title("Top-5 Clinical Feature Contributions (Associations, Not Causes)")
+    ax.set_title("Top-5 SHAP Log-Odds (Associations, Not Causes)", fontsize=10, pad=10)
     ax.tick_params(axis="y", labelsize=8)
     ax.grid(axis="x", alpha=0.25)
-    fig.tight_layout()
+    fig.tight_layout(pad=1.2)
     return fig
 
 
@@ -228,9 +244,16 @@ def evaluate_demo_case(
         if progress_cb is not None:
             progress_cb(frac, desc=desc)
 
-    use_headline = bool(validated["use_headline"])
-    pipe_path = Path(tabular_model_path) if tabular_model_path else (E4_PIPE_PATH if use_headline else E11_PIPE_PATH)
-    meta_path = Path(tabular_meta_path) if tabular_meta_path else (E4_META_PATH if use_headline else E11_META_PATH)
+    model_choice = validated.get("model_choice", MODEL_CHOICE_E8)
+    if tabular_model_path and tabular_meta_path:
+        pipe_path = Path(tabular_model_path)
+        meta_path = Path(tabular_meta_path)
+    elif model_choice == MODEL_CHOICE_E4:
+        pipe_path, meta_path = E4_PIPE_PATH, E4_META_PATH
+    elif model_choice == MODEL_CHOICE_E11:
+        pipe_path, meta_path = E11_PIPE_PATH, E11_META_PATH
+    else:
+        pipe_path, meta_path = E8_PIPE_PATH, E8_META_PATH
 
     with tempfile.TemporaryDirectory(prefix="fetal_demo_") as tmp_dir:
         _step(0.05, "Step 1/6: Staging uploads in temporary folder")
@@ -311,7 +334,7 @@ def evaluate_demo_case(
     cat = "SGA (<10th)" if pct < 10.0 else ("LGA (>90th)" if pct > 90.0 else "AGA (10th-90th)")
 
     return {
-        "model_used": MODEL_CHOICE_E4 if use_headline else MODEL_CHOICE_E11,
+        "model_used": model_choice,
         "ga_weeks": validated["ga_weeks"],
         "ga_days": validated["ga_days"],
         "measurements_mm": {
@@ -453,7 +476,11 @@ def load_precomputed_example(case_id: str):
     figs = data.get("figures", {})
     growth_fig = str(EXAMPLES_DIR / figs["growth_risk"]) if "growth_risk" in figs else None
     shap_fig = str(EXAMPLES_DIR / figs["shap"]) if "shap" in figs else None
-    header = f"**{data['title']}** — {data['subtitle']}  \n*{data.get('source_image_note', '')}*"
+    header = (
+        f"**{data['title']}** — {data['subtitle']}  \n"
+        f"> **{data.get('scenario_disclaimer', SYNTHETIC_EXAMPLE_LABEL)}**  \n"
+        f"*{data.get('provenance_note', data.get('source_image_note', ''))}*"
+    )
     return (header, bio_md, growth_md, risk_md, shap_md, growth_fig, shap_fig, STANDING_WARNINGS_MD)
 
 
@@ -485,8 +512,8 @@ def build_demo_app() -> gr.Blocks:
                     ex_risk = gr.Markdown()
                     ex_shap = gr.Markdown()
                 with gr.Row():
-                    ex_fig_growth = gr.Image(label="EFW & Illustrative Risk", type="filepath")
-                    ex_fig_shap = gr.Image(label="SHAP Top-5 Explanation", type="filepath")
+                    ex_fig_growth = gr.Image(show_label=False, buttons=[], type="filepath")
+                    ex_fig_shap = gr.Image(show_label=False, buttons=[], type="filepath")
                 ex_warnings = gr.Markdown(STANDING_WARNINGS_MD)
 
                 btn_c1.click(
@@ -508,8 +535,8 @@ def build_demo_app() -> gr.Blocks:
 
             with gr.TabItem("Run Live 3-Plane CPU Inference"):
                 model_choice = gr.Radio(
-                    choices=[MODEL_CHOICE_E11, MODEL_CHOICE_E4],
-                    value=MODEL_CHOICE_E11,
+                    choices=[MODEL_CHOICE_E8, MODEL_CHOICE_E11, MODEL_CHOICE_E4],
+                    value=MODEL_CHOICE_E8,
                     label="Tabular Risk Model",
                 )
                 with gr.Row():
@@ -561,7 +588,9 @@ def build_demo_app() -> gr.Blocks:
                         label="Gestational hypertension (required only for 13-feature headline model)",
                     )
 
-                run_btn = gr.Button("Run Local CPU Assessment (~3–4 min)", variant="primary")
+                with gr.Row():
+                    prefill_btn = gr.Button("Load Local FP_1274 Scans (if on disk)")
+                    run_btn = gr.Button("Run Local CPU Assessment (~3–4 min)", variant="primary")
                 live_status = gr.Markdown()
                 with gr.Row():
                     live_bio = gr.Markdown()
@@ -571,6 +600,38 @@ def build_demo_app() -> gr.Blocks:
                     live_shap = gr.Markdown()
                 live_shap_plot = gr.Plot(label="SHAP Top-5 Plot")
                 live_warnings = gr.Markdown(STANDING_WARNINGS_MD)
+
+                def _prefill_local_fp1274():
+                    h = Path(r"C:\fetal-data\FP\images\Head\Patient01274_Plane3_2_of_4.png")
+                    a = Path(r"C:\fetal-data\FP\images\Abdomen\Patient01274_Plane2_1_of_1.png")
+                    f = Path(r"C:\fetal-data\FP\images\Femur\Patient01274_Plane5_1_of_3.png")
+                    if not (h.is_file() and a.is_file() and f.is_file()):
+                        return (
+                            None, None, None, None, None, None,
+                            None, None, None, None, None, None,
+                            None, None, None, None,
+                            "Local FP_1274 scans not found on disk (`C:\\fetal-data\\FP\\images`). Please upload 3 scans manually.",
+                        )
+                    return (
+                        str(h), str(a), str(f),
+                        0.3077, 0.4538, 0.4538,
+                        28, 4,
+                        30, 24.8, 0, 0,
+                        "No", "No", "No", "Singleton (1)",
+                        "Loaded local FP_1274 scans (`0.3077`, `0.4538`, `0.4538` mm/px) and assumed GA 28w+4d.",
+                    )
+
+                prefill_btn.click(
+                    fn=_prefill_local_fp1274,
+                    outputs=[
+                        head_img, abd_img, fem_img,
+                        head_px, abd_px, fem_px,
+                        ga_weeks, ga_days,
+                        maternal_age, bmi, prior_losses, prior_live_births,
+                        smoking, chronic_hype, prev_cesar, plurality,
+                        live_status,
+                    ],
+                )
 
                 run_btn.click(
                     fn=run_demo_submission,
@@ -593,12 +654,14 @@ def main() -> None:
     parser.add_argument("--no-browser", action="store_true", help="Do not automatically open a browser tab.")
     args = parser.parse_args()
 
+    allowed = [r"C:\fetal-data"] if Path(r"C:\fetal-data").is_dir() else None
     demo = build_demo_app()
     demo.launch(
         server_name="127.0.0.1",
         server_port=args.port,
         share=False,
         inbrowser=not args.no_browser,
+        allowed_paths=allowed,
     )
 
 

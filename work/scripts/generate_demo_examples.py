@@ -34,9 +34,14 @@ from fetal.fusion.growth_bridge import (
 )
 from fetal.fusion.risk_update import compute_fusion_risk_update
 
-E11_PIPE = Path(r"E:\fetal_backup\tabular_e11\e11_xgb_pipeline.joblib")
-E11_META = Path(r"E:\fetal_backup\tabular_e11\e11_metadata.json")
+E8_PIPE = Path(r"E:\fetal_backup\tabular_e8\e8_xgb_pipeline.joblib")
+E8_META = Path(r"E:\fetal_backup\tabular_e8\e8_metadata.json")
 OUT_DIR = REPO_WORK / "docs" / "demo_examples"
+
+SYNTHETIC_EXAMPLE_LABEL = (
+    "Synthetic scenario: gestational age and pregnancy facts are ASSUMED for illustration; "
+    "scans may come from different patients."
+)
 
 
 def _biometry_unc_90(val: float, res_arr: np.ndarray) -> list[float]:
@@ -80,10 +85,10 @@ def _save_growth_risk_figure(case: dict, out_path: Path) -> None:
         lw=1.8,
     )
     ax2.set_ylabel("Risk (%)")
-    ax2.set_title("Risk (Illustrative, Not Validated)")
+    ax2.set_title("Illustrative Risk (Not Validated)", fontsize=10, pad=10)
     ax2.grid(axis="y", alpha=0.25)
 
-    fig.tight_layout()
+    fig.tight_layout(pad=1.4)
     fig.savefig(out_path, bbox_inches="tight")
     plt.close(fig)
 
@@ -98,18 +103,18 @@ def _save_shap_figure(case: dict, out_path: Path) -> None:
     ax.barh(labels, vals, color=colors, height=0.55)
     ax.axvline(0.0, color="#0f172a", lw=1.0)
     ax.set_xlabel("SHAP Contribution (training log-odds)")
-    ax.set_title("Top-5 Clinical Feature Contributions (Associations, Not Causes)")
+    ax.set_title("Top-5 SHAP Log-Odds (Associations, Not Causes)", fontsize=10, pad=10)
     ax.tick_params(axis="y", labelsize=8)
     ax.grid(axis="x", alpha=0.25)
-    fig.tight_layout()
+    fig.tight_layout(pad=1.2)
     fig.savefig(out_path, bbox_inches="tight")
     plt.close(fig)
 
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    pipe = joblib.load(E11_PIPE)
-    meta = json.loads(E11_META.read_text(encoding="utf-8"))
+    pipe = joblib.load(E8_PIPE)
+    meta = json.loads(E8_META.read_text(encoding="utf-8"))
     req_features = list(meta["feature_order"])
     residuals = load_empirical_residuals()
 
@@ -118,6 +123,17 @@ def main() -> None:
             "id": "case_1_sga",
             "title": "Case 1 — Preterm SGA Pattern (FP_1789 biometry, 31w 0d)",
             "subtitle": "Lower-percentile EFW with low-risk maternal history",
+            "provenance_note": (
+                "Biometry from FP subject FP_1789 (Patient01789_Plane3_1_of_3.png [0.3261 mm/px], "
+                "Patient01789_Plane2_1_of_2.png / _2_of_2.png [0.3828 mm/px], Patient01789_Plane5_1_of_1.png [0.3828 mm/px]); "
+                "GA (31w+0d) and all maternal pregnancy facts are ASSUMED for illustration."
+            ),
+            "scan_files": [
+                "Patient01789_Plane3_1_of_3.png",
+                "Patient01789_Plane2_1_of_2.png",
+                "Patient01789_Plane5_1_of_1.png",
+            ],
+            "patient_id": "FP_1789",
             "hc_mm": 280.48,
             "bpd_mm": 78.53,
             "ac_mm": 243.90,
@@ -131,9 +147,6 @@ def main() -> None:
                 "PRIORLIVE": 1,
                 "RF_EHYPE": "N",
                 "RF_CESAR": "N",
-                "RF_ARTEC": "N",
-                "RF_INFTR": "N",
-                "RF_FEDRG": "N",
                 "CIG_REC": "N",
                 "DPLURAL": 1,
             },
@@ -142,6 +155,17 @@ def main() -> None:
             "id": "case_2_aga",
             "title": "Case 2 — Appropriate for Gestational Age (FP_1274 biometry, 28w 4d)",
             "subtitle": "Mid-percentile EFW with standard maternal profile",
+            "provenance_note": (
+                "Biometry from FP subject FP_1274 (Patient01274_Plane3_2_of_4.png [0.3077 mm/px], "
+                "Patient01274_Plane2_1_of_1.png [0.4538 mm/px], Patient01274_Plane5_1_of_3.png [0.4538 mm/px]); "
+                "GA (28w+4d) and all maternal pregnancy facts are ASSUMED for illustration."
+            ),
+            "scan_files": [
+                "Patient01274_Plane3_2_of_4.png",
+                "Patient01274_Plane2_1_of_1.png",
+                "Patient01274_Plane5_1_of_3.png",
+            ],
+            "patient_id": "FP_1274",
             "hc_mm": 250.57,
             "bpd_mm": 72.13,
             "ac_mm": 256.54,
@@ -155,9 +179,6 @@ def main() -> None:
                 "PRIORLIVE": 0,
                 "RF_EHYPE": "N",
                 "RF_CESAR": "N",
-                "RF_ARTEC": "N",
-                "RF_INFTR": "N",
-                "RF_FEDRG": "N",
                 "CIG_REC": "N",
                 "DPLURAL": 1,
             },
@@ -166,6 +187,17 @@ def main() -> None:
             "id": "case_3_lga_highrisk",
             "title": "Case 3 — LGA + Higher-Risk Maternal History (FP_1456 biometry, 35w 0d)",
             "subtitle": "Above-90th percentile EFW with prior loss, smoking, and chronic hypertension",
+            "provenance_note": (
+                "Biometry from FP subject FP_1456 (Patient01456_Plane3_1_of_3.png [0.3508 mm/px], "
+                "Patient01456_Plane2_1_of_1.png [0.3828 mm/px], Patient01456_Plane5_1_of_1.png [0.3828 mm/px]); "
+                "GA (35w+0d) and all maternal pregnancy facts are ASSUMED for illustration."
+            ),
+            "scan_files": [
+                "Patient01456_Plane3_1_of_3.png",
+                "Patient01456_Plane2_1_of_1.png",
+                "Patient01456_Plane5_1_of_1.png",
+            ],
+            "patient_id": "FP_1456",
             "hc_mm": 321.88,
             "bpd_mm": 91.08,
             "ac_mm": 343.33,
@@ -179,9 +211,6 @@ def main() -> None:
                 "PRIORLIVE": 1,
                 "RF_EHYPE": "Y",
                 "RF_CESAR": "Y",
-                "RF_ARTEC": "N",
-                "RF_INFTR": "N",
-                "RF_FEDRG": "N",
                 "CIG_REC": "Y",
                 "DPLURAL": 1,
             },
@@ -232,7 +261,11 @@ def main() -> None:
             "id": spec["id"],
             "title": spec["title"],
             "subtitle": spec["subtitle"],
-            "model_used": "E11 (11-feature default, no RF_GDIAB/RF_GHYPE)",
+            "scenario_disclaimer": SYNTHETIC_EXAMPLE_LABEL,
+            "patient_id": spec["patient_id"],
+            "scan_files": spec["scan_files"],
+            "provenance_note": spec["provenance_note"],
+            "model_used": "E8 (8-feature default, no RF_GDIAB/RF_GHYPE or fertility treatments)",
             "ga_weeks": spec["ga_weeks"],
             "ga_days": spec["ga_days"],
             "maternal_features": spec["maternal_features"],

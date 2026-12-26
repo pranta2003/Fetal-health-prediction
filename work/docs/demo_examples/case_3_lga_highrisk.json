@@ -2,7 +2,15 @@
   "id": "case_3_lga_highrisk",
   "title": "Case 3 \u2014 LGA + Higher-Risk Maternal History (FP_1456 biometry, 35w 0d)",
   "subtitle": "Above-90th percentile EFW with prior loss, smoking, and chronic hypertension",
-  "model_used": "E11 (11-feature default, no RF_GDIAB/RF_GHYPE)",
+  "scenario_disclaimer": "Synthetic scenario: gestational age and pregnancy facts are ASSUMED for illustration; scans may come from different patients.",
+  "patient_id": "FP_1456",
+  "scan_files": [
+    "Patient01456_Plane3_1_of_3.png",
+    "Patient01456_Plane2_1_of_1.png",
+    "Patient01456_Plane5_1_of_1.png"
+  ],
+  "provenance_note": "Biometry from FP subject FP_1456 (Patient01456_Plane3_1_of_3.png [0.3508 mm/px], Patient01456_Plane2_1_of_1.png [0.3828 mm/px], Patient01456_Plane5_1_of_1.png [0.3828 mm/px]); GA (35w+0d) and all maternal pregnancy facts are ASSUMED for illustration.",
+  "model_used": "E8 (8-feature default, no RF_GDIAB/RF_GHYPE or fertility treatments)",
   "ga_weeks": 35,
   "ga_days": 0,
   "maternal_features": {
@@ -12,9 +20,6 @@
     "PRIORLIVE": 1,
     "RF_EHYPE": "Y",
     "RF_CESAR": "Y",
-    "RF_ARTEC": "N",
-    "RF_INFTR": "N",
-    "RF_FEDRG": "N",
     "CIG_REC": "Y",
     "DPLURAL": 1
   },
@@ -56,46 +61,46 @@
     99.5
   ],
   "growth_category": "LGA (>90th)",
-  "baseline_risk": 0.07585419283815292,
-  "updated_risk_median": 0.19039321665499337,
+  "baseline_risk": 0.0858949756193547,
+  "updated_risk_median": 0.212115521319369,
   "updated_risk_ci90": [
-    0.13603188488511359,
-    0.25166485634407987
+    0.15272196971893615,
+    0.2779775411140385
   ],
   "updated_risk_label": "illustrative, not validated",
   "clinical_explanation": {
-    "base_value_log_odds": -0.7109152674674988,
-    "margin_log_odds": 1.9886727929115295,
+    "base_value_log_odds": -0.7108884453773499,
+    "margin_log_odds": 2.1239094138145447,
     "top_features": [
       {
         "feature": "PRIORDEAD",
         "label": "Prior fetal losses / stillbirths (count)",
         "value": 1,
-        "shap_log_odds": 1.681621789932251
+        "shap_log_odds": 1.6978342533111572
       },
       {
         "feature": "RF_EHYPE",
         "label": "Pre-pregnancy chronic hypertension (Y/N)",
         "value": "Y",
-        "shap_log_odds": 0.5113769769668579
+        "shap_log_odds": 0.5427455902099609
       },
       {
         "feature": "CIG_REC",
         "label": "Maternal smoking recode (Y/N)",
         "value": "Y",
-        "shap_log_odds": 0.3459617793560028
+        "shap_log_odds": 0.4504307806491852
       },
       {
         "feature": "MAGER",
         "label": "Maternal age (years)",
         "value": 38,
-        "shap_log_odds": 0.13921697437763214
+        "shap_log_odds": 0.2048950344324112
       },
       {
         "feature": "PRIORLIVE",
         "label": "Prior live births (count)",
         "value": 1,
-        "shap_log_odds": -0.10779384523630142
+        "shap_log_odds": -0.09531491994857788
       }
     ],
     "record_keeping_warning": "RF_GDIAB, RF_GHYPE: direction may reflect record-keeping differences, not a clinical effect",
