@@ -1,0 +1,568 @@
+{
+  "e4_13_early_vs_pooled_explanation": "Not a reuse bug: E4-13 early (21-27w SB n=12,208 vs term singleton LB n=75,185) gives 0.707047, whereas pooled E4-13 (>=20w SB n=40,221 vs >=20w LB n=89,889) gives 0.706956; they are distinct numbers (diff 0.000091) that both round to 0.7070.",
+  "absent_fields_note": {
+    "marital_status": "Absent from our 80-column CDC CSV (cannot ablate).",
+    "residence_RESTATUS": "Absent from baseline 21-feature BENCHMARK-REPLICATION LightGBM."
+  },
+  "ablations_complete_case": [
+    {
+      "name": "baseline_all_21",
+      "dropped": [],
+      "verdict": "mixed",
+      "known_before_delivery": "yes (except SEX/PRECARE timing)",
+      "early": {
+        "train_n": 173817,
+        "n_sb": 10716,
+        "n_lb": 72650,
+        "auc": 0.799814,
+        "ci95": [
+          0.795027,
+          0.804662
+        ]
+      },
+      "late": {
+        "train_n": 185892,
+        "n_sb": 15822,
+        "n_lb": 72650,
+        "auc": 0.752826,
+        "ci95": [
+          0.748211,
+          0.757368
+        ]
+      }
+    },
+    {
+      "name": "drop_race_MRACE6",
+      "dropped": [
+        "MRACE6"
+      ],
+      "verdict": "protected",
+      "known_before_delivery": "yes",
+      "early": {
+        "train_n": 173817,
+        "n_sb": 10716,
+        "n_lb": 72650,
+        "auc": 0.791401,
+        "ci95": [
+          0.786491,
+          0.796266
+        ]
+      },
+      "late": {
+        "train_n": 185892,
+        "n_sb": 15822,
+        "n_lb": 72650,
+        "auc": 0.744981,
+        "ci95": [
+          0.740354,
+          0.749727
+        ]
+      }
+    },
+    {
+      "name": "drop_education_MEDUC",
+      "dropped": [
+        "MEDUC"
+      ],
+      "verdict": "protected",
+      "known_before_delivery": "yes",
+      "early": {
+        "train_n": 173817,
+        "n_sb": 10716,
+        "n_lb": 72650,
+        "auc": 0.793973,
+        "ci95": [
+          0.789185,
+          0.798828
+        ]
+      },
+      "late": {
+        "train_n": 185892,
+        "n_sb": 15822,
+        "n_lb": 72650,
+        "auc": 0.743346,
+        "ci95": [
+          0.738683,
+          0.747875
+        ]
+      }
+    },
+    {
+      "name": "drop_WIC",
+      "dropped": [
+        "WIC"
+      ],
+      "verdict": "protected",
+      "known_before_delivery": "yes",
+      "early": {
+        "train_n": 173817,
+        "n_sb": 10716,
+        "n_lb": 72650,
+        "auc": 0.773876,
+        "ci95": [
+          0.768851,
+          0.778878
+        ]
+      },
+      "late": {
+        "train_n": 185892,
+        "n_sb": 15822,
+        "n_lb": 72650,
+        "auc": 0.729959,
+        "ci95": [
+          0.725103,
+          0.734625
+        ]
+      }
+    },
+    {
+      "name": "drop_birthplace_MBSTATE_REC",
+      "dropped": [
+        "MBSTATE_REC"
+      ],
+      "verdict": "protected",
+      "known_before_delivery": "yes",
+      "early": {
+        "train_n": 173817,
+        "n_sb": 10716,
+        "n_lb": 72650,
+        "auc": 0.797757,
+        "ci95": [
+          0.792914,
+          0.80262
+        ]
+      },
+      "late": {
+        "train_n": 185892,
+        "n_sb": 15822,
+        "n_lb": 72650,
+        "auc": 0.748925,
+        "ci95": [
+          0.744289,
+          0.7535
+        ]
+      }
+    },
+    {
+      "name": "drop_smoking_CIG_REC",
+      "dropped": [
+        "CIG_REC"
+      ],
+      "verdict": "clean",
+      "known_before_delivery": "yes",
+      "early": {
+        "train_n": 173817,
+        "n_sb": 10716,
+        "n_lb": 72650,
+        "auc": 0.796595,
+        "ci95": [
+          0.791803,
+          0.801479
+        ]
+      },
+      "late": {
+        "train_n": 185892,
+        "n_sb": 15822,
+        "n_lb": 72650,
+        "auc": 0.746718,
+        "ci95": [
+          0.74209,
+          0.751192
+        ]
+      }
+    },
+    {
+      "name": "drop_BMI",
+      "dropped": [
+        "BMI"
+      ],
+      "verdict": "clean",
+      "known_before_delivery": "yes",
+      "early": {
+        "train_n": 173838,
+        "n_sb": 10722,
+        "n_lb": 72658,
+        "auc": 0.800309,
+        "ci95": [
+          0.795556,
+          0.805115
+        ]
+      },
+      "late": {
+        "train_n": 185919,
+        "n_sb": 15826,
+        "n_lb": 72658,
+        "auc": 0.752887,
+        "ci95": [
+          0.748414,
+          0.757298
+        ]
+      }
+    },
+    {
+      "name": "drop_anthropometrics_BMI_Ht_Wt",
+      "dropped": [
+        "BMI",
+        "M_Ht_In",
+        "PWgt_R"
+      ],
+      "verdict": "clean",
+      "known_before_delivery": "yes",
+      "early": {
+        "train_n": 178477,
+        "n_sb": 11552,
+        "n_lb": 73905,
+        "auc": 0.798741,
+        "ci95": [
+          0.794019,
+          0.803328
+        ]
+      },
+      "late": {
+        "train_n": 190916,
+        "n_sb": 16839,
+        "n_lb": 73905,
+        "auc": 0.75396,
+        "ci95": [
+          0.749627,
+          0.758385
+        ]
+      }
+    },
+    {
+      "name": "drop_PRECARE",
+      "dropped": [
+        "PRECARE"
+      ],
+      "verdict": "suspect",
+      "known_before_delivery": "yes (certificate artifact)",
+      "early": {
+        "train_n": 178368,
+        "n_sb": 11478,
+        "n_lb": 73590,
+        "auc": 0.786384,
+        "ci95": [
+          0.781689,
+          0.791169
+        ]
+      },
+      "late": {
+        "train_n": 190611,
+        "n_sb": 16588,
+        "n_lb": 73590,
+        "auc": 0.747881,
+        "ci95": [
+          0.743325,
+          0.752326
+        ]
+      }
+    },
+    {
+      "name": "drop_SEX",
+      "dropped": [
+        "SEX"
+      ],
+      "verdict": "suspect",
+      "known_before_delivery": "partially (delivery record)",
+      "early": {
+        "train_n": 173817,
+        "n_sb": 10716,
+        "n_lb": 72650,
+        "auc": 0.799601,
+        "ci95": [
+          0.794756,
+          0.804459
+        ]
+      },
+      "late": {
+        "train_n": 185892,
+        "n_sb": 15822,
+        "n_lb": 72650,
+        "auc": 0.752422,
+        "ci95": [
+          0.747808,
+          0.757001
+        ]
+      }
+    },
+    {
+      "name": "drop_ILLB_R",
+      "dropped": [
+        "ILLB_R"
+      ],
+      "verdict": "clean",
+      "known_before_delivery": "yes",
+      "early": {
+        "train_n": 180006,
+        "n_sb": 11323,
+        "n_lb": 74092,
+        "auc": 0.797557,
+        "ci95": [
+          0.792787,
+          0.802182
+        ]
+      },
+      "late": {
+        "train_n": 192633,
+        "n_sb": 16613,
+        "n_lb": 74092,
+        "auc": 0.749206,
+        "ci95": [
+          0.74475,
+          0.753736
+        ]
+      }
+    },
+    {
+      "name": "drop_RF_GDIAB_RF_GHYPE",
+      "dropped": [
+        "RF_GDIAB",
+        "RF_GHYPE"
+      ],
+      "verdict": "suspect",
+      "known_before_delivery": "yes (truncation artifact)",
+      "early": {
+        "train_n": 173817,
+        "n_sb": 10716,
+        "n_lb": 72650,
+        "auc": 0.788364,
+        "ci95": [
+          0.783341,
+          0.79339
+        ]
+      },
+      "late": {
+        "train_n": 185892,
+        "n_sb": 15822,
+        "n_lb": 72650,
+        "auc": 0.751239,
+        "ci95": [
+          0.746642,
+          0.755783
+        ]
+      }
+    },
+    {
+      "name": "drop_fertility_INFTR_FEDRG_ARTEC",
+      "dropped": [
+        "RF_INFTR",
+        "RF_FEDRG",
+        "RF_ARTEC"
+      ],
+      "verdict": "suspect",
+      "known_before_delivery": "yes",
+      "early": {
+        "train_n": 173817,
+        "n_sb": 10716,
+        "n_lb": 72650,
+        "auc": 0.799453,
+        "ci95": [
+          0.794598,
+          0.804308
+        ]
+      },
+      "late": {
+        "train_n": 185892,
+        "n_sb": 15822,
+        "n_lb": 72650,
+        "auc": 0.752125,
+        "ci95": [
+          0.747468,
+          0.756636
+        ]
+      }
+    },
+    {
+      "name": "drop_RF_CESAR",
+      "dropped": [
+        "RF_CESAR"
+      ],
+      "verdict": "suspect",
+      "known_before_delivery": "yes",
+      "early": {
+        "train_n": 209245,
+        "n_sb": 10716,
+        "n_lb": 72650,
+        "auc": 0.799771,
+        "ci95": [
+          0.794967,
+          0.804647
+        ]
+      },
+      "late": {
+        "train_n": 221320,
+        "n_sb": 15822,
+        "n_lb": 72650,
+        "auc": 0.75247,
+        "ci95": [
+          0.747891,
+          0.756967
+        ]
+      }
+    },
+    {
+      "name": "drop_RF_EHYPE",
+      "dropped": [
+        "RF_EHYPE"
+      ],
+      "verdict": "clean",
+      "known_before_delivery": "yes",
+      "early": {
+        "train_n": 173817,
+        "n_sb": 10716,
+        "n_lb": 72650,
+        "auc": 0.799602,
+        "ci95": [
+          0.794855,
+          0.804423
+        ]
+      },
+      "late": {
+        "train_n": 185892,
+        "n_sb": 15822,
+        "n_lb": 72650,
+        "auc": 0.751954,
+        "ci95": [
+          0.747307,
+          0.756424
+        ]
+      }
+    },
+    {
+      "name": "drop_obstetric_PRIORLIVE_PRIORDEAD",
+      "dropped": [
+        "PRIORLIVE",
+        "PRIORDEAD"
+      ],
+      "verdict": "clean",
+      "known_before_delivery": "yes",
+      "early": {
+        "train_n": 174160,
+        "n_sb": 10779,
+        "n_lb": 72722,
+        "auc": 0.782221,
+        "ci95": [
+          0.777381,
+          0.787166
+        ]
+      },
+      "late": {
+        "train_n": 186379,
+        "n_sb": 15965,
+        "n_lb": 72722,
+        "auc": 0.730584,
+        "ci95": [
+          0.725856,
+          0.735211
+        ]
+      }
+    },
+    {
+      "name": "drop_MAGER",
+      "dropped": [
+        "MAGER"
+      ],
+      "verdict": "clean",
+      "known_before_delivery": "yes",
+      "early": {
+        "train_n": 173817,
+        "n_sb": 10716,
+        "n_lb": 72650,
+        "auc": 0.79704,
+        "ci95": [
+          0.792065,
+          0.801922
+        ]
+      },
+      "late": {
+        "train_n": 185892,
+        "n_sb": 15822,
+        "n_lb": 72650,
+        "auc": 0.750875,
+        "ci95": [
+          0.746285,
+          0.75538
+        ]
+      }
+    }
+  ],
+  "imputed_all_21": {
+    "early": {
+      "train_n": 235422,
+      "n_sb": 14959,
+      "n_lb": 76988,
+      "auc": 0.83568,
+      "ci95": [
+        0.831834,
+        0.839496
+      ]
+    },
+    "late": {
+      "train_n": 248329,
+      "n_sb": 20486,
+      "n_lb": 76988,
+      "auc": 0.783232,
+      "ci95": [
+        0.779312,
+        0.787129
+      ]
+    }
+  },
+  "clean_non_protected_only": {
+    "features": [
+      "MAGER",
+      "BMI",
+      "M_Ht_In",
+      "PWgt_R",
+      "PRIORLIVE",
+      "PRIORDEAD",
+      "ILLB_R",
+      "CIG_REC",
+      "RF_EHYPE"
+    ],
+    "complete_case": {
+      "early": {
+        "train_n": 214528,
+        "n_sb": 11478,
+        "n_lb": 73590,
+        "auc": 0.688874,
+        "ci95": [
+          0.683318,
+          0.694315
+        ]
+      },
+      "late": {
+        "train_n": 226771,
+        "n_sb": 16588,
+        "n_lb": 73590,
+        "auc": 0.676148,
+        "ci95": [
+          0.671368,
+          0.680857
+        ]
+      }
+    },
+    "imputed": {
+      "early": {
+        "train_n": 235422,
+        "n_sb": 14959,
+        "n_lb": 76988,
+        "auc": 0.738608,
+        "ci95": [
+          0.733819,
+          0.743238
+        ]
+      },
+      "late": {
+        "train_n": 248329,
+        "n_sb": 20486,
+        "n_lb": 76988,
+        "auc": 0.714636,
+        "ci95": [
+          0.710235,
+          0.718944
+        ]
+      }
+    }
+  }
+}
