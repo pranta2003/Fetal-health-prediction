@@ -1,3 +1,6 @@
+> [!WARNING]
+> **SUPERSEDED BY PROMPT 41**: Numbers in this document came from load_clean() before CDC numeric sentinel codes (BMI=99.9, PRIORDEAD=99, PRIORLIVE=99, DPLURAL=9) were converted to NaN. See prompt41_sentinel_clean_audit.md (E8c 0.654189, E4c 0.664476 complete-case).
+
 # Stream 3 E4 Train Data Audit (`YEAR <= 2020`) & Sensitivity Retrain
 
 - Train split (`YEAR <= 2020`, `COMBGEST >= 20`): `n=336,220` (stillbirths `n=111,485`, live births `n=224,735`).

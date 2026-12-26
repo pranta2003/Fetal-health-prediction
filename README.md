@@ -83,7 +83,7 @@ All reported metrics are tracked in [`work/docs/results/RESULTS_LEDGER.md`](work
 | **Stream 1: Femur Biometry (FL)** | Femur Length (FL) | BabyNet++ / FPUS23 / UCL | **DONE** | **MAE 1.1179 mm** (Round 4 ensemble)<br>Length NME: **0.0330** | `tests/test_femur_models.py`<br>`tests/test_femur_round2_checks.py` |
 | **Stream 2: Abdomen Biometry (AC)** | Abdominal Circumference (AC) | FASSD & UCL Cohort | **AUDITED / BENCHMARKED** | Baseline ensemble: **4.343 mm**<br>Single model: **4.395 mm**<br>FASSD s42 OOF: **4.946 mm** | `tests/test_ac_v3_regression.py`<br>`tests/test_ac_ensemble_regression.py` |
 | **Layer 3: Hadlock Growth Bridging** | EFW & Growth Centiles | Canonical Test Vectors | **DONE** | Vector test EFW: **1403.0 g** (exact)<br>HC/AC/FL Hadlock formula verified | `tests/test_hadlock.py`<br>`tests/test_hadlock_step2.py` |
-| **Stream 3: Clinical Risk (CDC)** | Stillbirth Risk Prediction | CDC NVSS 2022+ (532,392 cohort) | **AUDITED & MODERNIZED** | **Test AUC 0.7383** (LightGBM)<br>XGBoost: **0.7382**, CatBoost: **0.7383**<br>Calibrated Brier: **0.17095** | `tests/test_clinical_regression.py`<br>`tests/test_stream3_bench.py` |
+| **Stream 3: Clinical Risk (CDC)** | Stillbirth Risk Prediction | CDC NVSS 2022+ (532,392 cohort) | **AUDITED & CLEANED** | **Cleaned Complete-Case Headline (`E8c` / `E4c`): `0.6542` / `0.6645`**<br>*(Superseded uncleaned-sentinel baselines: E1 `0.7383`, E4 `0.7070`)* | `tests/test_clinical_regression.py`<br>`tests/test_stream3_bench.py` |
 | **Layer 4: Cross-Attention Fusion** | Multimodal Fusion | Integrated Biometry + Clinical | **IN PROGRESS** | Scaffolding complete; fusion training pending | In progress |
 | **Layer 5: Explainability (XAI)** | SHAP + Grad-CAM | Visual & Tabular Streams | **IN PROGRESS** | Tabular SHAP operational; visual CAM pending | In progress |
 | **Layer 6: Clinical Decision Support** | Risk Triage Dashboard | End-to-End System | **IN PROGRESS** | Prototype reporting under development | In progress |
@@ -102,7 +102,7 @@ All reported metrics are tracked in [`work/docs/results/RESULTS_LEDGER.md`](work
 ### 3.2 Stream 3 Clinical Model: Audit of Target Leakage
 1. **Historical Leakage Unmasked:** The original exploratory Colab notebook reported an unrealistic AUC of **0.9684**. An exhaustive 14-row audit confirmed this was caused by direct target leakage from `COMBGEST` (gestational age at time of delivery, which trivially separates fetal deaths) and premature inclusion of losses $<20$ weeks.
 2. **Rigorous Temporal Evaluation:**
-   - Removing `COMBGEST` and evaluating on clinically available features ($\ge 20$ weeks, temporal split) yields a realistic **Row E1 AUC of 0.7381**.
+   - **Cleaned Complete-Case Headline (Prompt 41):** After converting CDC numeric sentinel codes (`BMI=99.9`, `PRIORDEAD=99`, `PRIORLIVE=99`, `DPLURAL=9`) to `NaN`, complete-case test AUCs are **`0.6542`** (`E8c`, 8 features) and **`0.6645`** (`E4c`, 13 features), with recalibrated complete-case Brier **`0.004347`** / **`0.004341`**. *(Earlier `0.7381`/`0.7069`/`0.7383` numbers below are superseded historical baselines that retained numeric sentinel codes.)*
    - Clinical-only features (Row E4, strictly maternal health history): **AUC 0.7069**.
    - Modernized 2022+ cohort (532,392 total records; 130,110 held-out temporal test set): LightGBM **0.7383**, CatBoost **0.7383**, XGBoost **0.7382**.
    - Isotonic probability calibration successfully reduced test Brier score from **0.19641** to **0.17095**.
@@ -142,7 +142,7 @@ All reported metrics are tracked in [`work/docs/results/RESULTS_LEDGER.md`](work
     │       ├── geom/              <- Geometry, transforms & Hadlock calculations
     │       ├── models/            <- Model architectures (UNet, DSNT, ConvNeXt)
     │       └── train/             <- Training recipes, loss functions & EMA
-    └── tests/                     <- Test suite (246 passing automated tests)
+    └── tests/                     <- Test suite (247 passing automated tests)
 ```
 
 ---
@@ -162,7 +162,7 @@ pip install -e .
 ```
 
 ### 5.2 Running Automated Tests
-Run the comprehensive test suite (246 automated tests):
+Run the comprehensive test suite (247 automated tests):
 ```bash
 # From within the work/ directory
 pytest -v

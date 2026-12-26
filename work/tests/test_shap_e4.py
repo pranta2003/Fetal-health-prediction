@@ -132,3 +132,33 @@ def test_e8x_shap_additivity_and_explain_case():
 
     expl = explain_case(df[e8x_feats].iloc[0].to_dict(), pipe=pipe, top_k=5, feature_order=e8x_feats)
     assert len(expl["top_features"]) == 5
+
+
+def test_e8c_and_e4c_shap_additivity():
+    """Verify cleaned complete-case E8c and E4c SHAP additivity (base + sum(SHAP) == margin within 1e-4)."""
+    from pathlib import Path
+    e8c_path = Path(r"E:\fetal_backup\tabular_clean\e8c_xgb_pipeline.joblib")
+    e4c_path = Path(r"E:\fetal_backup\tabular_clean\e4c_xgb_pipeline.joblib")
+    e8_num = ["MAGER", "BMI", "PRIORDEAD", "PRIORLIVE"]
+    e8_cat = ["RF_EHYPE", "RF_CESAR", "CIG_REC", "DPLURAL"]
+    df = _make_synthetic_e4_df(n=30, seed=42)
+
+    for path, num_c, cat_c in [(e8c_path, e8_num, e8_cat), (e4c_path, list(FEATURE_SETS["clinical_only"]["num"]), list(FEATURE_SETS["clinical_only"]["cat"]))]:
+        feats = num_c + cat_c
+        if path.is_file():
+            import joblib
+            pipe = joblib.load(path)
+        else:
+            y = ((df["MAGER"] > 35) | (df["PRIORDEAD"] > 0)).astype(int).to_numpy()
+            pipe = make_pipe(num_c, cat_c, n_estimators=20, random_state=42)
+            pipe.fit(df[feats], y)
+        X20 = df[feats].iloc[:20]
+        base_val, grouped = compute_grouped_shap(pipe, X20, features=feats)
+        shap_margin = base_val + grouped.sum(axis=1).to_numpy()
+        X_enc = pipe.named_steps["pre"].transform(X20)
+        if hasattr(X_enc, "toarray"):
+            X_enc = X_enc.toarray()
+        model_margin = pipe.named_steps["m"].predict(X_enc, output_margin=True)
+        assert np.max(np.abs(shap_margin - model_margin)) <= 1e-4
+        expl = explain_case(df[feats].iloc[0].to_dict(), pipe=pipe, top_k=5, feature_order=feats)
+        assert len(expl["top_features"]) == 5

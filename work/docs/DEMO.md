@@ -21,7 +21,8 @@ The app binds **strictly to `127.0.0.1`** (`share=False`, `analytics_enabled=Fal
 
 ## 2. Models & Backup Files
 
-- **Default model (8 features, no `RF_GDIAB`/`RF_GHYPE` or fertility treatments)**: `E:\fetal_backup\tabular_e8\e8_xgb_pipeline.joblib`
+- **Default model (E8c: 8 features, strict sentinel-cleaned complete-case)**: `E:\fetal_backup\tabular_clean\e8c_xgb_pipeline.joblib`
+- **Cleaned 13-feature switch (E4c)**: `E:\fetal_backup\tabular_clean\e4c_xgb_pipeline.joblib`
 - **Optional E8x switch (`trained only on records where they are present; not comparable to pooled numbers`)**: `E:\fetal_backup\tabular_e8x\e8x_xgb_pipeline.joblib` (adds `ILLB_R_GROUP`, `M_Ht_In`, `PWgt_R`)
 - **11-feature switch (includes fertility treatments, no `RF_GDIAB`/`RF_GHYPE`)**: `E:\fetal_backup\tabular_e11\e11_xgb_pipeline.joblib`
 - **Headline model switch (13 features, includes `RF_GDIAB`/`RF_GHYPE` & fertility)**: `E:\fetal_backup\tabular_e4\e4_xgb_pipeline.joblib`

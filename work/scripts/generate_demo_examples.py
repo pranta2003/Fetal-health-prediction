@@ -34,8 +34,8 @@ from fetal.fusion.growth_bridge import (
 )
 from fetal.fusion.risk_update import compute_fusion_risk_update
 
-E8_PIPE = Path(r"E:\fetal_backup\tabular_e8\e8_xgb_pipeline.joblib")
-E8_META = Path(r"E:\fetal_backup\tabular_e8\e8_metadata.json")
+E8_PIPE = Path(r"E:\fetal_backup\tabular_clean\e8c_xgb_pipeline.joblib")
+E8_META = Path(r"E:\fetal_backup\tabular_clean\e8c_metadata.json")
 OUT_DIR = REPO_WORK / "docs" / "demo_examples"
 
 SYNTHETIC_EXAMPLE_LABEL = (
@@ -249,6 +249,7 @@ def main() -> None:
             ga_days=spec["ga_days"],
             bpd_mm=spec["bpd_mm"],
             pi_train=float(meta["pi_train"]),
+            true_prevalence=float(meta.get("true_prevalence_cc", 0.004392)),
             n_draws=10000,
             seed=42,
             residuals=residuals,
@@ -265,7 +266,7 @@ def main() -> None:
             "patient_id": spec["patient_id"],
             "scan_files": spec["scan_files"],
             "provenance_note": spec["provenance_note"],
-            "model_used": "E8 (8-feature default, no RF_GDIAB/RF_GHYPE or fertility treatments)",
+            "model_used": "E8c (8-feature cleaned complete-case default, no sentinel codes)",
             "ga_weeks": spec["ga_weeks"],
             "ga_days": spec["ga_days"],
             "maternal_features": spec["maternal_features"],
