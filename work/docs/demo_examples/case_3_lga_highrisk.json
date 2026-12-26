@@ -1,0 +1,109 @@
+{
+  "id": "case_3_lga_highrisk",
+  "title": "Case 3 \u2014 LGA + Higher-Risk Maternal History (FP_1456 biometry, 35w 0d)",
+  "subtitle": "Above-90th percentile EFW with prior loss, smoking, and chronic hypertension",
+  "model_used": "E11 (11-feature default, no RF_GDIAB/RF_GHYPE)",
+  "ga_weeks": 35,
+  "ga_days": 0,
+  "maternal_features": {
+    "MAGER": 38,
+    "BMI": 33.0,
+    "PRIORDEAD": 1,
+    "PRIORLIVE": 1,
+    "RF_EHYPE": "Y",
+    "RF_CESAR": "Y",
+    "RF_ARTEC": "N",
+    "RF_INFTR": "N",
+    "RF_FEDRG": "N",
+    "CIG_REC": "Y",
+    "DPLURAL": 1
+  },
+  "measurements_mm": {
+    "hc_mm": 321.88,
+    "bpd_mm": 91.08,
+    "ac_mm": 343.33,
+    "fl_mm": 72.49
+  },
+  "measurements_ci90_mm": {
+    "hc_mm": [
+      317.86,
+      326.29
+    ],
+    "bpd_mm": [
+      90.11,
+      91.96
+    ],
+    "ac_mm": [
+      335.35,
+      354.92
+    ],
+    "fl_mm": [
+      70.47,
+      74.03
+    ]
+  },
+  "efw_g": 3256.3,
+  "efw_ci90_g": [
+    3096.7,
+    3455.0
+  ],
+  "hadlock_p10_g": 2173.0,
+  "hadlock_p50_g": 2595.4,
+  "hadlock_p90_g": 3017.8,
+  "hadlock_percentile": 97.8,
+  "hadlock_percentile_ci90": [
+    93.6,
+    99.5
+  ],
+  "growth_category": "LGA (>90th)",
+  "baseline_risk": 0.07585419283815292,
+  "updated_risk_median": 0.19039321665499337,
+  "updated_risk_ci90": [
+    0.13603188488511359,
+    0.25166485634407987
+  ],
+  "updated_risk_label": "illustrative, not validated",
+  "clinical_explanation": {
+    "base_value_log_odds": -0.7109152674674988,
+    "margin_log_odds": 1.9886727929115295,
+    "top_features": [
+      {
+        "feature": "PRIORDEAD",
+        "label": "Prior fetal losses / stillbirths (count)",
+        "value": 1,
+        "shap_log_odds": 1.681621789932251
+      },
+      {
+        "feature": "RF_EHYPE",
+        "label": "Pre-pregnancy chronic hypertension (Y/N)",
+        "value": "Y",
+        "shap_log_odds": 0.5113769769668579
+      },
+      {
+        "feature": "CIG_REC",
+        "label": "Maternal smoking recode (Y/N)",
+        "value": "Y",
+        "shap_log_odds": 0.3459617793560028
+      },
+      {
+        "feature": "MAGER",
+        "label": "Maternal age (years)",
+        "value": 38,
+        "shap_log_odds": 0.13921697437763214
+      },
+      {
+        "feature": "PRIORLIVE",
+        "label": "Prior live births (count)",
+        "value": 1,
+        "shap_log_odds": -0.10779384523630142
+      }
+    ],
+    "record_keeping_warning": "RF_GDIAB, RF_GHYPE: direction may reflect record-keeping differences, not a clinical effect",
+    "note": "contributions are in the model's training-distribution log-odds (prior shift is a constant offset); SHAP shows association, not causation; PRECARE and SEX are excluded from E4"
+  },
+  "source_image_note": "Source ultrasound images omitted from git due to dataset license terms.",
+  "figures": {
+    "growth_risk": "case_3_lga_highrisk_growth_risk.png",
+    "shap": "case_3_lga_highrisk_shap.png"
+  }
+}

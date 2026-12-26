@@ -54,11 +54,16 @@ def _group_feature_name(encoded_name: str, features: list[str]) -> str:
     return raw
 
 
-def compute_grouped_shap(pipe: Any, X_df: pd.DataFrame) -> tuple[float, pd.DataFrame]:
-    """Compute TreeExplainer SHAP values grouped back to the 13 E4 input features."""
+def compute_grouped_shap(
+    pipe: Any,
+    X_df: pd.DataFrame,
+    features: list[str] | None = None,
+) -> tuple[float, pd.DataFrame]:
+    """Compute TreeExplainer SHAP values grouped back to the input clinical features."""
+    feat_list = list(features) if features is not None else E4_FEATURES
     pre = pipe.named_steps["pre"]
     clf = pipe.named_steps["m"]
-    X_enc = pre.transform(X_df[E4_FEATURES])
+    X_enc = pre.transform(X_df[feat_list])
     if hasattr(X_enc, "toarray"):
         X_enc = X_enc.toarray()
 
@@ -70,9 +75,9 @@ def compute_grouped_shap(pipe: Any, X_df: pd.DataFrame) -> tuple[float, pd.DataF
     base_val = float(np.asarray(ev).reshape(-1)[-1])
 
     enc_names = list(pre.get_feature_names_out())
-    parent_cols = [_group_feature_name(n, E4_FEATURES) for n in enc_names]
+    parent_cols = [_group_feature_name(n, feat_list) for n in enc_names]
     sv_df = pd.DataFrame(sv, columns=parent_cols, index=X_df.index)
-    grouped = sv_df.T.groupby(level=0).sum().T[E4_FEATURES]
+    grouped = sv_df.T.groupby(level=0).sum().T[feat_list]
     return base_val, grouped
 
 
@@ -81,20 +86,22 @@ def explain_case(
     pipe: Any | None = None,
     pipe_path: str | Path = DEFAULT_E4_PIPE_PATH,
     top_k: int = 5,
+    feature_order: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Return top-k signed log-odds SHAP contributions for a single E4 maternal feature dict."""
-    missing = [f for f in E4_FEATURES if f not in features]
+    """Return top-k signed log-odds SHAP contributions for a single maternal feature dict."""
+    feat_list = list(feature_order) if feature_order is not None else E4_FEATURES
+    missing = [f for f in feat_list if f not in features]
     if missing:
         raise ValueError(f"Missing required E4 features: {missing}")
 
     if pipe is None:
         pipe = joblib.load(pipe_path)
 
-    row_df = pd.DataFrame([{k: features[k] for k in E4_FEATURES}])
-    base_val, grouped = compute_grouped_shap(pipe, row_df)
+    row_df = pd.DataFrame([{k: features[k] for k in feat_list}])
+    base_val, grouped = compute_grouped_shap(pipe, row_df, features=feat_list)
     row_shap = grouped.iloc[0]
 
-    ranked = sorted(E4_FEATURES, key=lambda c: abs(float(row_shap[c])), reverse=True)[:top_k]
+    ranked = sorted(feat_list, key=lambda c: abs(float(row_shap[c])), reverse=True)[:top_k]
     top_features = []
     for c in ranked:
         item: dict[str, Any] = {

@@ -57,10 +57,16 @@ def run_pipeline(
     if ga_weeks is None:
         raise ValueError("ga_weeks is required (20..42) and cannot be None.")
 
-    e4_features = list(FEATURE_SETS["clinical_only"]["num"]) + list(FEATURE_SETS["clinical_only"]["cat"])
+    default_features = list(FEATURE_SETS["clinical_only"]["num"]) + list(FEATURE_SETS["clinical_only"]["cat"])
+    meta = (
+        json.loads(Path(tabular_meta_path).read_text(encoding="utf-8"))
+        if Path(tabular_meta_path).is_file()
+        else None
+    )
+    req_features = list(meta["feature_order"]) if meta and "feature_order" in meta else default_features
     if maternal_features is None:
-        raise ValueError(f"maternal_features is required with E4 keys: {e4_features}")
-    missing_feats = [f for f in e4_features if f not in maternal_features]
+        raise ValueError(f"maternal_features is required with keys: {req_features}")
+    missing_feats = [f for f in req_features if f not in maternal_features]
     if missing_feats:
         raise ValueError(f"Missing required E4 maternal_features: {missing_feats}")
 
@@ -83,11 +89,12 @@ def run_pipeline(
         bpd_mm=hc_res["bpd_mm"],
     )
 
+    if meta is None:
+        meta = json.loads(Path(tabular_meta_path).read_text(encoding="utf-8"))
     pipe = joblib.load(tabular_model_path)
-    meta = json.loads(Path(tabular_meta_path).read_text(encoding="utf-8"))
-    row_df = pd.DataFrame([{k: maternal_features[k] for k in meta["feature_order"]}])
+    row_df = pd.DataFrame([{k: maternal_features[k] for k in req_features}])
     p_raw = float(pipe.predict_proba(row_df)[:, 1][0])
-    clinical_explanation = explain_case(maternal_features, pipe=pipe, top_k=5)
+    clinical_explanation = explain_case(maternal_features, pipe=pipe, top_k=5, feature_order=req_features)
 
     risk = compute_fusion_risk_update(
         p_baseline_raw=p_raw,

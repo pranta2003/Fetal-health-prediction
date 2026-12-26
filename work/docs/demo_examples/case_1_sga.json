@@ -1,0 +1,109 @@
+{
+  "id": "case_1_sga",
+  "title": "Case 1 \u2014 Preterm SGA Pattern (FP_1789 biometry, 31w 0d)",
+  "subtitle": "Lower-percentile EFW with low-risk maternal history",
+  "model_used": "E11 (11-feature default, no RF_GDIAB/RF_GHYPE)",
+  "ga_weeks": 31,
+  "ga_days": 0,
+  "maternal_features": {
+    "MAGER": 27,
+    "BMI": 22.5,
+    "PRIORDEAD": 0,
+    "PRIORLIVE": 1,
+    "RF_EHYPE": "N",
+    "RF_CESAR": "N",
+    "RF_ARTEC": "N",
+    "RF_INFTR": "N",
+    "RF_FEDRG": "N",
+    "CIG_REC": "N",
+    "DPLURAL": 1
+  },
+  "measurements_mm": {
+    "hc_mm": 280.48,
+    "bpd_mm": 78.53,
+    "ac_mm": 243.9,
+    "fl_mm": 52.86
+  },
+  "measurements_ci90_mm": {
+    "hc_mm": [
+      276.46,
+      284.89
+    ],
+    "bpd_mm": [
+      77.56,
+      79.41
+    ],
+    "ac_mm": [
+      235.92,
+      255.49
+    ],
+    "fl_mm": [
+      50.84,
+      54.4
+    ]
+  },
+  "efw_g": 1294.8,
+  "efw_ci90_g": [
+    1201.8,
+    1408.2
+  ],
+  "hadlock_p10_g": 1466.2,
+  "hadlock_p50_g": 1751.2,
+  "hadlock_p90_g": 2036.2,
+  "hadlock_percentile": 2.0,
+  "hadlock_percentile_ci90": [
+    0.7,
+    6.2
+  ],
+  "growth_category": "SGA (<10th)",
+  "baseline_risk": 0.002767865671279451,
+  "updated_risk_median": 0.011699176266831635,
+  "updated_risk_ci90": [
+    0.009003490772599721,
+    0.014623465233826724
+  ],
+  "updated_risk_label": "illustrative, not validated",
+  "clinical_explanation": {
+    "base_value_log_odds": -0.7109152674674988,
+    "margin_log_odds": -1.3981777429580688,
+    "top_features": [
+      {
+        "feature": "BMI",
+        "label": "Pre-pregnancy BMI (kg/m^2)",
+        "value": 22.5,
+        "shap_log_odds": -0.3160925805568695
+      },
+      {
+        "feature": "PRIORLIVE",
+        "label": "Prior live births (count)",
+        "value": 1,
+        "shap_log_odds": -0.21638703346252441
+      },
+      {
+        "feature": "PRIORDEAD",
+        "label": "Prior fetal losses / stillbirths (count)",
+        "value": 0,
+        "shap_log_odds": -0.19069010019302368
+      },
+      {
+        "feature": "RF_FEDRG",
+        "label": "Fertility-enhancing drugs used (Y/N)",
+        "value": "N",
+        "shap_log_odds": 0.11022606492042542
+      },
+      {
+        "feature": "RF_ARTEC",
+        "label": "Assisted reproductive technology / IVF (Y/N)",
+        "value": "N",
+        "shap_log_odds": 0.06716474145650864
+      }
+    ],
+    "record_keeping_warning": "RF_GDIAB, RF_GHYPE: direction may reflect record-keeping differences, not a clinical effect",
+    "note": "contributions are in the model's training-distribution log-odds (prior shift is a constant offset); SHAP shows association, not causation; PRECARE and SEX are excluded from E4"
+  },
+  "source_image_note": "Source ultrasound images omitted from git due to dataset license terms.",
+  "figures": {
+    "growth_risk": "case_1_sga_growth_risk.png",
+    "shap": "case_1_sga_shap.png"
+  }
+}

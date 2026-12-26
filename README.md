@@ -19,6 +19,7 @@
   <a href="#architecture">Architecture</a> &nbsp;|&nbsp;
   <a href="#data">Data</a> &nbsp;|&nbsp;
   <a href="#5-getting-started--reproduction-guide">Reproduce</a> &nbsp;|&nbsp;
+  <a href="work/docs/DEMO.md">Local Demo</a> &nbsp;|&nbsp;
   <a href="#limitations">Limitations</a>
 </p>
 
