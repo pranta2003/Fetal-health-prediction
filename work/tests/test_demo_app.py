@@ -73,6 +73,21 @@ def test_validate_refuses_missing_inputs(tmp_path):
     with pytest.raises(ValueError, match="Gestational diabetes"):
         app_mod.validate_demo_inputs(**headline_missing)
 
+    # E8x optional model requires ILLB_R_GROUP, height, and weight
+    e8x_missing = _valid_kwargs(tmp_path, model_choice=app_mod.MODEL_CHOICE_E8X)
+    with pytest.raises(ValueError, match="Inter-pregnancy interval"):
+        app_mod.validate_demo_inputs(**e8x_missing)
+
+    e8x_ok = app_mod.validate_demo_inputs(
+        **_valid_kwargs(tmp_path, model_choice=app_mod.MODEL_CHOICE_E8X),
+        illb_group="First live birth",
+        maternal_height_in=64.0,
+        prepreg_weight_lbs=145.0,
+    )
+    assert e8x_ok["maternal_features"]["ILLB_R_GROUP"] == "first_birth"
+    assert e8x_ok["maternal_features"]["M_Ht_In"] == 64.0
+    assert e8x_ok["maternal_features"]["PWgt_R"] == 145.0
+
 
 def test_no_demographic_fields_in_demo(tmp_path):
     val = app_mod.validate_demo_inputs(**_valid_kwargs(tmp_path))

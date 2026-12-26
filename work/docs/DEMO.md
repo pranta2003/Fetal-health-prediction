@@ -22,6 +22,7 @@ The app binds **strictly to `127.0.0.1`** (`share=False`, `analytics_enabled=Fal
 ## 2. Models & Backup Files
 
 - **Default model (8 features, no `RF_GDIAB`/`RF_GHYPE` or fertility treatments)**: `E:\fetal_backup\tabular_e8\e8_xgb_pipeline.joblib`
+- **Optional E8x switch (`trained only on records where they are present; not comparable to pooled numbers`)**: `E:\fetal_backup\tabular_e8x\e8x_xgb_pipeline.joblib` (adds `ILLB_R_GROUP`, `M_Ht_In`, `PWgt_R`)
 - **11-feature switch (includes fertility treatments, no `RF_GDIAB`/`RF_GHYPE`)**: `E:\fetal_backup\tabular_e11\e11_xgb_pipeline.joblib`
 - **Headline model switch (13 features, includes `RF_GDIAB`/`RF_GHYPE` & fertility)**: `E:\fetal_backup\tabular_e4\e4_xgb_pipeline.joblib`
 - **Ultrasound models (CPU)**: HC18 5-fold nnU-Net + EfficientNet-B4 blend, AC 4-seed ensemble, Femur 5-fold ensemble. A full live 3-plane run takes approximately **3–4 minutes on CPU**.

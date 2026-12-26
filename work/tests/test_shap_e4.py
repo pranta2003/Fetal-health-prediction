@@ -87,3 +87,48 @@ def test_explain_case_top5_readable_and_note():
     assert res["note"] == SHAP_E4_NOTE
     assert "PRECARE and SEX are excluded" in res["note"]
     assert "direction may reflect record-keeping differences, not a clinical effect" in res["record_keeping_warning"]
+
+
+def test_e8x_shap_additivity_and_explain_case():
+    """Verify E8x SHAP additivity (base + sum(SHAP) == model margin within 1e-4) on 20 rows."""
+    from pathlib import Path
+    e8x_path = Path(r"E:\fetal_backup\tabular_e8x\e8x_xgb_pipeline.joblib")
+    e8x_num = ["MAGER", "BMI", "PRIORDEAD", "PRIORLIVE", "M_Ht_In", "PWgt_R"]
+    e8x_cat = ["RF_EHYPE", "RF_CESAR", "CIG_REC", "DPLURAL", "ILLB_R_GROUP"]
+    e8x_feats = e8x_num + e8x_cat
+
+    rng = np.random.RandomState(42)
+    n = 30
+    df = pd.DataFrame({
+        "MAGER": rng.randint(18, 45, size=n),
+        "BMI": rng.uniform(18.0, 38.0, size=n),
+        "PRIORDEAD": rng.randint(0, 3, size=n),
+        "PRIORLIVE": rng.randint(0, 5, size=n),
+        "M_Ht_In": rng.uniform(58.0, 72.0, size=n),
+        "PWgt_R": rng.uniform(100.0, 250.0, size=n),
+        "RF_EHYPE": rng.choice(["Y", "N"], size=n),
+        "RF_CESAR": rng.choice(["Y", "N"], size=n),
+        "CIG_REC": rng.choice(["Y", "N"], size=n),
+        "DPLURAL": rng.choice([1, 2], size=n),
+        "ILLB_R_GROUP": rng.choice(["first_birth", "0_17m", "18_35m", "36_59m", "60plus_m"], size=n),
+    })
+
+    if e8x_path.is_file():
+        import joblib
+        pipe = joblib.load(e8x_path)
+    else:
+        y = ((df["MAGER"] > 35) | (df["PRIORDEAD"] > 0)).astype(int).to_numpy()
+        pipe = make_pipe(e8x_num, e8x_cat, n_estimators=20, random_state=42)
+        pipe.fit(df[e8x_feats], y)
+
+    X20 = df[e8x_feats].iloc[:20]
+    base_val, grouped = compute_grouped_shap(pipe, X20, features=e8x_feats)
+    shap_margin = base_val + grouped.sum(axis=1).to_numpy()
+    X_enc = pipe.named_steps["pre"].transform(X20)
+    if hasattr(X_enc, "toarray"):
+        X_enc = X_enc.toarray()
+    model_margin = pipe.named_steps["m"].predict(X_enc, output_margin=True)
+    assert np.max(np.abs(shap_margin - model_margin)) <= 1e-4
+
+    expl = explain_case(df[e8x_feats].iloc[0].to_dict(), pipe=pipe, top_k=5, feature_order=e8x_feats)
+    assert len(expl["top_features"]) == 5
