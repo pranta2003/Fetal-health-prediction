@@ -159,3 +159,48 @@ def test_precomputed_examples_and_app_build():
 
     demo = app_mod.build_demo_app()
     assert isinstance(demo, gr.Blocks)
+
+
+def test_run_demo_submission_suppresses_implausible_biometry(monkeypatch, tmp_path):
+    """If biometry is outside training bounds, suppress percentile/risk and show clear message."""
+    monkeypatch.setattr(app_mod, "predict_hc_blend", lambda *a, **kw: {"hc_mm": 492.8, "bpd_mm": 140.9})
+    monkeypatch.setattr(app_mod, "predict_ac", lambda *a, **kw: {"ac_mm": 624.4})
+    monkeypatch.setattr(app_mod, "predict_fl_ensemble", lambda *a, **kw: {"fl_mm": 166.1})
+
+    kw = _valid_kwargs(tmp_path)
+    status, bio, growth, risk, shap_md, fig, warnings = app_mod.run_demo_submission(
+        kw["head_image"], kw["abdomen_image"], kw["femur_image"],
+        kw["head_mm_per_px"], kw["abdomen_mm_per_px"], kw["femur_mm_per_px"],
+        kw["ga_weeks"], kw["ga_days"],
+        kw["maternal_age"], kw["bmi"], kw["prior_losses"], kw["prior_live_births"],
+        kw["smoking"], kw["chronic_hypertension"], kw["previous_cesarean"],
+        kw["art_ivf"], kw["infertility_treatment"], kw["fertility_drugs"], kw["plurality"],
+        kw["model_choice"], kw["gestational_diabetes"], kw["gestational_hypertension"],
+    )
+    assert "Plausibility Check Failed" in status
+    assert "check pixel size" in status
+    assert growth == ""
+    assert risk == ""
+    assert shap_md == ""
+    assert fig is None
+    assert "BPD not validated" in warnings
+
+
+@pytest.mark.slow
+def test_patient01274_regression_within_known_error():
+    """Real CPU regression on Patient01274 using true px_to_mm_rate (0.1591, 0.1864, 0.1451)."""
+    fp = Path(r"C:\fetal-data\FP\images")
+    h_img = fp / "Head" / "Patient01274_Plane3_2_of_4.png"
+    a_img = fp / "Abdomen" / "Patient01274_Plane2_1_of_1.png"
+    f_img = fp / "Femur" / "Patient01274_Plane5_1_of_3.png"
+    if not (h_img.is_file() and a_img.is_file() and f_img.is_file() and app_mod.E8_PIPE_PATH.is_file()):
+        pytest.skip("Local FP_1274 images or E8 backup model not present on disk")
+
+    hc = app_mod.predict_hc_blend(h_img, mm_per_pixel=0.1591)
+    ac = app_mod.predict_ac(a_img, ckpt_paths=app_mod.AC_BACKUP_CKPTS, flip_tta=True, mm_per_pixel=0.1864, device="cpu")
+    fl = app_mod.predict_fl_ensemble(f_img, mm_per_pixel=0.1451, fold=None, flip_tta=True)
+    # Annotated GT: HC=249.74, BPD=71.08, AC=256.38, FL=53.22 mm
+    assert abs(hc["hc_mm"] - 249.74) <= 10.0
+    assert abs(hc["bpd_mm"] - 71.08) <= 5.0
+    assert abs(ac["ac_mm"] - 256.38) <= 10.0
+    assert abs(fl["fl_mm"] - 53.22) <= 5.0

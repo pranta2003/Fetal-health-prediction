@@ -7,6 +7,7 @@ import pytest
 
 from fetal.fusion.growth_bridge import (
     assess_fetal_growth,
+    check_biometry_plausibility,
     compare_percentile_references,
     load_cdc_percentiles,
     load_empirical_residuals,
@@ -115,3 +116,39 @@ def test_monte_carlo_efw_uncertainty_propagation():
     )
     assert mc_large["cdc_prob_sga"] < 0.01
     assert mc_large["hadlock_prob_sga"] < 0.01
+
+
+def test_efw_ci_brackets_point_estimate_5_cases():
+    """Verify Monte Carlo 90% CI brackets the calculate_efw() point estimate across 5 diverse cases."""
+    res = load_empirical_residuals()
+    cases = [
+        (194.2, 55.4, 178.1, 36.7, 22, 0),
+        (254.4, 72.7, 256.5, 53.1, 28, 4),
+        (280.5, 78.5, 243.9, 52.9, 31, 0),
+        (321.9, 91.1, 343.3, 72.5, 35, 0),
+        (492.8, 140.9, 624.4, 166.1, 28, 4),
+    ]
+    for hc, bpd, ac, fl, gw, gd in cases:
+        g = assess_fetal_growth(hc_mm=hc, ac_mm=ac, fl_mm=fl, ga_weeks=gw, ga_days=gd, bpd_mm=bpd)
+        mc = propagate_efw_uncertainty(
+            hc_mm=hc, ac_mm=ac, fl_mm=fl, ga_weeks=gw, ga_days=gd, bpd_mm=bpd,
+            n_draws=5000, seed=42, residuals=res,
+        )
+        assert mc["efw_ci90_g"][0] <= g["efw_g"] <= mc["efw_ci90_g"][1], (
+            f"CI {mc['efw_ci90_g']} failed to bracket EFW {g['efw_g']:.1f} for {(hc, ac, fl)}"
+        )
+
+
+def test_biometry_plausibility_guards():
+    """Verify training min-max bounds and GA norm z-score guard."""
+    ok = check_biometry_plausibility(hc_mm=254.4, ac_mm=256.5, fl_mm=53.1, ga_weeks=28, ga_days=4, bpd_mm=72.7)
+    assert ok["plausible"] is True
+
+    bad_range = check_biometry_plausibility(hc_mm=492.8, ac_mm=624.4, fl_mm=166.1, ga_weeks=28, ga_days=4, bpd_mm=140.9)
+    assert bad_range["plausible"] is False
+    assert "outside training range" in bad_range["message"]
+    assert "check pixel size" in bad_range["message"]
+
+    bad_ga = check_biometry_plausibility(hc_mm=194.2, ac_mm=178.1, fl_mm=36.7, ga_weeks=40, ga_days=0, bpd_mm=55.4)
+    assert bad_ga["plausible"] is False
+    assert "Hadlock norm" in bad_ga["message"]

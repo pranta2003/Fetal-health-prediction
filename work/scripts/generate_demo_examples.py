@@ -156,8 +156,8 @@ def main() -> None:
             "title": "Case 2 — Appropriate for Gestational Age (FP_1274 biometry, 28w 4d)",
             "subtitle": "Mid-percentile EFW with standard maternal profile",
             "provenance_note": (
-                "Biometry from FP subject FP_1274 (Patient01274_Plane3_2_of_4.png [0.3077 mm/px], "
-                "Patient01274_Plane2_1_of_1.png [0.4538 mm/px], Patient01274_Plane5_1_of_3.png [0.4538 mm/px]); "
+                "Biometry from FP subject FP_1274 (Patient01274_Plane3_2_of_4.png [0.1591 mm/px], "
+                "Patient01274_Plane2_1_of_1.png [0.1864 mm/px], Patient01274_Plane5_1_of_3.png [0.1451 mm/px]); "
                 "GA (28w+4d) and all maternal pregnancy facts are ASSUMED for illustration."
             ),
             "scan_files": [

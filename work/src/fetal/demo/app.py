@@ -31,6 +31,7 @@ import pandas as pd
 from fetal.clinical.shap_e4 import explain_case
 from fetal.fusion.growth_bridge import (
     assess_fetal_growth,
+    check_biometry_plausibility,
     load_empirical_residuals,
     propagate_efw_uncertainty,
 )
@@ -285,8 +286,38 @@ def evaluate_demo_case(
             flip_tta=True,
         )
 
-        _step(0.80, "Step 5/6: Computing Hadlock EFW, percentile, and uncertainty")
+        _step(0.80, "Step 5/6: Checking plausibility, Hadlock EFW, percentile, and uncertainty")
         residuals = load_empirical_residuals()
+        plaus = check_biometry_plausibility(
+            hc_mm=hc_res["hc_mm"],
+            ac_mm=ac_res["ac_mm"],
+            fl_mm=fl_res["fl_mm"],
+            ga_weeks=validated["ga_weeks"],
+            ga_days=validated["ga_days"],
+            bpd_mm=hc_res["bpd_mm"],
+        )
+        if not plaus["plausible"]:
+            _step(1.0, "Stopped: implausible biometry (temp folder deleted)")
+            return {
+                "model_used": model_choice,
+                "ga_weeks": validated["ga_weeks"],
+                "ga_days": validated["ga_days"],
+                "plausible": False,
+                "plausibility_message": plaus["message"],
+                "measurements_mm": {
+                    "hc_mm": round(float(hc_res["hc_mm"]), 1),
+                    "bpd_mm": round(float(hc_res["bpd_mm"]), 1),
+                    "ac_mm": round(float(ac_res["ac_mm"]), 1),
+                    "fl_mm": round(float(fl_res["fl_mm"]), 1),
+                },
+                "measurements_ci90_mm": {
+                    "hc_mm": _biometry_ci90(hc_res["hc_mm"], residuals["hc_mm"]),
+                    "bpd_mm": _biometry_ci90(hc_res["bpd_mm"], residuals["bpd_mm"]),
+                    "ac_mm": _biometry_ci90(ac_res["ac_mm"], residuals["ac_mm"]),
+                    "fl_mm": _biometry_ci90(fl_res["fl_mm"], residuals["fl_mm"]),
+                },
+            }
+
         growth = assess_fetal_growth(
             hc_mm=hc_res["hc_mm"],
             ac_mm=ac_res["ac_mm"],
@@ -335,6 +366,7 @@ def evaluate_demo_case(
 
     return {
         "model_used": model_choice,
+        "plausible": True,
         "ga_weeks": validated["ga_weeks"],
         "ga_days": validated["ga_days"],
         "measurements_mm": {
@@ -451,6 +483,25 @@ def run_demo_submission(
             gestational_hypertension=gestational_hypertension,
         )
         res = evaluate_demo_case(validated, progress_cb=progress)
+        if not res.get("plausible", True):
+            m = res["measurements_mm"]
+            ci = res["measurements_ci90_mm"]
+            bio_md = (
+                f"### Biometry Measurements (90% OOF Uncertainty)\n"
+                f"- **HC**: `{m['hc_mm']:.1f} mm` (90% CI: `{ci['hc_mm'][0]:.1f} – {ci['hc_mm'][1]:.1f} mm`)\n"
+                f"- **BPD** *(not validated)*: `{m['bpd_mm']:.1f} mm` (90% CI: `{ci['bpd_mm'][0]:.1f} – {ci['bpd_mm'][1]:.1f} mm`)\n"
+                f"- **AC**: `{m['ac_mm']:.1f} mm` (90% CI: `{ci['ac_mm'][0]:.1f} – {ci['ac_mm'][1]:.1f} mm`)\n"
+                f"- **FL**: `{m['fl_mm']:.1f} mm` (90% CI: `{ci['fl_mm'][0]:.1f} – {ci['fl_mm'][1]:.1f} mm`)\n"
+            )
+            return (
+                f"**Plausibility Check Failed:** {res['plausibility_message']}",
+                bio_md,
+                "",
+                "",
+                "",
+                None,
+                STANDING_WARNINGS_MD,
+            )
         bio_md, growth_md, risk_md, shap_md = format_result_cards(res)
         fig = _make_shap_plot(res["clinical_explanation"])
         return (
@@ -572,21 +623,40 @@ def build_demo_app() -> gr.Blocks:
                     )
 
                 with gr.Row():
-                    art_ivf = gr.Dropdown(choices=["No", "Yes", "Unknown"], value=None, label="Assisted reproductive technology (IVF)")
-                    inf_treat = gr.Dropdown(choices=["No", "Yes", "Unknown"], value=None, label="Infertility treatment")
-                    fert_drugs = gr.Dropdown(choices=["No", "Yes", "Unknown"], value=None, label="Fertility-enhancing drugs")
+                    art_ivf = gr.Dropdown(choices=["No", "Yes", "Unknown"], value=None, visible=False, label="Assisted reproductive technology (IVF)")
+                    inf_treat = gr.Dropdown(choices=["No", "Yes", "Unknown"], value=None, visible=False, label="Infertility treatment")
+                    fert_drugs = gr.Dropdown(choices=["No", "Yes", "Unknown"], value=None, visible=False, label="Fertility-enhancing drugs")
 
                 with gr.Row():
                     gdiab = gr.Dropdown(
                         choices=["No", "Yes", "Unknown"],
                         value=None,
-                        label="Gestational diabetes (required only for 13-feature headline model)",
+                        visible=False,
+                        label="Gestational diabetes (13-feature headline model)",
                     )
                     ghype = gr.Dropdown(
                         choices=["No", "Yes", "Unknown"],
                         value=None,
-                        label="Gestational hypertension (required only for 13-feature headline model)",
+                        visible=False,
+                        label="Gestational hypertension (13-feature headline model)",
                     )
+
+                def _toggle_model_fields(choice: str):
+                    show_e11 = choice in (MODEL_CHOICE_E11, MODEL_CHOICE_E4)
+                    show_e4 = choice == MODEL_CHOICE_E4
+                    return (
+                        gr.update(visible=show_e11),
+                        gr.update(visible=show_e11),
+                        gr.update(visible=show_e11),
+                        gr.update(visible=show_e4),
+                        gr.update(visible=show_e4),
+                    )
+
+                model_choice.change(
+                    fn=_toggle_model_fields,
+                    inputs=[model_choice],
+                    outputs=[art_ivf, inf_treat, fert_drugs, gdiab, ghype],
+                )
 
                 with gr.Row():
                     prefill_btn = gr.Button("Load Local FP_1274 Scans (if on disk)")
@@ -614,11 +684,11 @@ def build_demo_app() -> gr.Blocks:
                         )
                     return (
                         str(h), str(a), str(f),
-                        0.3077, 0.4538, 0.4538,
+                        0.1591, 0.1864, 0.1451,
                         28, 4,
                         30, 24.8, 0, 0,
                         "No", "No", "No", "Singleton (1)",
-                        "Loaded local FP_1274 scans (`0.3077`, `0.4538`, `0.4538` mm/px) and assumed GA 28w+4d.",
+                        "Loaded local FP_1274 scans (`0.1591`, `0.1864`, `0.1451` mm/px) and assumed GA 28w+4d.",
                     )
 
                 prefill_btn.click(
