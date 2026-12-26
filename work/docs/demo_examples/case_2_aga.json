@@ -1,0 +1,114 @@
+{
+  "id": "case_2_aga",
+  "title": "Case 2 \u2014 Appropriate for Gestational Age (FP_1274 biometry, 28w 4d)",
+  "subtitle": "Mid-percentile EFW with standard maternal profile",
+  "scenario_disclaimer": "Synthetic scenario: gestational age and pregnancy facts are ASSUMED for illustration; scans may come from different patients.",
+  "patient_id": "FP_1274",
+  "scan_files": [
+    "Patient01274_Plane3_2_of_4.png",
+    "Patient01274_Plane2_1_of_1.png",
+    "Patient01274_Plane5_1_of_3.png"
+  ],
+  "provenance_note": "Biometry from FP subject FP_1274 (Patient01274_Plane3_2_of_4.png [0.3077 mm/px], Patient01274_Plane2_1_of_1.png [0.4538 mm/px], Patient01274_Plane5_1_of_3.png [0.4538 mm/px]); GA (28w+4d) and all maternal pregnancy facts are ASSUMED for illustration.",
+  "model_used": "E8 (8-feature default, no RF_GDIAB/RF_GHYPE or fertility treatments)",
+  "ga_weeks": 28,
+  "ga_days": 4,
+  "maternal_features": {
+    "MAGER": 30,
+    "BMI": 24.8,
+    "PRIORDEAD": 0,
+    "PRIORLIVE": 0,
+    "RF_EHYPE": "N",
+    "RF_CESAR": "N",
+    "CIG_REC": "N",
+    "DPLURAL": 1
+  },
+  "measurements_mm": {
+    "hc_mm": 250.57,
+    "bpd_mm": 72.13,
+    "ac_mm": 256.54,
+    "fl_mm": 49.79
+  },
+  "measurements_ci90_mm": {
+    "hc_mm": [
+      246.55,
+      254.98
+    ],
+    "bpd_mm": [
+      71.16,
+      73.01
+    ],
+    "ac_mm": [
+      248.56,
+      268.13
+    ],
+    "fl_mm": [
+      47.77,
+      51.33
+    ]
+  },
+  "efw_g": 1241.3,
+  "efw_ci90_g": [
+    1152.3,
+    1350.7
+  ],
+  "hadlock_p10_g": 1092.6,
+  "hadlock_p50_g": 1304.9,
+  "hadlock_p90_g": 1517.3,
+  "hadlock_percentile": 35.0,
+  "hadlock_percentile_ci90": [
+    17.9,
+    60.9
+  ],
+  "growth_category": "AGA (10th-90th)",
+  "baseline_risk": 0.003126770991288572,
+  "updated_risk_median": 0.0031267709912885713,
+  "updated_risk_ci90": [
+    0.0031267709912885713,
+    0.0031267709912885713
+  ],
+  "updated_risk_label": "illustrative, not validated",
+  "clinical_explanation": {
+    "base_value_log_odds": -0.7108884453773499,
+    "margin_log_odds": -1.2758939862251282,
+    "top_features": [
+      {
+        "feature": "BMI",
+        "label": "Pre-pregnancy BMI (kg/m^2)",
+        "value": 24.8,
+        "shap_log_odds": -0.2938174605369568
+      },
+      {
+        "feature": "PRIORDEAD",
+        "label": "Prior fetal losses / stillbirths (count)",
+        "value": 0,
+        "shap_log_odds": -0.1827932745218277
+      },
+      {
+        "feature": "PRIORLIVE",
+        "label": "Prior live births (count)",
+        "value": 0,
+        "shap_log_odds": 0.162017822265625
+      },
+      {
+        "feature": "MAGER",
+        "label": "Maternal age (years)",
+        "value": 30,
+        "shap_log_odds": -0.1375611275434494
+      },
+      {
+        "feature": "DPLURAL",
+        "label": "Plurality (1=singleton, 2=twin, 3=triplet+)",
+        "value": 1,
+        "shap_log_odds": -0.05186505243182182
+      }
+    ],
+    "record_keeping_warning": "RF_GDIAB, RF_GHYPE: direction may reflect record-keeping differences, not a clinical effect",
+    "note": "contributions are in the model's training-distribution log-odds (prior shift is a constant offset); SHAP shows association, not causation; PRECARE and SEX are excluded from E4"
+  },
+  "source_image_note": "Source ultrasound images omitted from git due to dataset license terms.",
+  "figures": {
+    "growth_risk": "case_2_aga_growth_risk.png",
+    "shap": "case_2_aga_shap.png"
+  }
+}

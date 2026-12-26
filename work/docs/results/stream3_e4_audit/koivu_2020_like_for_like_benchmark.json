@@ -1,0 +1,145 @@
+{
+  "protocol": {
+    "early_sb": "OUTCOME == 1, COMBGEST 21..27",
+    "late_sb": "OUTCOME == 1, COMBGEST >= 28",
+    "term_sb": "OUTCOME == 1, COMBGEST >= 37",
+    "normal": "OUTCOME == 0, DPLURAL == 1, COMBGEST >= 37",
+    "maternal_age": "MAGER >= 18",
+    "missing_values": "complete-case (dropna on evaluated features)",
+    "test_years": "YEAR >= 2022 with live-birth weights (TRUE_PREVALENCE=0.005494)",
+    "n_boot": 5000
+  },
+  "koivu_2020_published_cdc_test": {
+    "early_auc_range": [
+      0.73,
+      0.75
+    ],
+    "late_auc_range": [
+      0.58,
+      0.6
+    ]
+  },
+  "protocol_differences": {
+    "years": "Ours: train <=2020/<=2021, test >=2022 (2022-2023); Koivu 2020: CDC 2014-2017",
+    "fields_present_in_replication": [
+      "MAGER",
+      "BMI",
+      "M_Ht_In",
+      "PWgt_R",
+      "PRIORLIVE",
+      "PRIORDEAD",
+      "ILLB_R",
+      "PRECARE",
+      "MRACE6",
+      "MBSTATE_REC",
+      "MEDUC",
+      "WIC",
+      "CIG_REC",
+      "RF_GDIAB",
+      "RF_GHYPE",
+      "RF_EHYPE",
+      "RF_CESAR",
+      "RF_INFTR",
+      "RF_FEDRG",
+      "RF_ARTEC",
+      "SEX"
+    ],
+    "fields_absent_from_our_csv": [
+      "Marital status (DMAR / MAR_P)",
+      "Previous preterm birth (RF_PPTERM)",
+      "Maternal infections (IP_GON, IP_SYPH, IP_CHLAM, IP_HEPB, IP_HEPC)",
+      "Pre-pregnancy diabetes (RF_PDIAB \u2014 only F_RF_PDIAB flag present)",
+      "Pre-pregnancy hypertension separate from RF_EHYPE / eclampsia (RF_PHYPE / RF_ECLAM)",
+      "Payment source / insurance (PAY / PAY_REC)"
+    ],
+    "exclusions": "Complete-case exclusion on evaluated feature set; singleton term live births as normal"
+  },
+  "early_21_27w_vs_term_singleton_lb": {
+    "e4_13": {
+      "n_sb": 12208,
+      "n_lb": 75185,
+      "lb_weight": 29.3922,
+      "auc": 0.707047,
+      "ci95": [
+        0.701991,
+        0.712215
+      ]
+    },
+    "e11": {
+      "n_sb": 12208,
+      "n_lb": 75185,
+      "lb_weight": 29.3922,
+      "auc": 0.689433,
+      "ci95": [
+        0.684135,
+        0.694855
+      ]
+    },
+    "benchmark_replication_lgbm": {
+      "train_n": 173817,
+      "n_sb": 10716,
+      "n_lb": 72650,
+      "lb_weight": 26.7003,
+      "auc": 0.799814,
+      "ci95": [
+        0.795027,
+        0.804662
+      ]
+    }
+  },
+  "late_28plus_vs_term_singleton_lb": {
+    "e4_13": {
+      "n_sb": 17506,
+      "n_lb": 75185,
+      "lb_weight": 42.1478,
+      "auc": 0.674411,
+      "ci95": [
+        0.669817,
+        0.679024
+      ]
+    },
+    "e11": {
+      "n_sb": 17506,
+      "n_lb": 75185,
+      "lb_weight": 42.1478,
+      "auc": 0.681308,
+      "ci95": [
+        0.676679,
+        0.685955
+      ]
+    },
+    "benchmark_replication_lgbm": {
+      "train_n": 185892,
+      "n_sb": 15822,
+      "n_lb": 72650,
+      "lb_weight": 39.4225,
+      "auc": 0.752826,
+      "ci95": [
+        0.748211,
+        0.757368
+      ]
+    }
+  },
+  "term_37plus_vs_term_singleton_lb": {
+    "e4_13": {
+      "n_sb": 6481,
+      "n_lb": 75185,
+      "lb_weight": 15.6038,
+      "auc": 0.669959,
+      "ci95": [
+        0.662474,
+        0.677278
+      ]
+    },
+    "e11": {
+      "n_sb": 6481,
+      "n_lb": 75185,
+      "lb_weight": 15.6038,
+      "auc": 0.6748,
+      "ci95": [
+        0.667413,
+        0.68208
+      ]
+    }
+  }
+}

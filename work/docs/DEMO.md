@@ -1,0 +1,44 @@
+# Local Research Demo (`127.0.0.1` Only)
+
+> **Research prototype. Not a medical device. Not for clinical decisions.**
+
+This local Gradio application runs the 3-plane ultrasound biometry + Hadlock 1991 + tabular stillbirth risk + illustrative Option 2 fusion pipeline on CPU.
+
+## 1. How to Start
+
+From `work/`:
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m fetal.demo.app
+```
+
+Options:
+- `--port 7860`: Local port on `127.0.0.1` (default `7860`).
+- `--no-browser`: Start the server without automatically opening a browser tab.
+
+The app binds **strictly to `127.0.0.1`** (`share=False`, `analytics_enabled=False`) and makes **no network calls**.
+
+## 2. Models & Backup Files
+
+- **Default model (8 features, no `RF_GDIAB`/`RF_GHYPE` or fertility treatments)**: `E:\fetal_backup\tabular_e8\e8_xgb_pipeline.joblib`
+- **11-feature switch (includes fertility treatments, no `RF_GDIAB`/`RF_GHYPE`)**: `E:\fetal_backup\tabular_e11\e11_xgb_pipeline.joblib`
+- **Headline model switch (13 features, includes `RF_GDIAB`/`RF_GHYPE` & fertility)**: `E:\fetal_backup\tabular_e4\e4_xgb_pipeline.joblib`
+- **Ultrasound models (CPU)**: HC18 5-fold nnU-Net + EfficientNet-B4 blend, AC 4-seed ensemble, Femur 5-fold ensemble. A full live 3-plane run takes approximately **3–4 minutes on CPU**.
+- **No demographic fields**: Race (`MRACE6`), birthplace (`MBSTATE_REC`), and residence (`RESTATUS`) are excluded from the demo.
+
+## 3. Privacy & Temporary Files
+
+- Uploaded ultrasound images are copied into an isolated `tempfile.TemporaryDirectory` (`fetal_demo_*`) for inference and deleted immediately when the run finishes.
+- Inputs and outputs are **not logged** to disk or console.
+
+## 4. Precomputed Example Cases
+
+> **Synthetic scenario: gestational age and pregnancy facts are ASSUMED for illustration; scans may come from different patients.**
+
+Three precomputed cases (`work/docs/demo_examples/`) are available in the **Precomputed Example Cases (Fast View)** tab for instant inspection:
+- `case_1_sga.json`: Preterm SGA pattern (`31w+0d` assumed). Biometry from FP subject `FP_1789` (`Patient01789_Plane3_1_of_3.png`, `Patient01789_Plane2_1_of_2.png` / `_2_of_2.png`, `Patient01789_Plane5_1_of_1.png`); all pregnancy facts assumed (`MAGER=27`, `BMI=22.5`, `PRIORDEAD=0`, `PRIORLIVE=1`, all risk flags `N`, `DPLURAL=1`).
+- `case_2_aga.json`: AGA mid-percentile (`28w+4d` assumed). Biometry from FP subject `FP_1274` (`Patient01274_Plane3_2_of_4.png`, `Patient01274_Plane2_1_of_1.png`, `Patient01274_Plane5_1_of_3.png`); all pregnancy facts assumed (`MAGER=30`, `BMI=24.8`, `PRIORDEAD=0`, `PRIORLIVE=0`, all risk flags `N`, `DPLURAL=1`).
+- `case_3_lga_highrisk.json`: LGA + higher-risk maternal history (`35w+0d` assumed). Biometry from FP subject `FP_1456` (`Patient01456_Plane3_1_of_3.png`, `Patient01456_Plane2_1_of_1.png`, `Patient01456_Plane5_1_of_1.png`); all pregnancy facts assumed (`MAGER=38`, `BMI=33.0`, `PRIORDEAD=1`, `PRIORLIVE=1`, `RF_EHYPE=Y`, `RF_CESAR=Y`, `CIG_REC=Y`, `DPLURAL=1`).
+
+> **Dataset License Note**: Generated summary charts (`*_growth_risk.png`, `*_shap.png`) and precomputed JSONs are committed in `work/docs/demo_examples/`. Source ultrasound images from HC18 / FP / UCL are **kept out of git** due to dataset license terms (HC18 CC-BY-NC-SA / unverified redistribution terms on disk).
