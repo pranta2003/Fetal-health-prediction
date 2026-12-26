@@ -191,6 +191,7 @@ Fetal Abdominal Structures Segmentation Dataset (artery, liver, stomach, vein). 
 | `scripts/audit_prompt34_30fields_and_ga_eval.py` | 30-field audit table, labelled demographic sensitivities (`RESTATUS`, `MBSTATE_REC`, `MRACE6`), and exported E4 GA-window AUCs |
 | `scripts/audit_prompt36_a5_e8.py` | A5 audit of E11 low-importance factors and 5-clean vs E8 vs E11 paired AUC sensitivity; exports E8 to `E:\fetal_backup\tabular_e8` |
 | `scripts/audit_prompt36_koivu_benchmark.py` | Like-for-like benchmark vs Koivu & Sairanen 2020 (early/late/term SB vs singleton term LB) for E4-13, E11, and BENCHMARK-REPLICATION LightGBM |
+| `scripts/audit_prompt37_koivu_ablation.py` | Drop-one field-group ablation, imputation vs complete-case, and clean-only survival for BENCHMARK-REPLICATION LightGBM |
 | `scripts/export_tabular_e11.py`, `scripts/generate_demo_examples.py` | Export 11-feature E11 model (`E:\fetal_backup\tabular_e11`) and precompute 3 synthetic demo example cases (`docs/demo_examples/`) |
 | `src/fetal/demo/app.py`, `tests/test_demo_app.py` | Local `127.0.0.1` Gradio research demo (E8 default, E11/E4 switches, temp-dir upload cleanup, standing warnings) and fast mocked unit tests |
 
