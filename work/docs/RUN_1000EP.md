@@ -1,0 +1,119 @@
+# Running the 1000-Epoch HC18 nnU-Net v2 Reproduction Kit
+
+**Notebook:** `work/notebooks/colab_nnunet_hc18_1000ep.ipynb`  
+**Status:** Ready to run on external GPU (NOT run locally; do NOT submit CSVs automatically).
+
+---
+
+## 1. What This Kit Runs
+
+- **Framework & plans:** `nnU-Net v2`, `Dataset501_HC18`, `2d` default plans (`nnUNetPlans__2d`, `patch_size [640, 896]`, `batch_size 6`).
+- **Labels:** Solid filled-ellipse binary masks (`{0, 1}`) built from the 999 public HC18 training annotations downloaded from Zenodo (`https://zenodo.org/records/1322001`).
+- **Split:** Exact patient-grouped Fold 0 (`793` train / `206` val, zero patient overlap), verified by SHA-256 (`36f5c12e4af4a0251f9b4b5ab50909c39aeabac0d8574a9d52e19a0e90c5e44e`) against `work/docs/results/hc18/oof_predictions.csv`.
+- **Trainer:** `nnUNetTrainer_1000epochs_SaveEvery10` — inherits 100% of default `nnUNetTrainer` (`1000` epochs, identical optimizer/LR/augmentations/loss) and adds:
+  - `save_every = 10` (saves `checkpoint_latest.pth` and `checkpoint_best.pth` to Drive/local output every 10 epochs)
+  - automatic resume (`--c`) if interrupted
+  - per-epoch CSV logging (`epoch_metrics.csv`: `epoch, epoch_time_s, train_loss, val_loss, pseudo_dice, lr`)
+- **Final outputs (saved to persistent folder; NO auto-submission):**
+  - `fold0_eval_1000ep.json` (held-out Fold 0 metrics for both post-processing variants vs our 250-epoch Fold 0 reference `1.8686 mm` / `1.8825 mm`)
+  - `submission_nnunet_f0_1000ep_ours_measfix.csv` (`cv2.fitEllipseAMS` + `measfix`, `delta_r = 0.113422 mm`)
+  - `submission_nnunet_f0_1000ep_plain_fitellipse.csv` (`largest blob + cv2.fitEllipse`, no offset correction)
+  - `epoch_metrics.csv`, `progress.png`, `validation_fold0_masks_1000ep.zip`, `test_predicted_masks_f0_1000ep.zip`
+- **No secrets** anywhere in the notebook. HC18 is public data.
+
+---
+
+## 2. Target 1: Google Colab Pro (A100 GPU) — Exact Click Steps
+
+1. Open [Google Colab](https://colab.research.google.com/) and sign in to your Colab Pro account.
+2. Click **File → Upload notebook** and upload `work/notebooks/colab_nnunet_hc18_1000ep.ipynb` (or open it directly from GitHub via **File → Open notebook → GitHub** → `pranta2003/Fetal-health-prediction` → `work/notebooks/colab_nnunet_hc18_1000ep.ipynb`).
+3. Click **Runtime → Change runtime type**:
+   - **Hardware accelerator:** `A100 GPU`
+   - **Runtime shape:** `High-RAM` (if offered)
+   - Click **Save**.
+4. **First, run the 10-epoch timing check:**
+   - In **Cell 1**, set `STOP_AFTER_10_EPOCHS = True`.
+   - Click **Runtime → Run all**.
+   - Approve the Google Drive mount popup when prompted.
+   - Wait for Cell 7 to stop after epoch 10 (~5–8 minutes on A100) and read the printed `epoch_time_s`, estimated total hours, and estimated Colab units.
+5. **If the 10-epoch check fits your budget, run all 1000 epochs:**
+   - In **Cell 1**, set `STOP_AFTER_10_EPOCHS = False`.
+   - Click **Runtime → Run all** (Cells 3–5 skip cached downloads/preprocessing; Cell 7 detects `checkpoint_latest.pth` in `MyDrive/hc18_nnunet_1000ep/fold_0_checkpoints/` and resumes automatically with `--c`).
+   - If Colab disconnects mid-run, reconnect to an A100 runtime and click **Runtime → Run all** again — at most 10 epochs are lost since the last checkpoint.
+6. When Cell 8 finishes, download `fold0_eval_1000ep.json`, `epoch_metrics.csv`, and both CSVs from `Google Drive / MyDrive / hc18_nnunet_1000ep/`. **Do not submit to Grand Challenge until you review the held-out Fold 0 score.**
+
+---
+
+## 3. Target 2: University PC (RTX 4080 or RTX 4090, Unattended) — Exact Steps
+
+### Option A — Unattended Headless Run (Recommended, survives SSH/terminal disconnect)
+
+1. Open a terminal on the university PC (Linux `tmux`/`screen`, or Windows PowerShell) and create a clean environment:
+   ```bash
+   python3 -m venv ~/venv_hc18_1000ep
+   source ~/venv_hc18_1000ep/bin/activate   # Windows: ~\venv_hc18_1000ep\Scripts\Activate.ps1
+   pip install --upgrade pip jupyter nbconvert ipykernel
+   ```
+2. Clone the repo (or copy `work/notebooks/colab_nnunet_hc18_1000ep.ipynb`):
+   ```bash
+   git clone --depth 1 https://github.com/pranta2003/Fetal-health-prediction.git ~/hc18_repo
+   export HC18_OUT_DIR="$HOME/hc18_nnunet_1000ep_run"
+   ```
+3. **Run the 10-epoch timing check first** (edit `STOP_AFTER_10_EPOCHS = True` in Cell 1, or run via Python one-liner):
+   ```bash
+   python3 -c '
+   import json, pathlib
+   p = pathlib.Path.home() / "hc18_repo/work/notebooks/colab_nnunet_hc18_1000ep.ipynb"
+   nb = json.loads(p.read_text())
+   for c in nb["cells"]:
+       c["source"] = [s.replace("STOP_AFTER_10_EPOCHS = False", "STOP_AFTER_10_EPOCHS = True") for s in c["source"]]
+   (pathlib.Path.home() / "hc18_1000ep_check10.ipynb").write_text(json.dumps(nb, indent=2))
+   '
+   jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=-1 \
+     ~/hc18_1000ep_check10.ipynb --output ~/hc18_1000ep_check10_out.ipynb
+   ```
+   Inspect `$HC18_OUT_DIR/fold_0_checkpoints/epoch_metrics.csv` and apply the formula in Section 4.
+4. **Launch unattended 1000-epoch run** (inside `tmux new -s hc18` on Linux, or `Start-Process` on Windows):
+   ```bash
+   tmux new -s hc18
+   source ~/venv_hc18_1000ep/bin/activate
+   export HC18_OUT_DIR="$HOME/hc18_nnunet_1000ep_run"
+   jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=-1 \
+     ~/hc18_repo/work/notebooks/colab_nnunet_hc18_1000ep.ipynb \
+     --output "$HC18_OUT_DIR/executed_1000ep.ipynb" 2>&1 | tee "$HC18_OUT_DIR/run.log"
+   ```
+   Detach safely with `Ctrl+B` then `D`. Re-attach with `tmux attach -t hc18`. If interrupted, re-running the exact same `jupyter nbconvert` command automatically resumes from `checkpoint_latest.pth`.
+
+### Option B — Interactive JupyterLab on University PC
+
+1. Activate `venv_hc18_1000ep`, run `jupyter lab`, open `work/notebooks/colab_nnunet_hc18_1000ep.ipynb`.
+2. In Cell 1, set `LOCAL_OUTPUT_DIR` to your desired local folder and follow the same 10-epoch check (`STOP_AFTER_10_EPOCHS = True`) then full run (`STOP_AFTER_10_EPOCHS = False`).
+
+---
+
+## 4. 10-Epoch Timing Formula & Expected Cost / Hours
+
+After running the 10-epoch check, read `epoch_metrics.csv`:
+- $t_0$ = `epoch_time_s` for Epoch 0 (includes `torch.compile` warmup).
+- $\bar{t}_{1..9}$ = mean `epoch_time_s` over Epochs 1–9 (steady-state speed).
+- $t_{\text{prep+pred}} \approx 0.15\text{ h}$ (9 min for Zenodo download, preprocessing, Fold 0 validation, and 335 test predictions).
+
+$$\text{Total hours} = \frac{t_0 + 999 \times \bar{t}_{1..9}}{3600} + t_{\text{prep+pred}}$$
+
+$$\text{Expected Colab Pro A100 compute units} \approx \text{Total hours} \times 5.4\text{ units/h}$$
+
+| Target GPU | Reference / Expected Steady Speed ($\bar{t}_{1..9}$) | Estimated 1000-Epoch Wall Time | Expected Colab Units (`~5.4 units/h`) | Basis |
+| :--- | :---: | :---: | :---: | :--- |
+| **Kaggle T4 (reference, measured)** | **`153.85 s/ep`** (`t_0 = 250.5 s`) | `42.9 h` (`10.85 h` for 250 ep) | N/A (Kaggle) | **Measured** in our `hc18-nnunet-f0-250ep` log |
+| **Colab Pro A100 (40/80 GB)** | `~25–30 s/ep` | **`~7.1–8.5 h`** | **`~38–46 units`** | Expected (cf. `ISMI_Project.pdf` Fig. 7: `~28–29 s/ep` on Snellius 1 GPU) |
+| **University PC RTX 4090 (24 GB)** | `~18–25 s/ep` | **`~5.2–7.1 h`** | `0` (local PC) | Expected (`torch.compile` + FP16 AMP on Ada Lovelace) |
+| **University PC RTX 4080 (16 GB)** | `~25–35 s/ep` | **`~7.1–9.9 h`** | `0` (local PC) | Expected (`patch_size [640, 896]`, `batch_size 6`) |
+
+> **Always replace the expected row with your measured $\bar{t}_{1..9}$ from the 10-epoch check** before committing to the full 1000-epoch run.
+
+---
+
+## 5. Post-Run Decision & Submission Policy
+
+- **Do NOT submit any CSV to the HC18 Grand Challenge platform automatically.**
+- Compare `fold0_eval_1000ep.json` against our existing 250-epoch Fold 0 baseline (`1.8686 mm` measfix / `1.8825 mm` plain) on the identical 206 held-out images first.

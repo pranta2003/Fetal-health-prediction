@@ -13,3 +13,6 @@ data/
 
 # Ignore JSON model files
 models/*.json
+
+# Ignore local third-party PDFs in docs/evidence (keep third-party papers local)
+work/docs/evidence/*.pdf
