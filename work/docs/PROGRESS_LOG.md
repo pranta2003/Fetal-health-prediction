@@ -167,3 +167,9 @@ Newest entries appear at the top. Every metric cites its source file path in the
 ## 2026-12-26 — Standing Rules Recorded
 
 - Recorded permanent operating rules in `work/docs/AGENT_RULES.md`.
+
+---
+
+## 2026-12-27 — Prompt 42 Cleaned-Data Re-Run
+
+- Re-ran Koivu 2020 protocol (`E4c 0.6994/0.6630`, `E8c 0.6797/0.6689`, replication LightGBM `0.7550/0.7016`), delivery-GA windows (`E4c 0.5131/0.5807/0.6496`, `E8c 0.4911/0.5607/0.6525`), protected & `E8x` sensitivities (`E8x +0.0073 [0.0060, 0.0087]` -> KEEP), cleaned learning curves (`+0.0009` / `+0.0011` -> STOP), `PRECARE` gap (`+0.0253`), and baseline target (`0.5494%` default vs `0.4392%` complete-case) in `work/docs/results/stream3_e4_audit/prompt42_cleaned_rerun.md`.

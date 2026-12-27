@@ -1,0 +1,927 @@
+{
+  "cleaning_log": [
+    {
+      "field": "MAGER",
+      "sentinel_rows_sb": 0,
+      "sentinel_rows_lb": 0,
+      "out_of_range_rows_sb": 0,
+      "out_of_range_rows_lb": 0,
+      "changed_sb": 0,
+      "changed_lb": 0
+    },
+    {
+      "field": "BMI",
+      "sentinel_rows_sb": 22836,
+      "sentinel_rows_lb": 8189,
+      "out_of_range_rows_sb": 0,
+      "out_of_range_rows_lb": 0,
+      "changed_sb": 22836,
+      "changed_lb": 8189
+    },
+    {
+      "field": "PRIORDEAD",
+      "sentinel_rows_sb": 10042,
+      "sentinel_rows_lb": 894,
+      "out_of_range_rows_sb": 0,
+      "out_of_range_rows_lb": 0,
+      "changed_sb": 10042,
+      "changed_lb": 894
+    },
+    {
+      "field": "PRIORLIVE",
+      "sentinel_rows_sb": 7517,
+      "sentinel_rows_lb": 521,
+      "out_of_range_rows_sb": 0,
+      "out_of_range_rows_lb": 0,
+      "changed_sb": 7517,
+      "changed_lb": 521
+    },
+    {
+      "field": "DPLURAL",
+      "sentinel_rows_sb": 138,
+      "sentinel_rows_lb": 0,
+      "out_of_range_rows_sb": 0,
+      "out_of_range_rows_lb": 0,
+      "changed_sb": 138,
+      "changed_lb": 0
+    },
+    {
+      "field": "M_Ht_In",
+      "sentinel_rows_sb": 11488,
+      "sentinel_rows_lb": 1921,
+      "out_of_range_rows_sb": 0,
+      "out_of_range_rows_lb": 0,
+      "changed_sb": 11488,
+      "changed_lb": 1921
+    },
+    {
+      "field": "PWgt_R",
+      "sentinel_rows_sb": 20696,
+      "sentinel_rows_lb": 7204,
+      "out_of_range_rows_sb": 0,
+      "out_of_range_rows_lb": 0,
+      "changed_sb": 20696,
+      "changed_lb": 7204
+    },
+    {
+      "field": "ILLB_R",
+      "sentinel_rows_sb": 22568,
+      "sentinel_rows_lb": 11516,
+      "out_of_range_rows_sb": 0,
+      "out_of_range_rows_lb": 0,
+      "changed_sb": 22568,
+      "changed_lb": 11516
+    },
+    {
+      "field": "PRECARE",
+      "sentinel_rows_sb": 22861,
+      "sentinel_rows_lb": 8156,
+      "out_of_range_rows_sb": 0,
+      "out_of_range_rows_lb": 0,
+      "changed_sb": 22861,
+      "changed_lb": 8156
+    },
+    {
+      "field": "MEDUC",
+      "sentinel_rows_sb": 22837,
+      "sentinel_rows_lb": 5190,
+      "out_of_range_rows_sb": 0,
+      "out_of_range_rows_lb": 0,
+      "changed_sb": 22837,
+      "changed_lb": 5190
+    },
+    {
+      "field": "MBSTATE_REC",
+      "sentinel_rows_sb": 11150,
+      "sentinel_rows_lb": 778,
+      "out_of_range_rows_sb": 0,
+      "out_of_range_rows_lb": 0,
+      "changed_sb": 11150,
+      "changed_lb": 778
+    },
+    {
+      "field": "MRACE6",
+      "sentinel_rows_sb": 0,
+      "sentinel_rows_lb": 0,
+      "out_of_range_rows_sb": 0,
+      "out_of_range_rows_lb": 0,
+      "changed_sb": 0,
+      "changed_lb": 0
+    },
+    {
+      "field": "RF_EHYPE",
+      "changed_sb": 9949,
+      "changed_lb": 357
+    },
+    {
+      "field": "RF_CESAR",
+      "changed_sb": 9949,
+      "changed_lb": 314
+    },
+    {
+      "field": "CIG_REC",
+      "changed_sb": 14286,
+      "changed_lb": 1562
+    },
+    {
+      "field": "RF_INFTR",
+      "changed_sb": 9949,
+      "changed_lb": 357
+    },
+    {
+      "field": "RF_FEDRG",
+      "changed_sb": 10157,
+      "changed_lb": 701
+    },
+    {
+      "field": "RF_ARTEC",
+      "changed_sb": 10157,
+      "changed_lb": 701
+    },
+    {
+      "field": "RF_GDIAB",
+      "changed_sb": 9949,
+      "changed_lb": 357
+    },
+    {
+      "field": "RF_GHYPE",
+      "changed_sb": 9949,
+      "changed_lb": 357
+    },
+    {
+      "field": "WIC",
+      "changed_sb": 32965,
+      "changed_lb": 4052
+    },
+    {
+      "field": "SEX",
+      "changed_sb": 2532,
+      "changed_lb": 0
+    }
+  ],
+  "stage1_koivu": {
+    "early_21_27w": {
+      "replication_train_n": 164614,
+      "own_complete_case_rows": {
+        "E4c": {
+          "n_sb": 11504,
+          "n_lb": 74881,
+          "auc": 0.699398,
+          "ci95": [
+            0.694045,
+            0.704857
+          ]
+        },
+        "E8c": {
+          "n_sb": 11521,
+          "n_lb": 74917,
+          "auc": 0.679679,
+          "ci95": [
+            0.674108,
+            0.685381
+          ]
+        },
+        "replication_lgbm": {
+          "n_sb": 8534,
+          "n_lb": 70692,
+          "auc": 0.755024,
+          "ci95": [
+            0.749426,
+            0.7606
+          ]
+        }
+      },
+      "identical_rows": {
+        "replication_lgbm": {
+          "n_sb": 8534,
+          "n_lb": 70692,
+          "auc": 0.755024,
+          "ci95": [
+            0.749426,
+            0.7606
+          ]
+        },
+        "E4c": {
+          "n_sb": 8534,
+          "n_lb": 70692,
+          "auc": 0.695087,
+          "ci95": [
+            0.68876,
+            0.701451
+          ],
+          "diff_vs_base": -0.059937,
+          "diff_ci95": [
+            -0.065342,
+            -0.054418
+          ]
+        },
+        "E8c": {
+          "n_sb": 8534,
+          "n_lb": 70692,
+          "auc": 0.675498,
+          "ci95": [
+            0.668719,
+            0.682067
+          ],
+          "diff_vs_base": -0.079526,
+          "diff_ci95": [
+            -0.085332,
+            -0.073463
+          ]
+        }
+      }
+    },
+    "late_28plus_w": {
+      "replication_train_n": 174368,
+      "own_complete_case_rows": {
+        "E4c": {
+          "n_sb": 16441,
+          "n_lb": 74881,
+          "auc": 0.662961,
+          "ci95": [
+            0.657919,
+            0.667755
+          ]
+        },
+        "E8c": {
+          "n_sb": 16457,
+          "n_lb": 74917,
+          "auc": 0.668888,
+          "ci95": [
+            0.663998,
+            0.673725
+          ]
+        },
+        "replication_lgbm": {
+          "n_sb": 12657,
+          "n_lb": 70692,
+          "auc": 0.701644,
+          "ci95": [
+            0.696586,
+            0.707118
+          ]
+        }
+      },
+      "identical_rows": {
+        "replication_lgbm": {
+          "n_sb": 12657,
+          "n_lb": 70692,
+          "auc": 0.701644,
+          "ci95": [
+            0.696586,
+            0.707118
+          ]
+        },
+        "E4c": {
+          "n_sb": 12657,
+          "n_lb": 70692,
+          "auc": 0.65851,
+          "ci95": [
+            0.653096,
+            0.663846
+          ],
+          "diff_vs_base": -0.043135,
+          "diff_ci95": [
+            -0.048058,
+            -0.038373
+          ]
+        },
+        "E8c": {
+          "n_sb": 12657,
+          "n_lb": 70692,
+          "auc": 0.66453,
+          "ci95": [
+            0.659225,
+            0.669978
+          ],
+          "diff_vs_base": -0.037115,
+          "diff_ci95": [
+            -0.041797,
+            -0.032499
+          ]
+        }
+      }
+    },
+    "protocol_differences": {
+      "published": "Koivu & Sairanen 2020 (doi 10.1007/s13755-020-00105-9): CDC 2014-2017; early 21-27w, late 28+w vs term singleton live births; published CDC-test AUC early 0.73-0.75, late 0.58-0.60",
+      "years": "train <=2020 (replication LightGBM) / <=2021 (exported E4c, E8c); test >=2022 (2022-2023)",
+      "cleaning": "Prompt 41 cleaning: sentinel codes and impossible values are NaN; complete-case on each model's fields; ILLB_R first birth (888) is an explicit group",
+      "fields_in_replication": [
+        "MAGER",
+        "BMI",
+        "M_Ht_In",
+        "PWgt_R",
+        "PRIORLIVE",
+        "PRIORDEAD",
+        "PRECARE",
+        "ILLB_R_GROUP",
+        "MRACE6",
+        "MBSTATE_REC",
+        "MEDUC",
+        "WIC",
+        "CIG_REC",
+        "RF_GDIAB",
+        "RF_GHYPE",
+        "RF_EHYPE",
+        "RF_CESAR",
+        "RF_INFTR",
+        "RF_FEDRG",
+        "RF_ARTEC",
+        "SEX"
+      ],
+      "fields_absent_from_our_csv": [
+        "Marital status (DMAR / MAR_P)",
+        "Previous preterm birth (RF_PPTERM)",
+        "Maternal infections (IP_GON, IP_SYPH, IP_CHLAM, IP_HEPB, IP_HEPC)",
+        "Pre-pregnancy diabetes / hypertension as separate fields (RF_PDIAB, RF_PHYPE, RF_ECLAM)",
+        "Payment source / insurance (PAY / PAY_REC)"
+      ],
+      "exclusions": "mother <18 or unknown age; COMBGEST unknown; DPLURAL unknown; complete-case drops records with any unknown field",
+      "weights": "AUC is invariant to a constant per-class weight, so live-birth weights do not change AUC (asserted in earlier scripts)"
+    }
+  },
+  "stage2_ga_windows": {
+    "E4c": {
+      "overall": {
+        "n_sb": 31152,
+        "n_lb": 87250,
+        "auc": 0.664476,
+        "ci95": [
+          0.660844,
+          0.668081
+        ]
+      },
+      "20_27w": {
+        "n_sb": 14501,
+        "n_lb": 527,
+        "auc": 0.513052,
+        "ci95": [
+          0.488464,
+          0.537812
+        ]
+      },
+      "28_36w": {
+        "n_sb": 10535,
+        "n_lb": 10057,
+        "auc": 0.580726,
+        "ci95": [
+          0.573071,
+          0.588199
+        ]
+      },
+      "37plus_w": {
+        "n_sb": 6116,
+        "n_lb": 76666,
+        "auc": 0.649552,
+        "ci95": [
+          0.641569,
+          0.657227
+        ]
+      }
+    },
+    "E8c": {
+      "overall": {
+        "n_sb": 31193,
+        "n_lb": 87300,
+        "auc": 0.654189,
+        "ci95": [
+          0.650455,
+          0.657869
+        ]
+      },
+      "20_27w": {
+        "n_sb": 14526,
+        "n_lb": 527,
+        "auc": 0.491114,
+        "ci95": [
+          0.467769,
+          0.515362
+        ]
+      },
+      "28_36w": {
+        "n_sb": 10546,
+        "n_lb": 10069,
+        "auc": 0.560723,
+        "ci95": [
+          0.552781,
+          0.568794
+        ]
+      },
+      "37plus_w": {
+        "n_sb": 6121,
+        "n_lb": 76704,
+        "auc": 0.652497,
+        "ci95": [
+          0.644772,
+          0.660131
+        ]
+      }
+    }
+  },
+  "stage3_sensitivities": {
+    "identical_complete_case_cohort": {
+      "train_n": 304187,
+      "train_sb": 92641,
+      "train_lb": 211546,
+      "test_n": 113460,
+      "test_sb": 28672,
+      "test_lb": 84788
+    },
+    "protected_sensitivities_on_E4c_features": {
+      "E4c_features_base": {
+        "n_sb": 28672,
+        "n_lb": 84788,
+        "auc": 0.661731,
+        "ci95": [
+          0.657937,
+          0.665425
+        ]
+      },
+      "+RESTATUS_residence": {
+        "n_sb": 28672,
+        "n_lb": 84788,
+        "auc": 0.662961,
+        "ci95": [
+          0.659195,
+          0.666703
+        ],
+        "diff_vs_base": 0.00123,
+        "diff_ci95": [
+          0.000598,
+          0.001867
+        ]
+      },
+      "+MBSTATE_REC_birthplace": {
+        "n_sb": 28672,
+        "n_lb": 84788,
+        "auc": 0.664433,
+        "ci95": [
+          0.660696,
+          0.668215
+        ],
+        "diff_vs_base": 0.002702,
+        "diff_ci95": [
+          0.001991,
+          0.003443
+        ]
+      },
+      "+MRACE6_race": {
+        "n_sb": 28672,
+        "n_lb": 84788,
+        "auc": 0.681608,
+        "ci95": [
+          0.677937,
+          0.685392
+        ],
+        "diff_vs_base": 0.019877,
+        "diff_ci95": [
+          0.017913,
+          0.021913
+        ]
+      },
+      "+all3_protected": {
+        "n_sb": 28672,
+        "n_lb": 84788,
+        "auc": 0.685106,
+        "ci95": [
+          0.68145,
+          0.688788
+        ],
+        "diff_vs_base": 0.023375,
+        "diff_ci95": [
+          0.021289,
+          0.025535
+        ]
+      }
+    },
+    "E8x_on_E8c_features": {
+      "E8c_features_base": {
+        "n_sb": 28672,
+        "n_lb": 84788,
+        "auc": 0.651472,
+        "ci95": [
+          0.647665,
+          0.655256
+        ]
+      },
+      "+ILLB_R_first_birth_aware": {
+        "n_sb": 28672,
+        "n_lb": 84788,
+        "auc": 0.656892,
+        "ci95": [
+          0.65314,
+          0.660582
+        ],
+        "diff_vs_base": 0.00542,
+        "diff_ci95": [
+          0.004224,
+          0.006583
+        ]
+      },
+      "+M_Ht_In_height": {
+        "n_sb": 28672,
+        "n_lb": 84788,
+        "auc": 0.652644,
+        "ci95": [
+          0.648751,
+          0.656396
+        ],
+        "diff_vs_base": 0.001172,
+        "diff_ci95": [
+          0.000544,
+          0.001779
+        ]
+      },
+      "+PWgt_R_weight": {
+        "n_sb": 28672,
+        "n_lb": 84788,
+        "auc": 0.652626,
+        "ci95": [
+          0.648794,
+          0.656396
+        ],
+        "diff_vs_base": 0.001154,
+        "diff_ci95": [
+          0.000597,
+          0.0017
+        ]
+      },
+      "E8x_+all3": {
+        "n_sb": 28672,
+        "n_lb": 84788,
+        "auc": 0.658821,
+        "ci95": [
+          0.655128,
+          0.662472
+        ],
+        "diff_vs_base": 0.007349,
+        "diff_ci95": [
+          0.006003,
+          0.008681
+        ]
+      }
+    },
+    "e8x_rule": {
+      "rule": "gain >= 0.005 and CI excluding zero, otherwise retire E8x from the demo",
+      "gain": 0.007349,
+      "gain_ci95": [
+        0.006003,
+        0.008681
+      ],
+      "keep_e8x_in_demo": true
+    }
+  },
+  "stage4_lc_precare": {
+    "learning_curve_E4c": {
+      "10pct": {
+        "n_sb": 31152,
+        "n_lb": 87250,
+        "auc": 0.656336,
+        "ci95": [
+          0.652571,
+          0.65999
+        ],
+        "diff_vs_base": -0.007123,
+        "diff_ci95": [
+          -0.008516,
+          -0.005773
+        ],
+        "train_n": 32093
+      },
+      "25pct": {
+        "n_sb": 31152,
+        "n_lb": 87250,
+        "auc": 0.661746,
+        "ci95": [
+          0.658092,
+          0.665366
+        ],
+        "diff_vs_base": -0.001713,
+        "diff_ci95": [
+          -0.002426,
+          -0.000996
+        ],
+        "train_n": 80234
+      },
+      "50pct": {
+        "n_sb": 31152,
+        "n_lb": 87250,
+        "auc": 0.663459,
+        "ci95": [
+          0.659808,
+          0.667037
+        ],
+        "train_n": 160468
+      },
+      "100pct": {
+        "n_sb": 31152,
+        "n_lb": 87250,
+        "auc": 0.664328,
+        "ci95": [
+          0.660668,
+          0.66792
+        ],
+        "diff_vs_base": 0.000869,
+        "diff_ci95": [
+          0.000284,
+          0.00142
+        ],
+        "train_n": 320936
+      },
+      "rule_gain_50_to_100": {
+        "gain": 0.000869,
+        "ci95": [
+          0.000284,
+          0.00142
+        ],
+        "more_data_justified_ge_0.002": false
+      }
+    },
+    "learning_curve_E8c": {
+      "10pct": {
+        "n_sb": 31193,
+        "n_lb": 87300,
+        "auc": 0.64649,
+        "ci95": [
+          0.642877,
+          0.65016
+        ],
+        "diff_vs_base": -0.006589,
+        "diff_ci95": [
+          -0.007834,
+          -0.00538
+        ],
+        "train_n": 32131
+      },
+      "25pct": {
+        "n_sb": 31193,
+        "n_lb": 87300,
+        "auc": 0.650767,
+        "ci95": [
+          0.647028,
+          0.65447
+        ],
+        "diff_vs_base": -0.002312,
+        "diff_ci95": [
+          -0.003049,
+          -0.001538
+        ],
+        "train_n": 80329
+      },
+      "50pct": {
+        "n_sb": 31193,
+        "n_lb": 87300,
+        "auc": 0.653079,
+        "ci95": [
+          0.649385,
+          0.656728
+        ],
+        "train_n": 160658
+      },
+      "100pct": {
+        "n_sb": 31193,
+        "n_lb": 87300,
+        "auc": 0.654185,
+        "ci95": [
+          0.650478,
+          0.657852
+        ],
+        "diff_vs_base": 0.001105,
+        "diff_ci95": [
+          0.000577,
+          0.001616
+        ],
+        "train_n": 321317
+      },
+      "rule_gain_50_to_100": {
+        "gain": 0.001105,
+        "ci95": [
+          0.000577,
+          0.001616
+        ],
+        "more_data_justified_ge_0.002": false
+      }
+    },
+    "precare_gap_identical_rows": {
+      "train_n": 310096,
+      "test_n": 115272,
+      "test_sb": 29386,
+      "test_lb": 85886,
+      "overall": {
+        "E4c_13": {
+          "n_sb": 29386,
+          "n_lb": 85886,
+          "auc": 0.663809,
+          "ci95": [
+            0.660065,
+            0.667455
+          ]
+        },
+        "E1_15_full": {
+          "n_sb": 29386,
+          "n_lb": 85886,
+          "auc": 0.689125,
+          "ci95": [
+            0.685498,
+            0.692767
+          ],
+          "diff_vs_base": 0.025316,
+          "diff_ci95": [
+            0.023409,
+            0.027196
+          ]
+        },
+        "E1_no_SEX": {
+          "n_sb": 29386,
+          "n_lb": 85886,
+          "auc": 0.689007,
+          "ci95": [
+            0.685373,
+            0.692633
+          ],
+          "diff_vs_base": 0.025199,
+          "diff_ci95": [
+            0.023305,
+            0.027102
+          ]
+        },
+        "E1_no_PRECARE": {
+          "n_sb": 29386,
+          "n_lb": 85886,
+          "auc": 0.66397,
+          "ci95": [
+            0.660232,
+            0.66758
+          ],
+          "diff_vs_base": 0.000161,
+          "diff_ci95": [
+            -0.000133,
+            0.000459
+          ]
+        },
+        "E1_no_both": {
+          "n_sb": 29386,
+          "n_lb": 85886,
+          "auc": 0.663809,
+          "ci95": [
+            0.660065,
+            0.667455
+          ],
+          "diff_vs_base": 0.0,
+          "diff_ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "ga_strata_E1_no_SEX_vs_E4c": {
+        "20_27w": {
+          "E4c_13": {
+            "n_sb": 13492,
+            "n_lb": 495,
+            "auc": 0.513169,
+            "ci95": [
+              0.488378,
+              0.538005
+            ]
+          },
+          "E1_no_SEX": {
+            "n_sb": 13492,
+            "n_lb": 495,
+            "auc": 0.528749,
+            "ci95": [
+              0.504856,
+              0.553591
+            ],
+            "diff_vs_base": 0.01558,
+            "diff_ci95": [
+              1e-05,
+              0.030464
+            ]
+          }
+        },
+        "28_36w": {
+          "E4c_13": {
+            "n_sb": 10039,
+            "n_lb": 9826,
+            "auc": 0.578898,
+            "ci95": [
+              0.570804,
+              0.586757
+            ]
+          },
+          "E1_no_SEX": {
+            "n_sb": 10039,
+            "n_lb": 9826,
+            "auc": 0.604303,
+            "ci95": [
+              0.596215,
+              0.611981
+            ],
+            "diff_vs_base": 0.025405,
+            "diff_ci95": [
+              0.021279,
+              0.029507
+            ]
+          }
+        },
+        "37plus_w": {
+          "E4c_13": {
+            "n_sb": 5855,
+            "n_lb": 75565,
+            "auc": 0.64851,
+            "ci95": [
+              0.64057,
+              0.65643
+            ]
+          },
+          "E1_no_SEX": {
+            "n_sb": 5855,
+            "n_lb": 75565,
+            "auc": 0.661634,
+            "ci95": [
+              0.653856,
+              0.669542
+            ],
+            "diff_vs_base": 0.013124,
+            "diff_ci95": [
+              0.008815,
+              0.017421
+            ]
+          }
+        }
+      }
+    },
+    "precare_missing_after_cleaning": {
+      "train<=2021": {
+        "PRECARE_missing_sb": 0.1444,
+        "PRECARE_missing_lb": 0.0237
+      },
+      "test>=2022": {
+        "PRECARE_missing_sb": 0.134,
+        "PRECARE_missing_lb": 0.0197
+      }
+    }
+  },
+  "stage5_baseline": {
+    "n_sb_all_test": 40221,
+    "n_lb_all_test": 89889,
+    "live_birth_sampling_fraction": 0.012346,
+    "overall_prevalence_working": "40221 / (40221 + 7281110) = 0.005494 (TRUE_PREVALENCE constant 0.005494)",
+    "complete_case_prevalence_working": "31193 / (31193 + 87300/0.012346) = 0.004392",
+    "complete_case_over_overall_ratio": 0.7994,
+    "sb_completeness": 0.7755,
+    "lb_completeness": 0.9712,
+    "calibration_on_complete_case_rows": {
+      "complete_case_target": {
+        "target": 0.004392,
+        "mean_pred_on_cc_rows": 0.004401,
+        "observed_cc_rate": 0.004392,
+        "weighted_brier_on_cc_rows": 0.004347
+      },
+      "overall_target": {
+        "target": 0.005494,
+        "mean_pred_on_cc_rows": 0.005495,
+        "observed_cc_rate": 0.004392,
+        "weighted_brier_on_cc_rows": 0.004352
+      }
+    },
+    "decision": "default target = 0.5494% (overall). Complete-case target is better calibrated ON complete-case rows by construction, which says nothing about a real patient: gaps are a record-keeping artefact concentrated in stillbirth certificates, so the complete-case prevalence underestimates risk by about the completeness ratio.",
+    "default_target": 0.005494,
+    "demo_cases_both_baselines": [
+      {
+        "case": "case_1_sga",
+        "overall_0.5494pct": {
+          "baseline": 0.002754,
+          "updated_median": 0.011641
+        },
+        "complete_case_0.4392pct": {
+          "baseline": 0.0022,
+          "updated_median": 0.009317
+        }
+      },
+      {
+        "case": "case_2_aga",
+        "overall_0.5494pct": {
+          "baseline": 0.003576,
+          "updated_median": 0.003576
+        },
+        "complete_case_0.4392pct": {
+          "baseline": 0.002858,
+          "updated_median": 0.002858
+        }
+      },
+      {
+        "case": "case_3_lga_highrisk",
+        "overall_0.5494pct": {
+          "baseline": 0.060341,
+          "updated_median": 0.155395
+        },
+        "complete_case_0.4392pct": {
+          "baseline": 0.048775,
+          "updated_median": 0.128093
+        }
+      }
+    ]
+  }
+}

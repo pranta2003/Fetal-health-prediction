@@ -61,11 +61,11 @@
     6.2
   ],
   "growth_category": "SGA (<10th)",
-  "baseline_risk": 0.0022002931358906276,
-  "updated_risk_median": 0.009317279894974306,
+  "baseline_risk": 0.0027540311652415684,
+  "updated_risk_median": 0.011641221886489063,
   "updated_risk_ci90": [
-    0.0071664433743868295,
-    0.011653217725405183
+    0.008958769000368893,
+    0.01455123804637424
   ],
   "updated_risk_label": "illustrative, not validated",
   "clinical_explanation": {

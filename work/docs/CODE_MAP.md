@@ -195,6 +195,7 @@ Fetal Abdominal Structures Segmentation Dataset (artery, liver, stomach, vein). 
 | `scripts/audit_prompt39_illb_ht_wt_and_artefact.py` | `ILLB_R` (explicit first-birth), `M_Ht_In`, `PWgt_R` sensitivity on E8/E4-13 and clean-only missingness artefact check |
 | `scripts/audit_prompt40_complete_case_e8x.py` | Identical complete-case sensitivity (`E8x`), complete-vs-incomplete selection check, and `E8x` export (`E:\fetal_backup\tabular_e8x`) |
 | `scripts/audit_prompt41_sentinel_clean.py` | CDC sentinel cleaning, 3-way re-run (`E8c`, `E4c`), complete-case prior-shift recalibration, `E8c`/`E4c` export (`E:\fetal_backup\tabular_clean`), and `shap_e4c_*.png` |
+| `src/fetal/clinical/boot.py`, `src/fetal/clinical/sentinel_clean.py`, `scripts/audit_prompt42_cleaned_rerun.py`, `tests/test_boot_auc.py`, `tests/test_sentinel_clean.py` | Fast tie-aware paired bootstrap AUC, CDC sentinel cleaning utility, Prompt 42 cleaned-data re-run (Koivu protocol, GA windows, sensitivities, E8x rule, learning curve, PRECARE gap, baseline target), and unit tests |
 | `scripts/export_tabular_e11.py`, `scripts/generate_demo_examples.py` | Export 11-feature E11 model (`E:\fetal_backup\tabular_e11`) and precompute 3 synthetic demo example cases (`docs/demo_examples/`) |
 | `src/fetal/demo/app.py`, `tests/test_demo_app.py` | Local `127.0.0.1` Gradio research demo (E8 default, E11/E4 switches, temp-dir upload cleanup, standing warnings) and fast mocked unit tests |
 
