@@ -1,0 +1,139 @@
+{
+  "audit_date": "2026-12-27",
+  "prompt": "PROMPT 43 - HC18 top team (karanchand2525) audit and reproduction check",
+  "leaderboard_context": {
+    "source": "https://hc18.grand-challenge.org/evaluation/challenge/leaderboard/ (fetched 2026-12-27)",
+    "top_team_entries": [
+      {
+        "rank": "1st",
+        "user": "karanchand2525",
+        "date": "2023-06-08",
+        "comment": "nnU-Net - 1 Fold 1000 Epochs",
+        "mad_mm": "0.74 +- 0.73",
+        "dice_pct": "99.43 +- 0.63",
+        "diff_mm": "0.14 +- 1.03",
+        "hd_mm": "0.39 +- 0.40",
+        "evaluation_url": "https://hc18.grand-challenge.org/evaluation/983a1c72-c60f-46ba-adfe-93d7906981a9/",
+        "supplementary_pdf": "https://grand-challenge.org/media/evaluation-supplementary/265/c76b543c-3ac4-4941-a168-d0e4d10d3464/ISMI_Project.pdf",
+        "supplementary_pdf_sha256": "07f5c5a696ac884e6a54e1fc0ea0e4d82ab158b9b39134be58d3d2a154809434"
+      },
+      {
+        "rank": "1st (tie)",
+        "user": "karanchand2525",
+        "date": "2023-06-06",
+        "comment": "Second try Group 10 - nnUNet",
+        "mad_mm": "0.74 +- 0.73",
+        "dice_pct": "99.43 +- 0.63",
+        "diff_mm": "0.14 +- 1.03",
+        "hd_mm": "0.39 +- 0.40",
+        "evaluation_url": "https://hc18.grand-challenge.org/evaluation/ddaf118e-d27c-4d4c-bb2b-fd8045f6195a/",
+        "supplementary_pdf": "https://grand-challenge.org/media/evaluation-supplementary/265/a750b999-c64a-4203-9256-af7060ada686/nnUNet.pdf",
+        "supplementary_pdf_sha256": "5572056e932e24671a14b967ba0292ab963c9d1cc9a3671928349ae4c30ffaeb"
+      },
+      {
+        "rank": "3rd",
+        "user": "karanchand2525",
+        "date": "2023-06-10",
+        "comment": "nnU-Net - 5 Fold 1000 Epochs",
+        "mad_mm": "0.81 +- 1.26",
+        "dice_pct": "99.41 +- 0.73",
+        "diff_mm": "0.21 +- 1.49",
+        "hd_mm": "0.41 +- 0.56",
+        "evaluation_url": "https://hc18.grand-challenge.org/evaluation/e8656837-da0d-4f06-8806-3845751c68af/",
+        "supplementary_pdf": "https://grand-challenge.org/media/evaluation-supplementary/265/f714b8fb-06ea-48a5-aab4-8681934f23a3/ISMI_Project.pdf",
+        "supplementary_pdf_sha256": "07f5c5a696ac884e6a54e1fc0ea0e4d82ab158b9b39134be58d3d2a154809434"
+      }
+    ],
+    "next_independent_entries": [
+      {"rank": "4th", "user": "shubham25", "mad_mm": "1.69 +- 1.60", "dice_pct": "98.14 +- 0.99", "hd_mm": "1.14 +- 0.62"},
+      {"rank": "5th", "user": "alexdapd", "mad_mm": "1.70 +- 1.55", "dice_pct": "98.05 +- 1.05", "hd_mm": "1.18 +- 0.65"},
+      {"rank": "6th", "user": "sora.", "mad_mm": "1.71 +- 1.63", "dice_pct": "98.20 +- 0.97", "hd_mm": "1.12 +- 0.64"},
+      {"rank": "7th", "user": "Linpengwei", "mad_mm": "1.72 +- 1.60", "dice_pct": "97.88 +- 1.16", "hd_mm": "1.25 +- 0.69"},
+      {"rank": "8th", "user": "THU_XBSJ", "mad_mm": "1.72 +- 1.55", "dice_pct": "98.10 +- 0.93", "hd_mm": "1.17 +- 0.64"}
+    ],
+    "human_inter_observer_vandenheuvel_2018_table4": {
+      "source": "van den Heuvel et al., PLOS ONE 2018, doi:10.1371/journal.pone.0200412, Table 4 (Observer 2 vs Observer 1 on 335 test images: T1=55, T2=233, T3=47)",
+      "adf_mm": {"T1": "1.8 +- 1.5", "T2": "3.7 +- 2.5", "T3": "5.4 +- 4.6", "weighted_mean": 3.63},
+      "hd_mm": {"T1": "0.9 +- 0.5", "T2": "1.8 +- 0.9", "T3": "3.3 +- 1.6", "weighted_mean": 1.86},
+      "dsc_pct": {"T1": "96.8 +- 1.7", "T2": "97.5 +- 1.0", "T3": "97.4 +- 1.0", "weighted_mean": 97.37}
+    }
+  },
+  "stage_a1_karanchand_audit": {
+    "github_repo_url": "https://github.com/KaranChand/HC18",
+    "clone_attempted_path": "C:\\fetal-data\\external\\KaranChand_HC18",
+    "repo_status": "HTTP 404 Not Found (remote: Repository not found) on 2026-12-27; not archived in Wayback Machine CDX; KaranChand public GitHub profile has 5 other repos (ASR_Sentiment, ATC, HCI-Ratatouille, peoplex, pymindaffectBCI) and no HC18 repo; no co-author public HC18 repo found.",
+    "commit_hash": null,
+    "local_readonly_pdf_dir": "C:\\fetal-data\\external\\KaranChand_HC18_docs",
+    "authors": ["Freek Hens", "Karan Chand", "Heda Khanpour", "Gwendolyn van der Bie"],
+    "affiliation": "Radboud University, Nijmegen, Netherlands (ISMI course project, June 2023)",
+    "test_set_in_training_check": "cannot tell (GitHub repository is 404 and not archived; scripts and training file lists cannot be inspected)",
+    "verified_from_pdf": {
+      "labels": "Filled-in ellipses created from HC18 annotations using OpenCV in Python (Sec. II-A, p. 1).",
+      "dataset_stated": "999 training images and 335 test images (Zenodo DOI 10.5281/zenodo.1322001, Sec. I & II-C).",
+      "nnunet_preset_folds_epochs": "2d preset, 1 fold, 1000 epochs on Snellius (1 GPU, max 8 h wall allocation, ~28-29 s/epoch in Fig. 7); later 5-fold 1000-epoch submission on 10 June 2023 scored worse (0.81 +- 1.26 mm).",
+      "nnunet_version_inferred": "nnU-Net v2 (inferred from Fig. 7 3-panel seaborn progress.png layout: loss_tr/loss_val/pseudo dice, epoch duration, linear/poly LR).",
+      "post_processing": "Largest connected blob + OpenCV ellipse fit; morphological opening/closing degraded U-Net (2.96 -> 3.27 mm) and was rejected. No annotation-stroke offset correction mentioned.",
+      "submission_csv_format": "6-column CSV (filename, center_x_mm, center_y_mm, semi_axes_a, semi_axes_b, angle_rad); Fig. 2 example shows angle_rad = 3.137891 (in [0, pi)).",
+      "observed_fig7_anomaly": "In ISMI_Project.pdf Fig. 7 (p. 6, nnU-Net progress.png), validation pseudo dice is flat at ~0.20 for epochs 0-180, jumps around epochs 180-220, and plateaus at ~0.83 (loss_val ~ -0.82) through epoch 1000, whereas Grand Challenge test Dice is 99.43 +- 0.63% (HD 0.39 +- 0.40 mm, MAD 0.74 +- 0.73 mm). Cause cannot be determined without their 404 repository."
+    }
+  },
+  "stage_a2_our_nnunet_path": {
+    "dataset_prep_script": "work/scripts/45_hc18_to_nnunet.py",
+    "dataset_id": "Dataset501_HC18",
+    "num_training_cases": 999,
+    "labels": "Solid binary filled ellipses ({0, 1} uint8, verified across all 999 labelsTr PNGs: unique values [0, 1], 0 empty masks) built via cv2.findContours(RETR_EXTERNAL, CHAIN_APPROX_NONE) + largest contour + cv2.drawContours(..., 1, cv2.FILLED).",
+    "nnunet_version_and_plans": "nnU-Net v2, ExperimentPlanner default 2d plans (nnUNetPlans__2d): PlainConvUNet (8 stages, features [32,64,128,256,512,512,512,512], InstanceNorm2d, LeakyReLU), NaturalImage2DIO, spacing [1.0, 1.0], ZScoreNormalization, median cropped shape [1, 538, 782], patch_size [640, 896], batch_size 6, batch_dice True.",
+    "splits": "Fixed patient-grouped 5-fold split (splits_final.json, zero patient overlap across 806 unique patients): F0 793/206, F1 800/199, F2 791/208, F3 805/194, F4 807/192.",
+    "trainers_and_epochs": {
+      "fold_0": {"trainer": "nnUNetTrainer_250epochs", "epochs": 250, "mean_sec_per_epoch": 153.85, "elapsed_seconds": 39067.0, "gpu_hours_kaggle_t4": 10.85, "val_dice": 0.9796, "best_val_loss_epoch": "~149 (-0.9507 vs -0.9430 at ep 249)"},
+      "folds_1_to_4": {"trainer": "nnUNetTrainer_100epochs", "epochs": 100, "mean_sec_per_epoch_range": [147.11, 164.45], "val_dice_per_fold": [0.9736, 0.9739, 0.9691, 0.9781]}
+    },
+    "inference": "nnUNetv2_predict default (with TTA), checkpoint_final.pth; Fold 0 single-fold test (52_make_hc18_nnunet_test_kernel.py) and 5-fold softmax ensemble (-f 0 1 2 3 4, 77_make_hc18_nnunet_test_f01234_kernels.py).",
+    "post_processing": "cv2.findContours(RETR_EXTERNAL, CHAIN_APPROX_NONE) -> largest contour by area -> cv2.fitEllipseAMS (fallback cv2.fitEllipse) -> pixel_size mm scaling -> angle wrapped to [-pi/2, pi/2) -> measfix semi-axis shrink delta_r = 0.11342152722878392 mm (from 999 training annotation outer-stroke width ~2.40 px, +0.7126 mm GT offset) -> Ramanujan HC.",
+    "official_test_scores_335": {
+      "nnunet_f0_250ep_measfix": {"mad_mm": "1.8275 +- 1.7280", "dice_pct": 97.988, "hd_mm": 1.2039, "diff_mm": 0.0382, "rank": 107},
+      "nnunet_5fold_measfix": {"mad_mm": "1.7832 +- 1.6619", "dice_pct": 98.075, "hd_mm": 1.1623, "diff_mm": 0.0684, "rank": 40},
+      "heterogeneous_blend_measfix": {"mad_mm": 1.7226, "dice_pct": 98.12, "hd_mm": 1.1438, "diff_mm": 0.0708}
+    }
+  },
+  "stage_a4_oof_postproc_summary": {
+    "source_json": "work/docs/results/hc18_top_team_audit/stage_a4_postproc_oof.json",
+    "pooled_5fold_n999_806pts": {
+      "ours_current_measfix_mae_mm": 1.9733,
+      "ours_raw_ams_mae_mm": 2.0294,
+      "theirs_blob_fitellipse_none_mae_mm": 2.0319,
+      "theirs_blob_fitellipse_simple_mae_mm": 2.0429,
+      "delta_theirs_none_minus_ours_measfix_mm": 0.0586,
+      "ci95_delta_mm": [0.0141, 0.1024],
+      "p_value": 0.0124,
+      "delta_theirs_none_minus_ours_raw_mm": 0.0025,
+      "ci95_raw_delta_mm": [-0.0023, 0.0076]
+    },
+    "fold0_250ep_n206_162pts": {
+      "ours_current_measfix_mae_mm": 1.8686,
+      "ours_raw_ams_mae_mm": 1.8879,
+      "theirs_blob_fitellipse_none_mae_mm": 1.8825,
+      "theirs_blob_fitellipse_simple_mae_mm": 1.8854,
+      "delta_theirs_none_minus_ours_measfix_mm": 0.0139,
+      "ci95_delta_mm": [-0.0886, 0.1172],
+      "p_value": 0.8128,
+      "f0_test_335_mean_shift_theirs_vs_ours_raw_mm": 0.00669,
+      "f0_test_335_max_abs_shift_theirs_vs_ours_raw_mm": 0.059545,
+      "f0_test_335_mean_shift_theirs_vs_ours_measfix_mm": 0.7169
+    },
+    "max_ramanujan_vs_exact_ellipe_mm": 0.000019
+  },
+  "stage_b_and_c_decision": {
+    "b0_measured_sec_per_epoch_kaggle_t4": 153.85,
+    "b0_estimated_gpu_hours_250ep": 10.85,
+    "b0_cap_gpu_hours": 5.0,
+    "b0_stop_triggered": true,
+    "b1_r1_already_completed_as": "prantakumerpandit390/hc18-nnunet-f0-250ep (nnU-Net v2, 2D, default nnUNetPlans, filled ellipses, 999 training images, patient-grouped splits_final.json Fold 0, nnUNetTrainer_250epochs)",
+    "b3_decision_rule_threshold_mm": -0.10,
+    "b3_observed_delta_fold0_theirs_vs_ours_mm": 0.0139,
+    "b3_observed_ci95_fold0_mm": [-0.0886, 0.1172],
+    "b3_verdict": "no gain in patient-grouped OOF",
+    "stage_c_triggered": false,
+    "kaggle_gpu_hours_spent_prompt43": 0.0
+  }
+}

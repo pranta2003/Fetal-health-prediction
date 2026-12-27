@@ -173,3 +173,10 @@ Newest entries appear at the top. Every metric cites its source file path in the
 ## 2026-12-27 — Prompt 42 Cleaned-Data Re-Run
 
 - Re-ran Koivu 2020 protocol (`E4c 0.6994/0.6630`, `E8c 0.6797/0.6689`, replication LightGBM `0.7550/0.7016`), delivery-GA windows (`E4c 0.5131/0.5807/0.6496`, `E8c 0.4911/0.5607/0.6525`), protected & `E8x` sensitivities (`E8x +0.0073 [0.0060, 0.0087]` -> KEEP), cleaned learning curves (`+0.0009` / `+0.0011` -> STOP), `PRECARE` gap (`+0.0253`), and baseline target (`0.5494%` default vs `0.4392%` complete-case) in `work/docs/results/stream3_e4_audit/prompt42_cleaned_rerun.md`.
+
+---
+
+## 2026-12-27 — Prompt 43 HC18 Top-Team (`karanchand2525`) Audit & Stop-Rule Check
+
+- **Stage A (`work/docs/results/hc18_top_team_audit/hc18_top_team_audit.md`)**: `https://github.com/KaranChand/HC18` returns HTTP 404 (not archived; test-set inclusion in training = `cannot tell`); retrieved official Grand Challenge PDFs (`ISMI_Project.pdf`, `nnUNet.pdf`) showing an unexplained anomaly in Fig. 7 (val `pseudo dice ~0.83` vs test Dice `99.43%`, MAD `0.74 +- 0.73 mm`). Verified our nnU-Net v2 already trained on filled-ellipse `{0, 1}` masks across all 999 images (`Dataset501_HC18`). Stage A4 post-processing test on all 999 stored patient-grouped OOF masks: theirs (`largest blob + cv2.fitEllipse`, no offset) **`2.0319 mm`** vs ours (`fitEllipseAMS + measfix`) **`1.9733 mm`** (`+0.0586 mm` worse, 95% CI `[+0.0141, +0.1024]`, `p=0.0124`); Fold 0 (`n=206`, 250 ep): **`1.8825 mm`** vs **`1.8686 mm`** (`+0.0139 mm`, 95% CI `[-0.0886, +0.1172]`, `p=0.8128`).
+- **Stage B0/B3 Stop (0 GPU hours pushed; remaining weekly quota unchanged / not exposed by Kaggle CLI)**: Measured Kaggle T4 runtime from our identical completed Fold 0 run (`hc18-nnunet-f0-250ep`) is `153.85 s/epoch` (`10.85 GPU hours` for 250 epochs > `5 h` B0 cap); R1 is already completed (`1.8275 +- 1.728 mm` official test, `1.8825 mm` OOF with A1 post-proc -> **no gain in patient-grouped OOF**), so Stage B re-run and Stage C are stopped per pre-set rules.

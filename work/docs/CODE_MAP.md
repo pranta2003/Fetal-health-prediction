@@ -46,8 +46,9 @@ File names tell you the part. The prefix is the part:
 | Proof | `notebooks/benchmarks/hc18_ladder.ipynb` | Executed notebook comparing historical ladder and 5-fold Row D vs E |
 | Proof | `notebooks/benchmarks/hc18_official.ipynb` | Executed notebook presenting official HC18 challenge test evaluation and roundtrip Dice |
 | Proof | `notebooks/benchmarks/hc18_oof_calibration.ipynb` | Executed notebook presenting calibration comparison, bias analysis, and patient bootstrap CIs |
-| Proof | `tests/test_hc18_*.py`, `tests/test_hc18_ladder.py`, `tests/test_hc18_official_summary.py`, `tests/test_hc18_roundtrip.py`, `tests/test_hc18_calibration.py`, `tests/test_lit_benchmark.py`, `tests/test_hc18_nnunet.py`, `tests/reference/hc18_original.py` | Tests that the moved code equals the original notebook and tests fold-1 integrity |
-| Results | `docs/results/hc18/`, `docs/results/hc18_ladder/`, `docs/results/hc18_official/`, `docs/results/hc18_calibration/`, `docs/results/hc18_calibration/candidates/`, `docs/results/hc18_nnunet/` | The real numbers, official challenge evaluation JSONs, submission files, calibration results, exploratory candidates, and summary tables |
+| Proof | `tests/test_hc18_*.py`, `tests/test_hc18_ladder.py`, `tests/test_hc18_official_summary.py`, `tests/test_hc18_roundtrip.py`, `tests/test_hc18_calibration.py`, `tests/test_lit_benchmark.py`, `tests/test_hc18_nnunet.py`, `tests/test_hc18_top_team_audit.py`, `tests/reference/hc18_original.py` | Tests that the moved code equals the original notebook and tests fold-1 integrity and top-team audit utilities |
+| Audit | `scripts/audit_hc18_top_team_stage_a.py` | Compares `karanchand2525` post-processing (largest blob + `cv2.fitEllipse`, no offset) vs ours on all 999 patient-grouped nnU-Net OOF masks with paired bootstrap CIs |
+| Results | `docs/results/hc18/`, `docs/results/hc18_ladder/`, `docs/results/hc18_official/`, `docs/results/hc18_calibration/`, `docs/results/hc18_calibration/candidates/`, `docs/results/hc18_nnunet/`, `docs/results/hc18_top_team_audit/` | The real numbers, official challenge evaluation JSONs, submission files, calibration results, exploratory candidates, summary tables, and Prompt 43 top-team audit |
 
 ## HEAD LANDMARK (FP+UCL): all files
 | Step | File | What it does |
