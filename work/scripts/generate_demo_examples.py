@@ -249,7 +249,7 @@ def main() -> None:
             ga_days=spec["ga_days"],
             bpd_mm=spec["bpd_mm"],
             pi_train=float(meta["pi_train"]),
-            true_prevalence=float(meta.get("true_prevalence_cc", 0.004392)),
+            true_prevalence=0.005494,  # Overall US prevalence (Prompt 42 default; avoids complete-case underestimate)
             n_draws=10000,
             seed=42,
             residuals=residuals,

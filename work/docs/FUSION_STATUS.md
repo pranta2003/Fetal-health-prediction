@@ -152,3 +152,23 @@ Audited and exported by [scripts/audit_prompt41_sentinel_clean.py](file:///C:/fe
   - **`E8c` (8-feature cleaned default)**: **`0.654189`** `[0.650455, 0.657869]` (`n_sb=31,193`, `n_lb=87,300`, `pi_train_cc=0.319880`, `pi_true_cc=0.004392`, Weighted Brier `0.004347`). Beats old E8's complete-case `0.6518`, so `E8c` is the new demo default (`E:\fetal_backup\tabular_clean\e8c_xgb_pipeline.joblib`).
   - **`E4c` (13-feature cleaned headline)**: **`0.664476`** `[0.660844, 0.668081]` (`n_sb=31,152`, `n_lb=87,250`, `pi_train_cc=0.319802`, `pi_true_cc=0.004389`, Weighted Brier `0.004341`). Exported to `E:\fetal_backup\tabular_clean\e4c_xgb_pipeline.joblib`.
   - **All-rows native-NaN (`c`, includes record-damage pattern, not headline)**: `E8c` `0.717160`, `E4c` `0.725048`.
+
+
+## 12. Prompt 42: Cleaned-Data Re-Run (Koivu Protocol, GA Windows, Sensitivities, E8x, Learning Curve & Baseline Target)
+
+Audited on strict Prompt 41 cleaned data (`sentinels -> NaN`, complete-case) by [scripts/audit_prompt42_cleaned_rerun.py](file:///C:/fetal-github-clone/work/scripts/audit_prompt42_cleaned_rerun.py) ([prompt42_cleaned_rerun.md](file:///C:/fetal-github-clone/work/docs/results/stream3_e4_audit/prompt42_cleaned_rerun.md), `YEAR >= 2022`, `5000`-bootstrap 95% CI):
+1. **Koivu & Sairanen 2020 protocol** (vs published CDC-test `early 0.73–0.75`, `late 0.58–0.60`):
+   - Early (`21–27w` vs singleton term LB): `E4c` `0.6994` `[0.6940, 0.7049]`, `E8c` `0.6797` `[0.6741, 0.6854]`, labelled BENCHMARK-REPLICATION LightGBM **`0.7550`** `[0.7494, 0.7606]` (`8,534/70,692`).
+   - Late (`28+w` vs singleton term LB): `E4c` `0.6630` `[0.6579, 0.6678]`, `E8c` `0.6689` `[0.6640, 0.6737]`, labelled BENCHMARK-REPLICATION LightGBM **`0.7016`** `[0.6966, 0.7071]` (`12,657/70,692`).
+2. **Delivery GA windows**:
+   - `E4c`: `overall` `0.6645`, `20–27w` `0.5131` `[0.4885, 0.5378]`, `28–36w` `0.5807` `[0.5731, 0.5882]`, `37+w` `0.6496` `[0.6416, 0.6572]`.
+   - `E8c`: `overall` `0.6542`, `20–27w` `0.4911` `[0.4678, 0.5154]`, `28–36w` `0.5607` `[0.5528, 0.5688]`, `37+w` `0.6525` `[0.6448, 0.6601]`.
+3. **Sensitivities & `E8x` rule** (identical cleaned complete-case `n_train=304,187`, `n_test=113,460`):
+   - Labelled protected sensitivities on `E4c` (`0.6617`): `+RESTATUS` `0.6630` (`+0.0012`), `+MBSTATE_REC` `0.6644` (`+0.0027`), `+MRACE6` `0.6816` (`+0.0199`), `+all3` `0.6851` (`+0.0234`).
+   - `E8x` on `E8c` (`0.6515`): `+ILLB_R` `0.6569` (`+0.0054`), `+M_Ht_In` `0.6526` (`+0.0012`), `+PWgt_R` `0.6526` (`+0.0012`), `E8x +all3` **`0.6588`** (`+0.0073` `[0.0060, 0.0087]`) -> **KEEP `E8x` as optional demo model** (gain `>= 0.005`, CI `> 0`).
+4. **Learning curve & `PRECARE` gap**:
+   - `E4c` (`10/25/50/100%`): `0.6563 -> 0.6617 -> 0.6635 -> 0.6643` (`50->100%` `+0.0009 < 0.002` -> STOP).
+   - `E8c` (`10/25/50/100%`): `0.6465 -> 0.6508 -> 0.6531 -> 0.6542` (`50->100%` `+0.0011 < 0.002` -> STOP).
+   - `E1` vs `E4c` (`29,386/85,886`): `E4c` `0.6638`, `E1_full` `0.6891` (`+0.0253`), `E1_no_SEX` `0.6890` (`+0.0252`), `E1_no_PRECARE` `0.6640` (`+0.0002`, CI includes 0); GA-strata `E1_no_SEX - E4c`: `20–27w` `+0.0156`, `28–36w` `+0.0254`, `37+w` `+0.0131`.
+5. **Baseline-risk target (`0.5494%` default)**: Complete-case prevalence `0.4392%` (`ratio 0.7994`; SB completeness `77.55%` vs LB `97.12%`) underestimates risk due to record-keeping gaps concentrated in fetal-death certificates. Default demo prior-shift target is set to overall US prevalence **`0.5494%`** (`case_1_sga`: `0.2754%` vs `0.2200%`; `case_2_aga`: `0.3576%` vs `0.2858%`; `case_3_lga_highrisk`: `6.0341%` vs `4.8775%`).
+6. **Updated numbers**: `README.md` (Section 2, 3.2, Limitations, badges), `FUSION_STATUS.md` (Sections 11–12), and `REPORT_NUMBERS.json` (superseded tags on old Stream 3 rows, `stream3_true_prevalence_assumed` `0.0055 -> 0.005494`, plus 18 new Prompt 41/42 cleaned entries).

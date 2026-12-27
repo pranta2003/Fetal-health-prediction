@@ -23,6 +23,7 @@ The app binds **strictly to `127.0.0.1`** (`share=False`, `analytics_enabled=Fal
 
 - **Default model (E8c: 8 features, strict sentinel-cleaned complete-case)**: `E:\fetal_backup\tabular_clean\e8c_xgb_pipeline.joblib`
 - **Cleaned 13-feature switch (E4c)**: `E:\fetal_backup\tabular_clean\e4c_xgb_pipeline.joblib`
+- **Baseline prevalence target (`0.5494%` default)**: Prior-shift calibration targets the overall US stillbirth prevalence (`0.5494%`), not the complete-case subset prevalence (`0.4392%`). Because missingness is concentrated in fetal-death certificates (`77.55%` SB vs `97.12%` LB completeness), targeting `0.4392%` would underestimate absolute baseline risk by ~20% (`ratio 0.7994`; see `docs/results/stream3_e4_audit/prompt42_cleaned_rerun.md`).
 - **Optional E8x switch (`trained only on records where they are present; not comparable to pooled numbers`)**: `E:\fetal_backup\tabular_e8x\e8x_xgb_pipeline.joblib` (adds `ILLB_R_GROUP`, `M_Ht_In`, `PWgt_R`)
 - **11-feature switch (includes fertility treatments, no `RF_GDIAB`/`RF_GHYPE`)**: `E:\fetal_backup\tabular_e11\e11_xgb_pipeline.joblib`
 - **Headline model switch (13 features, includes `RF_GDIAB`/`RF_GHYPE` & fertility)**: `E:\fetal_backup\tabular_e4\e4_xgb_pipeline.joblib`

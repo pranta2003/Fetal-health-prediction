@@ -61,11 +61,11 @@
     99.5
   ],
   "growth_category": "LGA (>90th)",
-  "baseline_risk": 0.0487751593345645,
-  "updated_risk_median": 0.1280926193765245,
+  "baseline_risk": 0.060341349552114926,
+  "updated_risk_median": 0.1553949242020401,
   "updated_risk_ci90": [
-    0.0895518643803795,
-    0.17361435008569084
+    0.10967269209521624,
+    0.2083013729984264
   ],
   "updated_risk_label": "illustrative, not validated",
   "clinical_explanation": {

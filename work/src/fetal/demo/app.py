@@ -388,7 +388,7 @@ def evaluate_demo_case(
             ga_days=validated["ga_days"],
             bpd_mm=hc_res["bpd_mm"],
             pi_train=float(meta["pi_train"]),
-            true_prevalence=float(meta.get("true_prevalence_cc", 0.005494)),
+            true_prevalence=0.005494,  # Overall US prevalence (Prompt 42: avoids ~20% complete-case underestimate)
             n_draws=n_draws,
             seed=seed,
             residuals=residuals,

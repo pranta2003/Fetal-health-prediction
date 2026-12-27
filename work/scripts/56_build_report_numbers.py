@@ -1717,8 +1717,8 @@ def build_numbers():
             "id": f"stream3_{setting_slug}_{model_slug}_auc",
             "field": "tabular",
             "system": 1,
-            "approach": f"Stream 3: {res['model']} ({res['setting']})",
-            "protocol": f"CDC NVSS temporal split (train <= 2021: {res['train_rows']}, test >= 2022: {res['test_rows']})",
+            "approach": f"Stream 3: {res['model']} ({res['setting']}) [SUPERSEDED — uncleaned sentinels]",
+            "protocol": f"CDC NVSS temporal split (train <= 2021: {res['train_rows']}, test >= 2022: {res['test_rows']}); superseded by Prompt 41/42 sentinel cleaning",
             "metric": "Test AUC",
             "value": round(float(res["test_auc"]), 4),
             "ci": [round(float(res["ci_95_low"]), 4), round(float(res["ci_95_high"]), 4)],
@@ -1750,8 +1750,8 @@ def build_numbers():
             "id": row_id,
             "field": "tabular",
             "system": 1,
-            "approach": f"Stream 3 Modern: {name}",
-            "protocol": "CDC NVSS temporal split (train <= 2021: 402282, test >= 2022: 130110), primary features, Optuna tuned",
+            "approach": f"Stream 3 Modern: {name} [SUPERSEDED — uncleaned sentinels]",
+            "protocol": "CDC NVSS temporal split (train <= 2021: 402282, test >= 2022: 130110), primary features, Optuna tuned; superseded by Prompt 41/42 sentinel cleaning",
             "metric": "Test AUC",
             "value": round(float(val), 4),
             "ci": [round(float(ci[0]), 4), round(float(ci[1]), 4)] if ci else None,
@@ -1790,8 +1790,8 @@ def build_numbers():
             "id": f"stream3_{row_key.lower()}_auc",
             "field": "tabular",
             "system": 1,
-            "approach": name,
-            "protocol": f"CDC natality/stillbirth, split={split_mode}, verified against Capstone notebook baseline",
+            "approach": f"{name} [SUPERSEDED — uncleaned sentinels]",
+            "protocol": f"CDC natality/stillbirth, split={split_mode}, verified against Capstone notebook baseline; superseded by Prompt 41/42 sentinel cleaning",
             "metric": "Test AUC",
             "value": val,
             "ci": None,
@@ -1814,16 +1814,133 @@ def build_numbers():
         "id": "stream3_true_prevalence_assumed",
         "field": "tabular",
         "system": 1,
-        "approach": "Population Stillbirth Prevalence Assumption (CDC NVSS national rate)",
-        "protocol": "Assumed national stillbirth rate used for odds ratio recalibration",
+        "approach": "Population Stillbirth Prevalence (CDC NVSS 2022-2023 national rate)",
+        "protocol": "Overall national stillbirth rate (40,221 / (40,221 + 7,281,110)) used as default prior-shift target (Prompt 42)",
         "metric": "Population Prevalence",
-        "value": 0.0055,
+        "value": 0.005494,
         "ci": None,
         "source_file": s3_const_path,
         "script": "src/fetal/clinical/constants.py",
         "notebook": "notebooks/history/Capstone_fetalDataset_history.ipynb",
-        "pr_commit": "a6d1a58",
+        "pr_commit": "master",
         "source_sha256": s3_const_sha,
+    })
+
+    # -------------------------------------------------------------------------
+    # 8b. Stream 3 Cleaned Complete-Case Headline & Prompt 42 Re-Run
+    # -------------------------------------------------------------------------
+    p41_path = "docs/results/stream3_e4_audit/prompt41_sentinel_clean_audit.json"
+    p41_data = load_json(p41_path)
+    p41_sha = get_sha256(p41_path)
+    for m_key, m_label in (("E8c", "E8c (8-feature cleaned default)"), ("E4c", "E4c (13-feature cleaned headline)")):
+        mr = p41_data["models"][m_key]
+        a = mr["a_complete_case_headline"]
+        rows.append({
+            "id": f"stream3_{m_key.lower()}_cleaned_cc_auc",
+            "field": "tabular",
+            "system": 1,
+            "approach": f"Stream 3 Cleaned Headline: {m_label}",
+            "protocol": f"CDC NVSS cleaned complete-case (train <= 2021: {mr['train_cc_n']}, test >= 2022: {a['n_sb']} SB / {a['n_lb']} LB)",
+            "metric": "Test AUC",
+            "value": round(float(a["auc"]), 4),
+            "ci": [round(float(a["ci95"][0]), 4), round(float(a["ci95"][1]), 4)],
+            "source_file": p41_path,
+            "script": "scripts/audit_prompt41_sentinel_clean.py",
+            "notebook": None,
+            "pr_commit": "master",
+            "source_sha256": p41_sha,
+        })
+        rows.append({
+            "id": f"stream3_{m_key.lower()}_cleaned_cc_brier",
+            "field": "tabular",
+            "system": 1,
+            "approach": f"Stream 3 Cleaned Headline: {m_label}",
+            "protocol": "Complete-case prior-shift recalibrated weighted Brier on YEAR >= 2022",
+            "metric": "Weighted Brier",
+            "value": round(float(mr["calibration_a_10bin"]["weighted_brier"]), 6),
+            "ci": None,
+            "source_file": p41_path,
+            "script": "scripts/audit_prompt41_sentinel_clean.py",
+            "notebook": None,
+            "pr_commit": "master",
+            "source_sha256": p41_sha,
+        })
+
+    p42_path = "docs/results/stream3_e4_audit/prompt42_cleaned_rerun.json"
+    p42_data = load_json(p42_path)
+    p42_sha = get_sha256(p42_path)
+    k42 = p42_data["stage1_koivu"]
+    for cohort_key, cohort_lbl in (("early_21_27w", "Early 21-27w"), ("late_28plus_w", "Late 28+w")):
+        for m_key, m_lbl in (("E4c", "E4c"), ("E8c", "E8c"), ("replication_lgbm", "BENCHMARK-REPLICATION LightGBM")):
+            kr = k42[cohort_key]["own_complete_case_rows"][m_key]
+            rows.append({
+                "id": f"stream3_koivu_cleaned_{cohort_key}_{m_key.lower()}_auc",
+                "field": "tabular",
+                "system": 1,
+                "approach": f"Koivu 2020 Cleaned Protocol ({cohort_lbl}): {m_lbl}",
+                "protocol": f"Cleaned complete-case >= 2022 vs singleton term LB (n_sb={kr['n_sb']}, n_lb={kr['n_lb']})",
+                "metric": "Test AUC",
+                "value": round(float(kr["auc"]), 4),
+                "ci": [round(float(kr["ci95"][0]), 4), round(float(kr["ci95"][1]), 4)],
+                "source_file": p42_path,
+                "script": "scripts/audit_prompt42_cleaned_rerun.py",
+                "notebook": None,
+                "pr_commit": "master",
+                "source_sha256": p42_sha,
+            })
+
+    ga42 = p42_data["stage2_ga_windows"]
+    for m_key in ("E4c", "E8c"):
+        for w_key in ("20_27w", "28_36w", "37plus_w"):
+            gr = ga42[m_key][w_key]
+            rows.append({
+                "id": f"stream3_{m_key.lower()}_cleaned_ga_{w_key}_auc",
+                "field": "tabular",
+                "system": 1,
+                "approach": f"Stream 3 Cleaned {m_key} Delivery-GA Window ({w_key})",
+                "protocol": f"Cleaned complete-case >= 2022 inside delivery GA window {w_key} (n_sb={gr['n_sb']}, n_lb={gr['n_lb']})",
+                "metric": "Test AUC",
+                "value": round(float(gr["auc"]), 4),
+                "ci": [round(float(gr["ci95"][0]), 4), round(float(gr["ci95"][1]), 4)],
+                "source_file": p42_path,
+                "script": "scripts/audit_prompt42_cleaned_rerun.py",
+                "notebook": None,
+                "pr_commit": "master",
+                "source_sha256": p42_sha,
+            })
+
+    e8x_r = p42_data["stage3_sensitivities"]["E8x_on_E8c_features"]["E8x_+all3"]
+    rows.append({
+        "id": "stream3_e8x_cleaned_cc_auc",
+        "field": "tabular",
+        "system": 1,
+        "approach": "Stream 3 Optional E8x (E8c + ILLB_R_GROUP + M_Ht_In + PWgt_R)",
+        "protocol": f"Identical cleaned complete-case rows >= 2022 (gain {e8x_r['diff_vs_base']:+.4f} vs E8c; KEEP rule passed)",
+        "metric": "Test AUC",
+        "value": round(float(e8x_r["auc"]), 4),
+        "ci": [round(float(e8x_r["ci95"][0]), 4), round(float(e8x_r["ci95"][1]), 4)],
+        "source_file": p42_path,
+        "script": "scripts/audit_prompt42_cleaned_rerun.py",
+        "notebook": None,
+        "pr_commit": "master",
+        "source_sha256": p42_sha,
+    })
+
+    e1_r = p42_data["stage4_lc_precare"]["precare_gap_identical_rows"]["overall"]["E1_15_full"]
+    rows.append({
+        "id": "stream3_e1_cleaned_cc_auc",
+        "field": "tabular",
+        "system": 1,
+        "approach": "Stream 3 Cleaned E1 (15 features incl. PRECARE & SEX, suspect)",
+        "protocol": f"Identical cleaned complete-case rows >= 2022 (gain {e1_r['diff_vs_base']:+.4f} vs E4c driven by PRECARE)",
+        "metric": "Test AUC",
+        "value": round(float(e1_r["auc"]), 4),
+        "ci": [round(float(e1_r["ci95"][0]), 4), round(float(e1_r["ci95"][1]), 4)],
+        "source_file": p42_path,
+        "script": "scripts/audit_prompt42_cleaned_rerun.py",
+        "notebook": None,
+        "pr_commit": "master",
+        "source_sha256": p42_sha,
     })
 
     # -------------------------------------------------------------------------

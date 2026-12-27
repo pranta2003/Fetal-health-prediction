@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/pranta2003/Fetal-health-prediction/actions/workflows/check.yml"><img src="https://github.com/pranta2003/Fetal-health-prediction/actions/workflows/check.yml/badge.svg" alt="CI"></a>
-  <a href="work/docs/report/REPORT_NUMBERS.md"><img src="https://img.shields.io/badge/Report%20Numbers-279%20Verified-brightgreen" alt="Report Numbers"></a>
+  <a href="work/docs/report/REPORT_NUMBERS.md"><img src="https://img.shields.io/badge/Report%20Numbers-297%20Verified-brightgreen" alt="Report Numbers"></a>
   <a href="work/docs/report/PROOF_LOCATIONS.md"><img src="https://img.shields.io/badge/Proof%20Claims-0%20Missing-success" alt="Proof Claims"></a>
   <a href="work/pyproject.toml"><img src="https://img.shields.io/badge/Python-%3E%3D3.10-3776AB" alt="Python >=3.10"></a>
   <a href="work/requirements.txt"><img src="https://img.shields.io/badge/PyTorch-%3E%3D2.0.0-EE4C2C" alt="PyTorch >=2.0.0"></a>
@@ -102,10 +102,8 @@ All reported metrics are tracked in [`work/docs/results/RESULTS_LEDGER.md`](work
 ### 3.2 Stream 3 Clinical Model: Audit of Target Leakage
 1. **Historical Leakage Unmasked:** The original exploratory Colab notebook reported an unrealistic AUC of **0.9684**. An exhaustive 14-row audit confirmed this was caused by direct target leakage from `COMBGEST` (gestational age at time of delivery, which trivially separates fetal deaths) and premature inclusion of losses $<20$ weeks.
 2. **Rigorous Temporal Evaluation:**
-   - **Cleaned Complete-Case Headline (Prompt 41):** After converting CDC numeric sentinel codes (`BMI=99.9`, `PRIORDEAD=99`, `PRIORLIVE=99`, `DPLURAL=9`) to `NaN`, complete-case test AUCs are **`0.6542`** (`E8c`, 8 features) and **`0.6645`** (`E4c`, 13 features), with recalibrated complete-case Brier **`0.004347`** / **`0.004341`**. *(Earlier `0.7381`/`0.7069`/`0.7383` numbers below are superseded historical baselines that retained numeric sentinel codes.)*
-   - Clinical-only features (Row E4, strictly maternal health history): **AUC 0.7069**.
-   - Modernized 2022+ cohort (532,392 total records; 130,110 held-out temporal test set): LightGBM **0.7383**, CatBoost **0.7383**, XGBoost **0.7382**.
-   - Isotonic probability calibration successfully reduced test Brier score from **0.19641** to **0.17095**.
+   - **Cleaned Complete-Case Headline (Prompt 41/42):** After converting CDC numeric sentinel codes (`BMI=99.9`, `PRIORDEAD=99`, `PRIORLIVE=99`, `DPLURAL=9`) to `NaN`, complete-case test AUCs (`YEAR >= 2022`, 5000-bootstrap 95% CI) are **`0.6542`** `[0.6505, 0.6579]` (`E8c`, 8 features, demo default) and **`0.6645`** `[0.6608, 0.6681]` (`E4c`, 13 features), with recalibrated complete-case Brier **`0.004347`** / **`0.004341`** and default baseline prevalence target **`0.5494%`** (overall US rate). On the cleaned Koivu & Sairanen 2020 protocol, our labelled replication LightGBM achieves **`0.7550`** early (vs published `0.73–0.75`) and **`0.7016`** late (vs published `0.58–0.60`), while cleaned `E1` (with `PRECARE`/`SEX`) scores **`0.6891`**.
+   - *(Superseded uncleaned-sentinel historical baselines retained for audit provenance: Row E4 `0.7069`, Row E1 `0.7381`, modernized LightGBM/CatBoost `0.7383` / XGBoost `0.7382`, isotonic Brier `0.17095`.)*
 
 ---
 
@@ -124,7 +122,7 @@ All reported metrics are tracked in [`work/docs/results/RESULTS_LEDGER.md`](work
     ├── docs/
     │   ├── CLEANUP_PLAN.md        <- Audit trail for repo reorganization
     │   ├── report/
-    │   │   ├── REPORT_NUMBERS.json<- 279 machine-verified metrics
+    │   │   ├── REPORT_NUMBERS.json<- 297 machine-verified metrics
     │   │   ├── REPORT_NUMBERS.md  <- Markdown table of verified numbers
     │   │   └── PROOF_LOCATIONS.md <- Source-to-claim proof location index
     │   └── results/
@@ -142,7 +140,7 @@ All reported metrics are tracked in [`work/docs/results/RESULTS_LEDGER.md`](work
     │       ├── geom/              <- Geometry, transforms & Hadlock calculations
     │       ├── models/            <- Model architectures (UNet, DSNT, ConvNeXt)
     │       └── train/             <- Training recipes, loss functions & EMA
-    └── tests/                     <- Test suite (247 passing automated tests)
+    └── tests/                     <- Test suite (251 passing automated tests)
 ```
 
 ---
@@ -162,7 +160,7 @@ pip install -e .
 ```
 
 ### 5.2 Running Automated Tests
-Run the comprehensive test suite (247 automated tests):
+Run the comprehensive test suite (251 automated tests):
 ```bash
 # From within the work/ directory
 pytest -v
@@ -171,7 +169,7 @@ pytest -v
 ### 5.3 Automated Verification of All Report Numbers
 Run the independent verification pipeline to validate every claim and number against raw source files:
 ```bash
-# Build the verified report numbers ledger (279 numbers)
+# Build the verified report numbers ledger (297 numbers)
 python scripts/56_build_report_numbers.py
 
 # Verify all numbers against disk files (asserts 0 errors)
@@ -209,7 +207,7 @@ All cohort counts, splits, and feature audits are documented in [`work/docs/DATA
 
 - **Research prototype only — not a medical device.**
 - Ultrasound biometry cohorts (HC18, FP, UCL) and the CDC NVSS vital-statistics cohort come from disjoint patient populations with no paired `(ultrasound, stillbirth)` outcomes on disk (see [`work/docs/FUSION_STATUS.md`](work/docs/FUSION_STATUS.md)).
-- Stream 3 `E4` (`0.707` AUC) uses strictly antepartum maternal clinical features; `E1` (`0.7383` AUC) includes `PRECARE` and `SEX`, which are sensitive to vital-statistics reporting differences.
+- Stream 3 cleaned complete-case **`E8c`** (`0.6542` AUC) and **`E4c`** (`0.6645` AUC) use strictly antepartum maternal clinical features; cleaned `E1` (`0.6891` AUC) includes `PRECARE` and `SEX`, which are sensitive to vital-statistics reporting differences *(earlier `0.707` / `0.7383` AUCs were superseded after sentinel cleaning in Prompts 41–42)*.
 
 ---
 

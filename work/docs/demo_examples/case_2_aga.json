@@ -61,11 +61,11 @@
     60.9
   ],
   "growth_category": "AGA (10th-90th)",
-  "baseline_risk": 0.0028576767102807443,
-  "updated_risk_median": 0.0028576767102807443,
+  "baseline_risk": 0.0035762625880419517,
+  "updated_risk_median": 0.003576262588041953,
   "updated_risk_ci90": [
-    0.0028576767102807443,
-    0.0028576767102807443
+    0.003576262588041953,
+    0.003576262588041953
   ],
   "updated_risk_label": "illustrative, not validated",
   "clinical_explanation": {
