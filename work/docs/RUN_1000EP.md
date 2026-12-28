@@ -8,7 +8,7 @@
 ## 1. What This Kit Runs
 
 - **Framework & plans:** `nnU-Net v2`, `Dataset501_HC18`, `2d` default plans (`nnUNetPlans__2d`, `patch_size [640, 896]`, `batch_size 6`).
-- **Labels:** Solid filled-ellipse binary masks (`{0, 1}`) built from the 999 public HC18 training annotations downloaded from Zenodo (`https://zenodo.org/records/1322001`).
+- **Labels:** Solid filled-ellipse binary masks (`{0, 1}`) built from the 999 public HC18 training annotations downloaded from Zenodo record `1327317` (`https://zenodo.org/records/1327317`, official zero-padded `000_HC.png` HC18 v2 release; stale `1322001` files are replaced automatically via MD5 verification).
 - **Split:** Exact patient-grouped Fold 0 (`793` train / `206` val, zero patient overlap), verified by SHA-256 (`36f5c12e4af4a0251f9b4b5ab50909c39aeabac0d8574a9d52e19a0e90c5e44e`) against `work/docs/results/hc18/oof_predictions.csv`.
 - **Trainer:** `nnUNetTrainer_1000epochs_SaveEvery10` — inherits 100% of default `nnUNetTrainer` (`1000` epochs, identical optimizer/LR/augmentations/loss) and adds:
   - `save_every = 10` (atomically syncs `checkpoint_latest.pth`, `checkpoint_best.pth`, `progress.png`, `dataset.json`, and `plans.json` to Drive/local persistent storage every 10 epochs, and syncs `checkpoint_final.pth` on `on_train_end`)

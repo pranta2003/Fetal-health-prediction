@@ -60,7 +60,7 @@ def build_notebook() -> dict:
 **Purpose:** Test whether training our exact `Dataset501_HC18` (2D, default `nnUNetPlans`, filled-ellipse labels `{0, 1}`, identical patient-grouped Fold 0 split: `793` train / `206` val) for **1000 epochs** (`nnUNetTrainer` default schedule) achieves platform HC difference `< 1.2 mm` (vs our current `1.7226 mm` headline).
 
 - **Targets supported:** Google Colab Pro (A100) **and** University PC (RTX 4080 / 4090, unattended).
-- **Data:** Public HC18 dataset downloaded directly from Zenodo (`10.5281/zenodo.1322001`) with MD5 integrity verification and Google Drive caching. **No secrets or controlled-access data.**
+- **Data:** Public HC18 Grand Challenge dataset downloaded directly from Zenodo record **`1327317`** (`10.5281/zenodo.1327317`, official zero-padded `000_HC.png`–`998_HC.png` version, NOT the superseded v1 record `1322001`) with MD5 integrity verification and self-healing extraction. **No secrets or controlled-access data.**
 - **Checkpointing & disconnect-safe resume:** Atomically syncs `checkpoint_latest.pth`, `checkpoint_best.pth`, `checkpoint_final.pth`, `dataset.json`, `plans.json`, `epoch_metrics.csv`, and `progress.png` to persistent storage (Google Drive `/content/drive/MyDrive/hc18_nnunet_1000ep` or local output folder) every **10 epochs** and on training completion (`on_train_end`). Re-running **Runtime -> Run all** restores from persistent storage and resumes with `--c` (never restarts from epoch 0).
 - **Pre-set decision rules (logged in `work/docs/PROGRESS_LOG.md`):**
   - **Budget cap:** If compute use is on course to exceed **80 units**, stop and report (`MAX_COLAB_UNITS = 80.0` enforced automatically after epoch 10 on Colab).
@@ -100,6 +100,9 @@ STOP_AFTER_10_EPOCHS = False
 COLAB_A100_UNITS_PER_HOUR = 5.4
 MAX_COLAB_UNITS = 80.0
 
+# Zenodo record 1327317 (official HC18 Grand Challenge v2 with 000_HC.png zero-padded names)
+ZENODO_RECORD_ID = "1327317"
+
 # Public repo URL for our exact patient-grouped oof_predictions.csv (used to recreate splits_final.json)
 OOF_CSV_URL = "https://raw.githubusercontent.com/pranta2003/Fetal-health-prediction/master/work/docs/results/hc18/oof_predictions.csv"
 USER_AGENT = "fetal-hc18-repro/1.0 (https://github.com/pranta2003/Fetal-health-prediction)"
@@ -121,6 +124,7 @@ WORK_ROOT.mkdir(parents=True, exist_ok=True)
 print(f"TARGET               : {TARGET}")
 print(f"PERSIST_DIR          : {PERSIST_DIR}")
 print(f"WORK_ROOT            : {WORK_ROOT}")
+print(f"ZENODO_RECORD_ID     : {ZENODO_RECORD_ID}")
 print(f"STOP_AFTER_10_EPOCHS : {STOP_AFTER_10_EPOCHS}")
 print(f"MAX_COLAB_UNITS      : {MAX_COLAB_UNITS}")
 """,
@@ -150,22 +154,24 @@ print("nnunetv2 package:", nnunetv2.__file__)
 
     cells.append(
         make_code_cell(
-            """# === CELL 3: Download public HC18 dataset from Zenodo (10.5281/zenodo.1322001) ===
+            """# === CELL 3: Download & verify official HC18 dataset from Zenodo record 1327317 (self-healing) ===
 import hashlib
 import os
+import shutil
 import urllib.request
 import zipfile
 from pathlib import Path
+import pandas as pd
 
 HC18_RAW_DIR = PERSIST_DIR / "hc18_zenodo"
 HC18_RAW_DIR.mkdir(parents=True, exist_ok=True)
 
-# Exact Zenodo record 1322001 files and published MD5 checksums
+# Exact Zenodo record 1327317 files and published MD5 checksums (official HC18 v2, 000_HC.png naming)
 EXPECTED_MD5 = {
-    "training_set.zip": "37d5509916818e25eb89efce497e304d",
-    "test_set.zip": "962b1384d2e0ea0fa47df78a71cdd246",
-    "training_set_pixel_size_and_HC.csv": "89249efecd0ad3394ec00f28d0a7ca51",
-    "test_set_pixel_size.csv": "710af55729ef03637127ef54b6e4f927",
+    "training_set.zip": "00eb8198b9a505b2b3a6dfc740382497",
+    "test_set.zip": "8402af5d137ef40a2888c1011ef3fe7e",
+    "training_set_pixel_size_and_HC.csv": "c0761518fece2bd2d2ad4218f2cd9777",
+    "test_set_pixel_size.csv": "8476dc198cc6542f26c57e87faeee033",
 }
 
 def md5_file(p: Path) -> str:
@@ -176,13 +182,16 @@ def md5_file(p: Path) -> str:
     return h.hexdigest()
 
 def download_zenodo_file(fname: str, dst: Path, expected_md5: str) -> None:
-    if dst.is_file() and md5_file(dst) == expected_md5:
-        print(f"[cached & MD5 ok] {dst} ({dst.stat().st_size:,} bytes)")
-        return
+    if dst.is_file():
+        got_cached = md5_file(dst)
+        if got_cached == expected_md5:
+            print(f"[cached & MD5 ok] {dst} ({dst.stat().st_size:,} bytes)")
+            return
+        print(f"[stale/mismatched cache] {dst} (md5={got_cached} != {expected_md5}); re-downloading record {ZENODO_RECORD_ID}...")
     # Note: Zenodo blocks generic scraper User-Agents with HTTP 403; use descriptive USER_AGENT.
     urls = [
-        f"https://zenodo.org/api/records/1322001/files/{fname}/content",
-        f"https://zenodo.org/records/1322001/files/{fname}?download=1",
+        f"https://zenodo.org/api/records/{ZENODO_RECORD_ID}/files/{fname}/content",
+        f"https://zenodo.org/records/{ZENODO_RECORD_ID}/files/{fname}?download=1",
     ]
     tmp = dst.with_suffix(dst.suffix + ".tmp")
     last_err = None
@@ -208,38 +217,79 @@ def download_zenodo_file(fname: str, dst: Path, expected_md5: str) -> None:
                 tmp.unlink()
             print(f"  endpoint failed ({type(exc).__name__}: {exc}), trying fallback...")
     raise RuntimeError(
-        f"Failed to download {fname} from Zenodo ({last_err}). "
-        f"Manual fallback: upload the 4 HC18 Zenodo files to {HC18_RAW_DIR} and re-run."
+        f"Failed to download {fname} from Zenodo record {ZENODO_RECORD_ID} ({last_err}). "
+        f"Manual fallback: upload the 4 HC18 Zenodo 1327317 files to {HC18_RAW_DIR} and re-run."
     )
 
 for fname, exp_md5 in EXPECTED_MD5.items():
     download_zenodo_file(fname, HC18_RAW_DIR / fname, exp_md5)
 
-# Unzip into local fast scratch (WORK_ROOT/hc18_unpacked)
+# Load exact expected filename lists from verified CSVs
+df_tr_meta_check = pd.read_csv(HC18_RAW_DIR / "training_set_pixel_size_and_HC.csv")
+df_te_meta_check = pd.read_csv(HC18_RAW_DIR / "test_set_pixel_size.csv")
+EXPECTED_TRAIN_NAMES = set(df_tr_meta_check["filename"].astype(str))
+EXPECTED_TEST_NAMES = set(df_te_meta_check["filename"].astype(str))
+assert len(EXPECTED_TRAIN_NAMES) == 999, f"Expected 999 unique train filenames in CSV, got {len(EXPECTED_TRAIN_NAMES)}"
+assert len(EXPECTED_TEST_NAMES) == 335, f"Expected 335 unique test filenames in CSV, got {len(EXPECTED_TEST_NAMES)}"
+
+# Unzip into local fast scratch (WORK_ROOT/hc18_unpacked) with exact filename-set validation
 HC18_DIR = WORK_ROOT / "hc18_unpacked"
 HC18_DIR.mkdir(parents=True, exist_ok=True)
 
-def resolve_png_dir(root: Path, expected_count: int, exclude_suffix: str = "_Annotation.png") -> Path | None:
-    for cand in [root] + [p for p in root.rglob("*") if p.is_dir()]:
-        pngs = [f for f in cand.glob("*.png") if not f.name.endswith(exclude_suffix)]
-        if len(pngs) == expected_count:
-            return cand
-    return None
+def resolve_verified_img_dir(root: Path, expected_names: set[str], require_annotations: bool = False) -> tuple[Path | None, str]:
+    if not root.is_dir():
+        return None, f"{root} does not exist"
+    cands = [root] + sorted(
+        p for p in root.rglob("*")
+        if p.is_dir() and "__MACOSX" not in p.parts and not any(part.startswith(".") for part in p.relative_to(root).parts)
+    )
+    best_diag = f"no subdirectories under {root}"
+    best_matched = -1
+    for cand in cands:
+        present = {f.name for f in cand.glob("*.png") if not f.name.startswith("._")}
+        matched_imgs = expected_names & present
+        missing_imgs = sorted(expected_names - present)
+        if require_annotations:
+            expected_annos = {fn.replace(".png", "_Annotation.png") for fn in expected_names}
+            matched_annos = expected_annos & present
+            missing_annos = sorted(expected_annos - present)
+        else:
+            matched_annos = set()
+            missing_annos = []
+        if not missing_imgs and not missing_annos:
+            return cand, f"{cand}: matched {len(matched_imgs)}/{len(expected_names)} imgs" + (
+                f", {len(matched_annos)}/{len(expected_names)} annos" if require_annotations else ""
+            )
+        if len(matched_imgs) > best_matched:
+            best_matched = len(matched_imgs)
+            sample_found = sorted(present)[:5]
+            best_diag = (
+                f"dir={cand} total_png={len(present)} matched_imgs={len(matched_imgs)}/{len(expected_names)}"
+                + (f" matched_annos={len(matched_annos)}/{len(expected_names)}" if require_annotations else "")
+                + f" missing_imgs[:5]={missing_imgs[:5]} missing_annos[:5]={missing_annos[:5]} found[:5]={sample_found}"
+            )
+    return None, best_diag
 
-if resolve_png_dir(HC18_DIR / "training_set", 999) is None:
-    print("Extracting training_set.zip ...")
-    with zipfile.ZipFile(HC18_RAW_DIR / "training_set.zip", "r") as zf:
-        zf.extractall(HC18_DIR / "training_set")
+def ensure_extracted(zip_path: Path, extract_root: Path, expected_names: set[str], require_annotations: bool) -> Path:
+    found, diag = resolve_verified_img_dir(extract_root, expected_names, require_annotations=require_annotations)
+    if found is not None:
+        print(f"[extracted & verified] {diag}")
+        return found
+    if extract_root.exists():
+        print(f"[self-heal] Incomplete/stale extraction at {extract_root} ({diag}); cleaning and re-extracting {zip_path.name}...")
+        shutil.rmtree(extract_root)
+    extract_root.mkdir(parents=True, exist_ok=True)
+    print(f"Extracting {zip_path} -> {extract_root} ...")
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        zf.extractall(extract_root)
+    found, diag = resolve_verified_img_dir(extract_root, expected_names, require_annotations=require_annotations)
+    if found is None:
+        raise RuntimeError(f"Extraction verification failed for {zip_path}: {diag}")
+    print(f"[extracted & verified] {diag}")
+    return found
 
-if resolve_png_dir(HC18_DIR / "test_set", 335) is None:
-    print("Extracting test_set.zip ...")
-    with zipfile.ZipFile(HC18_RAW_DIR / "test_set.zip", "r") as zf:
-        zf.extractall(HC18_DIR / "test_set")
-
-TRAIN_IMG_DIR = resolve_png_dir(HC18_DIR / "training_set", 999)
-TEST_IMG_DIR = resolve_png_dir(HC18_DIR / "test_set", 335)
-assert TRAIN_IMG_DIR is not None, "Could not locate 999 HC18 training PNGs"
-assert TEST_IMG_DIR is not None, "Could not locate 335 HC18 test PNGs"
+TRAIN_IMG_DIR = ensure_extracted(HC18_RAW_DIR / "training_set.zip", HC18_DIR / "training_set", EXPECTED_TRAIN_NAMES, require_annotations=True)
+TEST_IMG_DIR = ensure_extracted(HC18_RAW_DIR / "test_set.zip", HC18_DIR / "test_set", EXPECTED_TEST_NAMES, require_annotations=False)
 print("Verified TRAIN_IMG_DIR:", TRAIN_IMG_DIR)
 print("Verified TEST_IMG_DIR :", TEST_IMG_DIR)
 """,
@@ -270,9 +320,30 @@ RES_DIR = Path(os.environ["nnUNet_results"])
 for d in [RAW_DIR / "imagesTr", RAW_DIR / "labelsTr", PREP_DIR, RES_DIR]:
     d.mkdir(parents=True, exist_ok=True)
 
-# Fetch our exact patient-grouped oof_predictions.csv (zero secrets; public repo)
+def compute_splits_and_hash(df_in: pd.DataFrame) -> tuple[list[dict], str]:
+    sp = []
+    for fold_num in sorted(df_in["fold"].unique()):
+        val_cases = sorted([Path(f).stem for f in df_in.loc[df_in["fold"] == fold_num, "image"]])
+        train_cases = sorted([Path(f).stem for f in df_in.loc[df_in["fold"] != fold_num, "image"]])
+        val_pts = {c.split("_")[0] for c in val_cases}
+        tr_pts = {c.split("_")[0] for c in train_cases}
+        assert val_pts.isdisjoint(tr_pts), f"Patient overlap in fold {fold_num}"
+        sp.append({"train": train_cases, "val": val_cases})
+    sha = hashlib.sha256(json.dumps(sp[0], sort_keys=True).encode()).hexdigest()
+    return sp, sha
+
+# Fetch our exact patient-grouped oof_predictions.csv (self-healing if cached copy is stale/corrupt)
 oof_csv_path = PERSIST_DIR / "oof_predictions.csv"
-if not oof_csv_path.is_file() or oof_csv_path.stat().st_size < 10000:
+need_oof = True
+if oof_csv_path.is_file() and oof_csv_path.stat().st_size >= 10000:
+    try:
+        _df_chk = pd.read_csv(oof_csv_path)
+        if len(_df_chk) == 999 and compute_splits_and_hash(_df_chk)[1] == EXPECTED_FOLD0_SHA256:
+            need_oof = False
+    except Exception:
+        need_oof = True
+
+if need_oof:
     print(f"Downloading {OOF_CSV_URL} -> {oof_csv_path}")
     tmp_oof = oof_csv_path.with_suffix(".csv.tmp")
     req = urllib.request.Request(OOF_CSV_URL, headers={"User-Agent": USER_AGENT})
@@ -281,7 +352,15 @@ if not oof_csv_path.is_file() or oof_csv_path.stat().st_size < 10000:
     os.replace(tmp_oof, oof_csv_path)
 
 df_oof = pd.read_csv(oof_csv_path)
-assert len(df_oof) == 999, f"Expected 999 rows in oof_predictions.csv, got {len(df_oof)}"
+assert len(df_oof) == 999, f"Expected 999 rows in {oof_csv_path}, got {len(df_oof)}"
+oof_img_set = set(df_oof["image"].astype(str))
+if oof_img_set != EXPECTED_TRAIN_NAMES:
+    missing_in_train = sorted(oof_img_set - EXPECTED_TRAIN_NAMES)
+    extra_in_train = sorted(EXPECTED_TRAIN_NAMES - oof_img_set)
+    raise RuntimeError(
+        f"Filename mismatch between oof_predictions.csv ({len(oof_img_set)}) and training CSV ({len(EXPECTED_TRAIN_NAMES)}): "
+        f"missing_in_train[:5]={missing_in_train[:5]}, extra_in_train[:5]={extra_in_train[:5]}"
+    )
 
 def extract_filled_mask(raw_anno: np.ndarray) -> np.ndarray:
     contours, _ = cv2.findContours(raw_anno, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
@@ -291,18 +370,47 @@ def extract_filled_mask(raw_anno: np.ndarray) -> np.ndarray:
         cv2.drawContours(filled, [largest], -1, 1, thickness=cv2.FILLED)
     return filled
 
-existing_imgs = len(list((RAW_DIR / "imagesTr").glob("*.png")))
-existing_lbls = len(list((RAW_DIR / "labelsTr").glob("*.png")))
-if existing_imgs != 999 or existing_lbls != 999:
-    print("Building Dataset501_HC18 (999 images + solid filled-ellipse {0, 1} masks)...")
+expected_img_files = {f"{Path(fn).stem}_0000.png" for fn in oof_img_set}
+expected_lbl_files = {f"{Path(fn).stem}.png" for fn in oof_img_set}
+existing_img_files = {p.name for p in (RAW_DIR / "imagesTr").glob("*.png")}
+existing_lbl_files = {p.name for p in (RAW_DIR / "labelsTr").glob("*.png")}
+
+if existing_img_files != expected_img_files or existing_lbl_files != expected_lbl_files:
+    if existing_img_files or existing_lbl_files:
+        print(
+            f"[self-heal] Rebuilding Dataset501_HC18 (found {len(existing_img_files)} imgs, "
+            f"{len(existing_lbl_files)} lbls; expected exact 999/999)..."
+        )
+        shutil.rmtree(RAW_DIR / "imagesTr")
+        shutil.rmtree(RAW_DIR / "labelsTr")
+        (RAW_DIR / "imagesTr").mkdir(parents=True, exist_ok=True)
+        (RAW_DIR / "labelsTr").mkdir(parents=True, exist_ok=True)
+    else:
+        print("Building Dataset501_HC18 (999 images + solid filled-ellipse {0, 1} masks)...")
     for _, row in df_oof.iterrows():
         img_name = str(row["image"])
         case_id = Path(img_name).stem
-        img = cv2.imread(str(TRAIN_IMG_DIR / img_name), cv2.IMREAD_GRAYSCALE)
-        anno = cv2.imread(str(TRAIN_IMG_DIR / img_name.replace(".png", "_Annotation.png")), cv2.IMREAD_GRAYSCALE)
-        assert img is not None and anno is not None, f"Missing image/annotation for {img_name}"
+        img_p = TRAIN_IMG_DIR / img_name
+        anno_p = TRAIN_IMG_DIR / img_name.replace(".png", "_Annotation.png")
+        img = cv2.imread(str(img_p), cv2.IMREAD_GRAYSCALE)
+        anno = cv2.imread(str(anno_p), cv2.IMREAD_GRAYSCALE)
+        if img is None or anno is None:
+            n_png = len(list(TRAIN_IMG_DIR.glob("*.png")))
+            raise RuntimeError(
+                f"Failed to read image/annotation for {img_name}: img_exists={img_p.is_file()} ({img_p}), "
+                f"anno_exists={anno_p.is_file()} ({anno_p}), total_png_in_dir={n_png}"
+            )
+        filled = extract_filled_mask(anno)
+        assert int(filled.sum()) > 0, f"Empty filled mask for {img_name} ({anno_p})"
         cv2.imwrite(str(RAW_DIR / "imagesTr" / f"{case_id}_0000.png"), img)
-        cv2.imwrite(str(RAW_DIR / "labelsTr" / f"{case_id}.png"), extract_filled_mask(anno))
+        cv2.imwrite(str(RAW_DIR / "labelsTr" / f"{case_id}.png"), filled)
+else:
+    print("[cached & verified] Dataset501_HC18 already has exact 999 imagesTr and 999 labelsTr.")
+
+final_imgs = {p.name for p in (RAW_DIR / "imagesTr").glob("*.png")}
+final_lbls = {p.name for p in (RAW_DIR / "labelsTr").glob("*.png")}
+assert final_imgs == expected_img_files, f"imagesTr mismatch: {len(final_imgs)} vs 999"
+assert final_lbls == expected_lbl_files, f"labelsTr mismatch: {len(final_lbls)} vs 999"
 
 dataset_json = {
     "channel_names": {"0": "US"},
@@ -313,23 +421,14 @@ dataset_json = {
 (RAW_DIR / "dataset.json").write_text(json.dumps(dataset_json, indent=2), encoding="utf-8")
 
 # Build exact patient-grouped splits_final.json and assert SHA-256 matches our Fold 0
-splits = []
-for fold_num in sorted(df_oof["fold"].unique()):
-    val_cases = sorted([Path(f).stem for f in df_oof.loc[df_oof["fold"] == fold_num, "image"]])
-    train_cases = sorted([Path(f).stem for f in df_oof.loc[df_oof["fold"] != fold_num, "image"]])
-    val_pts = {c.split("_")[0] for c in val_cases}
-    tr_pts = {c.split("_")[0] for c in train_cases}
-    assert val_pts.isdisjoint(tr_pts), f"Patient overlap in fold {fold_num}"
-    splits.append({"train": train_cases, "val": val_cases})
-
-fold0_sha = hashlib.sha256(json.dumps(splits[0], sort_keys=True).encode()).hexdigest()
+splits, fold0_sha = compute_splits_and_hash(df_oof)
 print(f"Fold 0 split: {len(splits[0]['train'])} train / {len(splits[0]['val'])} val | SHA256={fold0_sha}")
 assert fold0_sha == EXPECTED_FOLD0_SHA256, f"Split hash mismatch: {fold0_sha} != {EXPECTED_FOLD0_SHA256}"
 
 splits_text = json.dumps(splits, indent=2)
 (RAW_DIR / "splits_final.json").write_text(splits_text, encoding="utf-8")
 (PERSIST_DIR / "splits_final.json").write_text(splits_text, encoding="utf-8")
-print("Dataset501_HC18 ready and Fold 0 split hash verified.")
+print("Dataset501_HC18 ready (999 image/mask pairs) and Fold 0 split hash verified.")
 """,
             cell_id="cell_4_dataset",
         )
@@ -338,18 +437,31 @@ print("Dataset501_HC18 ready and Fold 0 split hash verified.")
     cells.append(
         make_code_cell(
             """# === CELL 5: Plan & preprocess (2d default plans) + inject our exact splits_final.json ===
-import shutil, subprocess
+import hashlib, json, shutil, subprocess
 from pathlib import Path
 
 plans_file = PREP_DIR / "nnUNetPlans.json"
-if not plans_file.is_file():
+prep_2d_dir = PREP_DIR / "nnUNetPlans_2d"
+n_prep_pkl = len(list(prep_2d_dir.glob("*.pkl"))) if prep_2d_dir.is_dir() else 0
+
+if not (plans_file.is_file() and n_prep_pkl == 999):
+    if plans_file.is_file() or n_prep_pkl > 0:
+        print(f"[self-heal] Incomplete preprocessing detected ({plans_file.is_file()}, {n_prep_pkl}/999 .pkl files); running plan_and_preprocess...")
     subprocess.check_call(["nnUNetv2_plan_and_preprocess", "-d", "501", "-c", "2d", "--verify_dataset_integrity"])
 else:
-    print("[cached] nnUNetPlans.json already exists:", plans_file)
+    print(f"[cached & verified] nnUNetPlans.json and {n_prep_pkl}/999 preprocessed cases already exist in {PREP_DIR}")
+
+n_prep_pkl_after = len(list(prep_2d_dir.glob("*.pkl"))) if prep_2d_dir.is_dir() else 0
+assert plans_file.is_file() and n_prep_pkl_after == 999, (
+    f"Preprocessing incomplete at {PREP_DIR}: plans_exists={plans_file.is_file()}, pkl_count={n_prep_pkl_after}/999"
+)
 
 # Always enforce our exact patient-grouped splits_final.json AFTER plan_and_preprocess
 shutil.copy2(RAW_DIR / "splits_final.json", PREP_DIR / "splits_final.json")
-print("Injected verified patient-grouped splits_final.json into:", PREP_DIR / "splits_final.json")
+inj_splits = json.loads((PREP_DIR / "splits_final.json").read_text(encoding="utf-8"))
+inj_sha = hashlib.sha256(json.dumps(inj_splits[0], sort_keys=True).encode()).hexdigest()
+assert inj_sha == EXPECTED_FOLD0_SHA256, f"Injected split SHA256 mismatch: {inj_sha}"
+print("Injected & verified patient-grouped splits_final.json into:", PREP_DIR / "splits_final.json")
 """,
             cell_id="cell_5_preprocess",
         )
@@ -394,6 +506,14 @@ class nnUNetTrainer_1000epochs_SaveEvery10(nnUNetTrainer):
         self._max_colab_units = float(os.environ.get("HC18_MAX_COLAB_UNITS", "0"))
         self._units_per_hour = float(os.environ.get("HC18_UNITS_PER_HOUR", "5.4"))
 
+    def _get_log_dict(self) -> dict:
+        # Compatible with both nnunetv2 >= 2.6 (MetaLogger.local_logger) and nnunetv2 <= 2.5 (nnUNetLogger)
+        if hasattr(self.logger, "my_fantastic_logging"):
+            return self.logger.my_fantastic_logging
+        if hasattr(self.logger, "local_logger") and hasattr(self.logger.local_logger, "my_fantastic_logging"):
+            return self.logger.local_logger.my_fantastic_logging
+        return {}
+
     def _sync_artifacts(self, include_final: bool = False) -> None:
         if self._persist_sync_dir is not None:
             self._persist_sync_dir.mkdir(parents=True, exist_ok=True)
@@ -418,7 +538,7 @@ class nnUNetTrainer_1000epochs_SaveEvery10(nnUNetTrainer):
         epochs_done = int(self.current_epoch)       # 1..1000
         completed_epoch = epochs_done - 1           # 0..999
 
-        logs = self.logger.my_fantastic_logging
+        logs = self._get_log_dict()
         ep_time = float(logs["epoch_end_timestamps"][-1] - logs["epoch_start_timestamps"][-1]) if logs.get("epoch_end_timestamps") else float("nan")
         tr_loss = float(logs["train_losses"][-1]) if logs.get("train_losses") else float("nan")
         va_loss = float(logs["val_losses"][-1]) if logs.get("val_losses") else float("nan")
@@ -570,7 +690,7 @@ if not STOP_AFTER_10_EPOCHS and local_val_dir.is_dir() and len(list(local_val_di
 
 # Print 10-epoch / current timing estimate from epoch_metrics.csv (deduplicated by epoch)
 metrics_csv = PERSIST_FOLD0 / "epoch_metrics.csv"
-if metrics_csv.is_file():
+if metrics_csv.is_file() and metrics_csv.stat().st_size > 0:
     df_ep = pd.read_csv(metrics_csv).drop_duplicates(subset=["epoch"], keep="last").sort_values("epoch")
     print(f"Logged unique epochs: {len(df_ep)} (last epoch index: {int(df_ep['epoch'].max())})")
     if len(df_ep) >= 2:
@@ -625,6 +745,8 @@ else:
         if not cnts:
             return {"filename": fn, "center_x_mm": 0.0, "center_y_mm": 0.0, "semi_axes_a_mm": 0.0, "semi_axes_b_mm": 0.0, "angle_rad": 0.0}
         largest = max(cnts, key=cv2.contourArea)
+        if len(largest) < 5:
+            return {"filename": fn, "center_x_mm": 0.0, "center_y_mm": 0.0, "semi_axes_a_mm": 0.0, "semi_axes_b_mm": 0.0, "angle_rad": 0.0}
         try:
             (cx, cy), (ax1, ax2), ang_deg = cv2.fitEllipseAMS(largest)
         except cv2.error:
@@ -651,6 +773,8 @@ else:
         if not cnts:
             return {"filename": fn, "center_x_mm": 0.0, "center_y_mm": 0.0, "semi_axes_a_mm": 0.0, "semi_axes_b_mm": 0.0, "angle_rad": 0.0}
         largest = max(cnts, key=cv2.contourArea)
+        if len(largest) < 5:
+            return {"filename": fn, "center_x_mm": 0.0, "center_y_mm": 0.0, "semi_axes_a_mm": 0.0, "semi_axes_b_mm": 0.0, "angle_rad": 0.0}
         (cx, cy), (ax1, ax2), ang_deg = cv2.fitEllipse(largest)
         a_mm = (max(ax1, ax2) / 2.0) * ps
         b_mm = (min(ax1, ax2) / 2.0) * ps
@@ -668,6 +792,13 @@ else:
     # 1. Evaluate held-out Fold 0 validation masks (n=206)
     val_dir = LOCAL_FOLD0 / "validation"
     assert val_dir.is_dir(), f"Missing validation dir: {val_dir}"
+    expected_val_fns = {f"{c}.png" for c in splits[0]["val"]}
+    found_val_fns = {mf.name for mf in val_dir.glob("*.png")}
+    assert found_val_fns == expected_val_fns, (
+        f"Validation mask set mismatch at {val_dir}: found={len(found_val_fns)}, expected={len(expected_val_fns)}, "
+        f"missing[:5]={sorted(expected_val_fns - found_val_fns)[:5]}"
+    )
+
     df_tr_meta = pd.read_csv(HC18_RAW_DIR / "training_set_pixel_size_and_HC.csv")
     tr_map = {r["filename"]: r for _, r in df_tr_meta.iterrows()}
 
@@ -678,7 +809,9 @@ else:
         ps = float(r["pixel size(mm)"])
         true_hc = float(r["head circumference (mm)"])
         pred_mask = cv2.imread(str(mf), cv2.IMREAD_GRAYSCALE)
-        gt_raw = cv2.imread(str(TRAIN_IMG_DIR / fn.replace(".png", "_Annotation.png")), cv2.IMREAD_GRAYSCALE)
+        gt_p = TRAIN_IMG_DIR / fn.replace(".png", "_Annotation.png")
+        gt_raw = cv2.imread(str(gt_p), cv2.IMREAD_GRAYSCALE)
+        assert pred_mask is not None and gt_raw is not None, f"Missing val mask/GT for {fn}: pred={mf}, gt={gt_p}"
         gt_mask = extract_filled_mask(gt_raw)
 
         rec_ours = fit_ours_measfix(pred_mask, ps, fn, apply_measfix=True)
@@ -728,9 +861,13 @@ else:
     print("Held-out Fold 0 (1000 ep) summary:")
     print(json.dumps({k: v for k, v in val_summary.items() if k != "per_image"}, indent=2))
 
-    # 2. Predict the 335 official HC18 test images
+    # 2. Predict the 335 official HC18 test images (clean scratch dirs to avoid stale files)
     test_in = WORK_ROOT / "nnunet_test_in"
     test_out = WORK_ROOT / "nnunet_test_out"
+    if test_in.exists():
+        shutil.rmtree(test_in)
+    if test_out.exists():
+        shutil.rmtree(test_out)
     test_in.mkdir(parents=True, exist_ok=True)
     test_out.mkdir(parents=True, exist_ok=True)
 
@@ -740,8 +877,10 @@ else:
     assert len(te_filenames) == 335 and len(te_ps_map) == 335
 
     for fn in te_filenames:
+        src_te = TEST_IMG_DIR / fn
+        assert src_te.is_file(), f"Missing test image {src_te}"
         case_id = Path(fn).stem
-        shutil.copy2(TEST_IMG_DIR / fn, test_in / f"{case_id}_0000.png")
+        shutil.copy2(src_te, test_in / f"{case_id}_0000.png")
 
     chk_name = "checkpoint_final.pth" if (LOCAL_FOLD0 / "checkpoint_final.pth").is_file() else "checkpoint_best.pth"
     subprocess.check_call([

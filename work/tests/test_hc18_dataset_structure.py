@@ -79,9 +79,11 @@ def test_colab_1000ep_kit_structure_and_no_secrets():
     assert "self.num_epochs = 1000" in full_text
     assert "submission_nnunet_f0_1000ep_ours_measfix.csv" in full_text
     assert "submission_nnunet_f0_1000ep_plain_fitellipse.csv" in full_text
-    assert "zenodo.org/api/records/1322001" in full_text
+    assert 'ZENODO_RECORD_ID = "1327317"' in full_text
+    assert "00eb8198b9a505b2b3a6dfc740382497" in full_text
     assert "curl/8.0" not in full_text
     assert "def on_train_end" in full_text
+    assert "def _get_log_dict" in full_text
     assert "SHA256SUMS.txt" in full_text
     assert "run_manifest.json" in full_text
     assert "MAX_COLAB_UNITS = 80.0" in full_text
