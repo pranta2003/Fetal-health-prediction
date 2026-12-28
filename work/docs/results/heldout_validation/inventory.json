@@ -1,0 +1,65 @@
+{
+  "triplets": {
+    "patients_with_H_A_F_annotated_any_split": 385,
+    "patients_with_H_A_F_all_in_official_test_split": 22,
+    "evaluated_triplets_after_reference_QC": 22,
+    "visit_field_in_metadata": false,
+    "note": "FP/UCL metadata has no visit/date field; same patient id is the only available proxy for same visit (unverifiable)."
+  },
+  "HC": {
+    "hc18_train": {
+      "n_images": 999,
+      "n_patients": 806,
+      "pixel_spacing": "training_set_pixel_size_and_HC.csv (per image)",
+      "annotation": "expert ellipse -> HC (HC18)",
+      "used_in_training": "YES: HC model (nnU-Net 5-fold + EffB4 5-fold) trained on all 999; blend and measfix chosen on its OOF/official score",
+      "label": "NOT held-out"
+    },
+    "hc18_test": {
+      "n_images": 335,
+      "labels_on_disk": false,
+      "note": "No local labels; not used, none invented, nothing submitted."
+    },
+    "fp_ucl_head_test": {
+      "n_images": 915,
+      "n_patients": 465,
+      "pixel_spacing": "px_to_mm_rate column (per image, calibrated only)",
+      "annotation": "OFD/BPD caliper landmarks; HC reference = Ramanujan ellipse perimeter of annotated OFD,BPD (not an HC18-style ellipse trace)",
+      "used_in_training": "NO for the HC models (HC18 only). FP/UCL Head Train split trained the separate head-landmark BPD model, which is not part of the demo pipeline.",
+      "selection": "Post-hoc external table only (docs/results/hadlock_demo/head_external_table.md); no HC parameter chosen on it.",
+      "label": "external-source for HC (never used for HC training/selection); evaluated on triplet subset only (CPU cost)"
+    }
+  },
+  "AC": {
+    "dev_cv": {
+      "n_images": 642,
+      "n_patients": 501,
+      "label": "NOT held-out (training/CV)"
+    },
+    "official_test": {
+      "n_images": 147,
+      "n_patients": 114,
+      "pixel_spacing": "px_to_mm_rate column (per image)",
+      "annotation": "TAD/APAD caliper landmarks; AC reference = Ramanujan perimeter of TAD,APAD",
+      "used_in_training": "NO (0 images in folds_v1.csv, docs/results/ac_campaign/AC_CAMPAIGN_NOTES.md)",
+      "selection": "YES, exposed: v3 base / v3_full / ensemble recipes were compared on these 147 images (docs/MODEL_SELECTION_TABLES.md rows 57-60); the deployed ac_final s1-s4 are those recipes",
+      "label": "NOT held-out for model selection (not in training); internal only"
+    }
+  },
+  "FL": {
+    "all_864": {
+      "n_images": 864,
+      "n_patients": 658,
+      "pixel_spacing": "px_to_mm_rate column (per image)",
+      "annotation": "2-point femur landmarks; FL = distance x px_to_mm_rate",
+      "used_in_training": "YES: deployed femur_final = 3 seeds x 5 folds trained on 5-fold CV over all 864 images (docs/FEMUR_FINAL.md); official-protocol Test (348) images are inside folds_v1.csv",
+      "selection": "YES: architecture/seed ensemble chosen on 864-image OOF (FEMUR_FINAL.md)",
+      "label": "NOT held-out (demo code all_15 has seen every image). OOF-mode fold checkpoints are cross-validated but selection-exposed (internal OOF)."
+    },
+    "official_test_348": {
+      "n_images": 348,
+      "n_patients": 266,
+      "label": "NOT held-out for the deployed ensemble"
+    }
+  }
+}

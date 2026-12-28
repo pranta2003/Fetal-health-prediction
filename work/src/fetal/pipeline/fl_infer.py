@@ -35,6 +35,30 @@ def _predict_single_ckpt(model: torch.nn.Module, x: torch.Tensor, flip_tta: bool
     return hm
 
 
+def load_fl_models(
+    ckpt_root: Path = FEMUR_BACKUP_DIR,
+    seeds: tuple[int, ...] = SEEDS,
+    folds: tuple[int, ...] = FOLDS,
+    device: str | torch.device = "cpu",
+) -> dict[tuple[int, int], torch.nn.Module]:
+    """Load the frozen MambaOut-Tiny femur checkpoints keyed by (seed, fold) onto `device`."""
+    dev = torch.device(device)
+    ckpt_root = Path(ckpt_root)
+    models: dict[tuple[int, int], torch.nn.Module] = {}
+    for seed in seeds:
+        for f in folds:
+            ckpt_path = ckpt_root / f"s{seed}" / f"fold_{f}_best.pt"
+            if not ckpt_path.is_file():
+                raise FileNotFoundError(f"Missing femur checkpoint: {ckpt_path}")
+            model = smp.Unet(encoder_name="tu-mambaout_tiny", encoder_weights=None, in_channels=3, classes=1).to(dev)
+            ckpt = torch.load(ckpt_path, map_location=dev, weights_only=False)
+            state = ckpt["model_state_dict"] if isinstance(ckpt, dict) and "model_state_dict" in ckpt else ckpt
+            model.load_state_dict(state)
+            model.eval()
+            models[(seed, f)] = model
+    return models
+
+
 def predict_fl_ensemble(
     image_path: str | Path,
     mm_per_pixel: float,
@@ -42,6 +66,8 @@ def predict_fl_ensemble(
     fold: int | None = None,
     flip_tta: bool = True,
     img_size: int = 384,
+    device: str | torch.device = "cpu",
+    models_by_key: dict[tuple[int, int], torch.nn.Module] | None = None,
 ) -> dict[str, Any]:
     """Predict Femur Length (mm).
 
@@ -54,24 +80,28 @@ def predict_fl_ensemble(
     if not img_path.is_file():
         raise FileNotFoundError(f"Femur image not found: {img_path}")
 
+    dev = torch.device(device)
     folds_to_use = (int(fold),) if fold is not None else FOLDS
     rgb = read_rgb(str(img_path), inpaint=True)
     lb_img, scale, pad_x, pad_y = letterbox(rgb, img_size)
     normed = ((lb_img.astype(np.float32) / 255.0 - MEAN) / STD).transpose(2, 0, 1)
-    x = torch.from_numpy(normed[None, :, :, :].astype(np.float32))
+    x = torch.from_numpy(normed[None, :, :, :].astype(np.float32)).to(dev)
 
     hm_sum = np.zeros((img_size, img_size), dtype=np.float32)
     n_ckpts = 0
     for seed in SEEDS:
         for f in folds_to_use:
-            ckpt_path = ckpt_root / f"s{seed}" / f"fold_{f}_best.pt"
-            if not ckpt_path.is_file():
-                raise FileNotFoundError(f"Missing femur checkpoint: {ckpt_path}")
-            model = smp.Unet(encoder_name="tu-mambaout_tiny", encoder_weights=None, in_channels=3, classes=1)
-            ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
-            state = ckpt["model_state_dict"] if isinstance(ckpt, dict) and "model_state_dict" in ckpt else ckpt
-            model.load_state_dict(state)
-            model.eval()
+            if models_by_key is not None and (seed, f) in models_by_key:
+                model = models_by_key[(seed, f)]
+            else:
+                ckpt_path = Path(ckpt_root) / f"s{seed}" / f"fold_{f}_best.pt"
+                if not ckpt_path.is_file():
+                    raise FileNotFoundError(f"Missing femur checkpoint: {ckpt_path}")
+                model = smp.Unet(encoder_name="tu-mambaout_tiny", encoder_weights=None, in_channels=3, classes=1).to(dev)
+                ckpt = torch.load(ckpt_path, map_location=dev, weights_only=False)
+                state = ckpt["model_state_dict"] if isinstance(ckpt, dict) and "model_state_dict" in ckpt else ckpt
+                model.load_state_dict(state)
+                model.eval()
             hm_sum += _predict_single_ckpt(model, x, flip_tta=flip_tta)
             n_ckpts += 1
 

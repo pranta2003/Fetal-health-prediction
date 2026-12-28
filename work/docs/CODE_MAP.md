@@ -200,6 +200,7 @@ Fetal Abdominal Structures Segmentation Dataset (artery, liver, stomach, vein). 
 | `src/fetal/clinical/boot.py`, `src/fetal/clinical/sentinel_clean.py`, `scripts/audit_prompt42_cleaned_rerun.py`, `tests/test_boot_auc.py`, `tests/test_sentinel_clean.py` | Fast tie-aware paired bootstrap AUC, CDC sentinel cleaning utility, Prompt 42 cleaned-data re-run (Koivu protocol, GA windows, sensitivities, E8x rule, learning curve, PRECARE gap, baseline target), and unit tests |
 | `scripts/export_tabular_e11.py`, `scripts/generate_demo_examples.py` | Export 11-feature E11 model (`E:\fetal_backup\tabular_e11`) and precompute 3 synthetic demo example cases (`docs/demo_examples/`) |
 | `src/fetal/demo/app.py`, `tests/test_demo_app.py` | Local `127.0.0.1` Gradio research demo (E8 default, E11/E4 switches, temp-dir upload cleanup, standing warnings) and fast mocked unit tests |
+| `src/fetal/eval/heldout_validation.py`, `scripts/89_heldout_validation.py`, `scripts/90_make_w1_kaggle_kernel.py`, `tests/test_heldout_validation.py` | W1 internal held-out validation (frozen demo inference across HC/AC/FL/EFW, patient-bootstrap CIs, Kaggle GPU kernel builder, demo parity, `docs/HELDOUT_VALIDATION.md`, `docs/results/heldout_validation/`) |
 
 ## How the whole system fits (the flow)
 Head image -> HC18 model -> HC and BPD.

@@ -1,0 +1,101 @@
+{
+  "seed": 42,
+  "threshold_mm": 0.1,
+  "passed_0_1_mm": true,
+  "overall_max_abs_diff_mm": 0.0999755859375,
+  "ac": {
+    "n_cases": 115,
+    "max_abs_diff_mm": 0.0999755859375,
+    "median_abs_diff_mm": 0.0074005126953125,
+    "mean_abs_diff_mm": 0.013067361582880434,
+    "n_gt_0_1_mm": 0
+  },
+  "fl_deployed_all15": {
+    "n_cases": 5,
+    "indices": [
+      0,
+      1,
+      8,
+      13,
+      15
+    ],
+    "max_abs_diff_mm": 0.0,
+    "n_gt_0_1_mm": 0,
+    "cases": [
+      {
+        "case_id": "4b77020d9ea5",
+        "cpu_mm": 33.731750873875754,
+        "gpu_mm": 33.731750873875754,
+        "abs_diff_mm": 0.0,
+        "seconds": 48.13
+      },
+      {
+        "case_id": "348228f991df",
+        "cpu_mm": 48.21740442288248,
+        "gpu_mm": 48.21740442288248,
+        "abs_diff_mm": 0.0,
+        "seconds": 39.55
+      },
+      {
+        "case_id": "9c26044eeaff",
+        "cpu_mm": 31.844774844288505,
+        "gpu_mm": 31.844774844288505,
+        "abs_diff_mm": 0.0,
+        "seconds": 41.47
+      },
+      {
+        "case_id": "6ebb254d67ba",
+        "cpu_mm": 32.66566751101945,
+        "gpu_mm": 32.66566751101945,
+        "abs_diff_mm": 0.0,
+        "seconds": 40.93
+      },
+      {
+        "case_id": "16a3eca169e4",
+        "cpu_mm": 34.45905295379836,
+        "gpu_mm": 34.45905295379836,
+        "abs_diff_mm": 0.0,
+        "seconds": 45.14
+      }
+    ]
+  },
+  "hc_blend": {
+    "n_cases": 2,
+    "indices": [
+      0,
+      13
+    ],
+    "max_abs_diff_hc_mm": 0.02003132548014719,
+    "max_abs_diff_bpd_mm": 0.0016056658215362063,
+    "n_gt_0_1_mm": 0,
+    "cases": [
+      {
+        "case_id": "a8e8bda582fd",
+        "cpu_hc_mm": 181.95805999697362,
+        "gpu_hc_mm": 181.95216314898747,
+        "abs_diff_hc_mm": 0.005896847986150533,
+        "cpu_bpd_mm": 50.50086885350403,
+        "gpu_bpd_mm": 50.50247451932557,
+        "abs_diff_bpd_mm": 0.0016056658215362063,
+        "seconds": 413.16
+      },
+      {
+        "case_id": "2449b6b515b7",
+        "cpu_hc_mm": 185.02649636597087,
+        "gpu_hc_mm": 185.04652769145102,
+        "abs_diff_hc_mm": 0.02003132548014719,
+        "cpu_bpd_mm": 52.83785590025697,
+        "gpu_bpd_mm": 52.83650809501323,
+        "abs_diff_bpd_mm": 0.0013478052437392307,
+        "seconds": 364.51
+      }
+    ]
+  },
+  "sha256_backup_audit": {
+    "source_backup": "E:\\fetal_backup",
+    "staged_bundle": "C:\\fetal-stage\\w1-heldout-eval-bundle",
+    "manifest_files_verified_vs_backup": 33,
+    "staged_model_files_verified_vs_backup": 6,
+    "mismatches": 0
+  }
+}

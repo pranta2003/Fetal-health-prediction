@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/pranta2003/Fetal-health-prediction/actions/workflows/check.yml"><img src="https://github.com/pranta2003/Fetal-health-prediction/actions/workflows/check.yml/badge.svg" alt="CI"></a>
-  <a href="work/docs/report/REPORT_NUMBERS.md"><img src="https://img.shields.io/badge/Report%20Numbers-297%20Verified-brightgreen" alt="Report Numbers"></a>
+  <a href="work/docs/report/REPORT_NUMBERS.md"><img src="https://img.shields.io/badge/Report%20Numbers-307%20Verified-brightgreen" alt="Report Numbers"></a>
   <a href="work/docs/report/PROOF_LOCATIONS.md"><img src="https://img.shields.io/badge/Proof%20Claims-0%20Missing-success" alt="Proof Claims"></a>
   <a href="work/pyproject.toml"><img src="https://img.shields.io/badge/Python-%3E%3D3.10-3776AB" alt="Python >=3.10"></a>
   <a href="work/requirements.txt"><img src="https://img.shields.io/badge/PyTorch-%3E%3D2.0.0-EE4C2C" alt="PyTorch >=2.0.0"></a>
@@ -122,7 +122,7 @@ All reported metrics are tracked in [`work/docs/results/RESULTS_LEDGER.md`](work
     ├── docs/
     │   ├── CLEANUP_PLAN.md        <- Audit trail for repo reorganization
     │   ├── report/
-    │   │   ├── REPORT_NUMBERS.json<- 297 machine-verified metrics
+    │   │   ├── REPORT_NUMBERS.json<- 307 machine-verified metrics
     │   │   ├── REPORT_NUMBERS.md  <- Markdown table of verified numbers
     │   │   └── PROOF_LOCATIONS.md <- Source-to-claim proof location index
     │   └── results/
@@ -140,7 +140,7 @@ All reported metrics are tracked in [`work/docs/results/RESULTS_LEDGER.md`](work
     │       ├── geom/              <- Geometry, transforms & Hadlock calculations
     │       ├── models/            <- Model architectures (UNet, DSNT, ConvNeXt)
     │       └── train/             <- Training recipes, loss functions & EMA
-    └── tests/                     <- Test suite (258 passing automated tests)
+    └── tests/                     <- Test suite (265 passing automated tests)
 ```
 
 ---
@@ -160,7 +160,7 @@ pip install -e .
 ```
 
 ### 5.2 Running Automated Tests
-Run the comprehensive test suite (258 automated tests):
+Run the comprehensive test suite (265 automated tests):
 ```bash
 # From within the work/ directory
 pytest -v
@@ -169,7 +169,7 @@ pytest -v
 ### 5.3 Automated Verification of All Report Numbers
 Run the independent verification pipeline to validate every claim and number against raw source files:
 ```bash
-# Build the verified report numbers ledger (297 numbers)
+# Build the verified report numbers ledger (307 numbers)
 python scripts/56_build_report_numbers.py
 
 # Verify all numbers against disk files (asserts 0 errors)

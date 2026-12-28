@@ -4585,5 +4585,185 @@
     "notebook": null,
     "pr_commit": "master",
     "source_sha256": "ded130be563e7aad919815fbdcd9a725edbba82c0be7a2cfd4f2631fa82e236c"
+  },
+  {
+    "id": "w1_hc_mae",
+    "field": "HC",
+    "system": 1,
+    "approach": "W1 internal held-out validation (frozen demo inference)",
+    "protocol": "n=22 images (22 patients); different source, caliper-derived reference (FP/UCL never in HC training; triplet subset)",
+    "metric": "hc MAE (mm)",
+    "value": 7.7385,
+    "ci": [
+      5.2738,
+      11.4348
+    ],
+    "source_file": "docs/results/heldout_validation/summary.json",
+    "script": "scripts/89_heldout_validation.py",
+    "notebook": null,
+    "pr_commit": "heldout-validation-w1",
+    "source_sha256": "01150caabbbec6c47edbc33f1f6a9a6afe77d99cd63cde368e8354bde9873a4d"
+  },
+  {
+    "id": "w1_hc_bias",
+    "field": "HC",
+    "system": 1,
+    "approach": "W1 internal held-out validation (frozen demo inference)",
+    "protocol": "n=22 images (22 patients); different source, caliper-derived reference (FP/UCL never in HC training; triplet subset)",
+    "metric": "hc signed bias (mm)",
+    "value": 1.8894,
+    "ci": [
+      -2.9058,
+      5.5828
+    ],
+    "source_file": "docs/results/heldout_validation/summary.json",
+    "script": "scripts/89_heldout_validation.py",
+    "notebook": null,
+    "pr_commit": "heldout-validation-w1",
+    "source_sha256": "01150caabbbec6c47edbc33f1f6a9a6afe77d99cd63cde368e8354bde9873a4d"
+  },
+  {
+    "id": "w1_ac_test147_mae",
+    "field": "AC_TEST147",
+    "system": 1,
+    "approach": "W1 internal held-out validation (frozen demo inference)",
+    "protocol": "n=147 images (114 patients); internal, used to compare recipes (AC test, not in training)",
+    "metric": "ac_test147 MAE (mm)",
+    "value": 4.4694,
+    "ci": [
+      3.6683,
+      5.2519
+    ],
+    "source_file": "docs/results/heldout_validation/summary.json",
+    "script": "scripts/89_heldout_validation.py",
+    "notebook": null,
+    "pr_commit": "heldout-validation-w1",
+    "source_sha256": "01150caabbbec6c47edbc33f1f6a9a6afe77d99cd63cde368e8354bde9873a4d"
+  },
+  {
+    "id": "w1_ac_test147_bias",
+    "field": "AC_TEST147",
+    "system": 1,
+    "approach": "W1 internal held-out validation (frozen demo inference)",
+    "protocol": "n=147 images (114 patients); internal, used to compare recipes (AC test, not in training)",
+    "metric": "ac_test147 signed bias (mm)",
+    "value": -0.5337,
+    "ci": [
+      -1.8131,
+      0.8432
+    ],
+    "source_file": "docs/results/heldout_validation/summary.json",
+    "script": "scripts/89_heldout_validation.py",
+    "notebook": null,
+    "pr_commit": "heldout-validation-w1",
+    "source_sha256": "01150caabbbec6c47edbc33f1f6a9a6afe77d99cd63cde368e8354bde9873a4d"
+  },
+  {
+    "id": "w1_fl_demo_mae",
+    "field": "FL_DEMO",
+    "system": 1,
+    "approach": "W1 internal held-out validation (frozen demo inference)",
+    "protocol": "n=22 images (22 patients); not held-out (deployed FL ensemble trained on all 864)",
+    "metric": "fl_demo MAE (mm)",
+    "value": 1.0322,
+    "ci": [
+      0.6286,
+      1.5162
+    ],
+    "source_file": "docs/results/heldout_validation/summary.json",
+    "script": "scripts/89_heldout_validation.py",
+    "notebook": null,
+    "pr_commit": "heldout-validation-w1",
+    "source_sha256": "01150caabbbec6c47edbc33f1f6a9a6afe77d99cd63cde368e8354bde9873a4d"
+  },
+  {
+    "id": "w1_fl_demo_bias",
+    "field": "FL_DEMO",
+    "system": 1,
+    "approach": "W1 internal held-out validation (frozen demo inference)",
+    "protocol": "n=22 images (22 patients); not held-out (deployed FL ensemble trained on all 864)",
+    "metric": "fl_demo signed bias (mm)",
+    "value": -0.4832,
+    "ci": [
+      -1.1014,
+      0.0825
+    ],
+    "source_file": "docs/results/heldout_validation/summary.json",
+    "script": "scripts/89_heldout_validation.py",
+    "notebook": null,
+    "pr_commit": "heldout-validation-w1",
+    "source_sha256": "01150caabbbec6c47edbc33f1f6a9a6afe77d99cd63cde368e8354bde9873a4d"
+  },
+  {
+    "id": "w1_fl_oof348_mae",
+    "field": "FL_OOF348",
+    "system": 1,
+    "approach": "W1 internal held-out validation (frozen demo inference)",
+    "protocol": "n=348 images (266 patients); internal cross-validated, selection-exposed (FL OOF fold)",
+    "metric": "fl_oof348 MAE (mm)",
+    "value": 0.9889,
+    "ci": [
+      0.7789,
+      1.2377
+    ],
+    "source_file": "docs/results/heldout_validation/summary.json",
+    "script": "scripts/89_heldout_validation.py",
+    "notebook": null,
+    "pr_commit": "heldout-validation-w1",
+    "source_sha256": "01150caabbbec6c47edbc33f1f6a9a6afe77d99cd63cde368e8354bde9873a4d"
+  },
+  {
+    "id": "w1_fl_oof348_bias",
+    "field": "FL_OOF348",
+    "system": 1,
+    "approach": "W1 internal held-out validation (frozen demo inference)",
+    "protocol": "n=348 images (266 patients); internal cross-validated, selection-exposed (FL OOF fold)",
+    "metric": "fl_oof348 signed bias (mm)",
+    "value": -0.0279,
+    "ci": [
+      -0.1856,
+      0.1579
+    ],
+    "source_file": "docs/results/heldout_validation/summary.json",
+    "script": "scripts/89_heldout_validation.py",
+    "notebook": null,
+    "pr_commit": "heldout-validation-w1",
+    "source_sha256": "01150caabbbec6c47edbc33f1f6a9a6afe77d99cd63cde368e8354bde9873a4d"
+  },
+  {
+    "id": "w1_efw_abs_pct_error_mean",
+    "field": "fusion",
+    "system": 1,
+    "approach": "W1 EFW error propagation only (pred vs annotated biometry)",
+    "protocol": "n=20 patients (same patient, visit unverified; GA from annotated HC; error propagation only; percentile not independent)",
+    "metric": "EFW mean abs % error",
+    "value": 4.4911,
+    "ci": [
+      2.5643,
+      6.52
+    ],
+    "source_file": "docs/results/heldout_validation/summary.json",
+    "script": "scripts/89_heldout_validation.py",
+    "notebook": null,
+    "pr_commit": "heldout-validation-w1",
+    "source_sha256": "01150caabbbec6c47edbc33f1f6a9a6afe77d99cd63cde368e8354bde9873a4d"
+  },
+  {
+    "id": "w1_efw_bias_pct",
+    "field": "fusion",
+    "system": 1,
+    "approach": "W1 EFW error propagation only (pred vs annotated biometry)",
+    "protocol": "n=20 patients (same patient, visit unverified; GA from annotated HC; error propagation only; percentile not independent)",
+    "metric": "EFW bias %",
+    "value": -1.6744,
+    "ci": [
+      -4.3889,
+      0.9248
+    ],
+    "source_file": "docs/results/heldout_validation/summary.json",
+    "script": "scripts/89_heldout_validation.py",
+    "notebook": null,
+    "pr_commit": "heldout-validation-w1",
+    "source_sha256": "01150caabbbec6c47edbc33f1f6a9a6afe77d99cd63cde368e8354bde9873a4d"
   }
 ]
