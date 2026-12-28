@@ -200,3 +200,19 @@ Newest entries appear at the top. Every metric cites its source file path in the
   - **FL deployed `all_15`** (`n=22` img / `22` pat, *not held-out*): MAE **`1.0322 mm`** (`95% CI [0.6286, 1.5162]`); **FL fold OOF** (`n=348` img / `266` pat, *internal cross-validated, selection-exposed*): MAE **`0.9889 mm`** (`95% CI [0.7789, 1.2377]`).
   - **EFW** (`n=20` patients of 22 triplets, `2` excluded GA `< 20w0d`, *same patient, visit unverified; error propagation only; percentile not independent*): mean abs % error **`4.4911%`** (`95% CI [2.5643, 6.5200]`), bias `-1.6744%` (`[-4.3889, 0.9248]`).
   - Appended `10` W1 entries to `work/docs/report/REPORT_NUMBERS.json` (total `307`; all `297` existing entries untouched).
+
+---
+
+## 2026-12-28 — HC18 1000-Epoch Colab A100 Pre-Flight Check & Pre-Set Decision Rules (No Training)
+
+- **Pre-Flight Audit & Fixes (`work/scripts/make_colab_nnunet_1000ep_kit.py`, `work/notebooks/colab_nnunet_hc18_1000ep.ipynb`, `work/docs/RUN_1000EP.md`)**:
+  - Verified remote sources: Zenodo `1322001` blocks `User-Agent: curl/8.0` with HTTP `403`, but returns HTTP `200` with a descriptive `User-Agent` on `/api/records/1322001/files/<name>/content` and `/records/1322001/files/<name>?download=1`; fixed Cell 3 with descriptive `User-Agent`, fallback endpoint, atomic `.tmp` writes, and exact Zenodo MD5 checks. Verified public GitHub raw `oof_predictions.csv` (`HTTP 200`, `64,192` bytes, Fold 0 split SHA-256 `36f5c12e...` exact match).
+  - Fixed disconnect-safe checkpointing & `--c` resume: fixed off-by-one `self.current_epoch` after `super().on_epoch_end()` in `nnUNetTrainer_1000epochs_SaveEvery10`, added `on_train_end()` atomic Drive sync for `checkpoint_final.pth`/`checkpoint_best.pth`/`dataset.json`/`plans.json`, added `--val` recovery if disconnected between training and Cell 8, and added automatic 80-unit stop check after epoch 10.
+  - Verified exact HC18 platform CSV format (`filename,center_x_mm,center_y_mm,semi_axes_a_mm,semi_axes_b_mm,angle_rad`, 335 rows in `test_set_pixel_size.csv` order, LF, exact parity with `hc18_eval.fit_submission_ellipse`) and added `SHA256SUMS.txt` + `run_manifest.json` recording SHA-256 of model checkpoints (`checkpoint_final.pth`/`checkpoint_best.pth`), metadata, and CSVs to Google Drive.
+- **Pre-Set Decision Rules (logged BEFORE run; Colab balance `200` units, earlier estimate `38–46` units)**:
+  - Exactly **one** platform submission of this run's test CSV (`submission_nnunet_f0_1000ep_ours_measfix.csv`). No post-processing changes after seeing the score.
+  - Platform HC difference **`< 1.2 mm`**: keep the model and plan the next step.
+  - Otherwise (**`>= 1.2 mm`**): close HC, record the negative result, and keep the current **`1.7226 mm`** headline (`work/docs/results/hc18_official/metrics_blend_nnunetf01234_ens5_measfix.json`).
+  - If compute use is on course to exceed **`80` units**, stop and report.
+- **Stage C Read-Only Check (`work/docs/results/heldout_validation/summary.json`, `triplet22:HC`, `n=22` images / `22` patients, *different source, caliper-derived reference*)**:
+  - Signed bias: **`+1.8894 mm`** (`95% CI [-2.9058, +5.5828]`); signed-error SD: **`10.8959 mm`** (`95% CI [4.1221, 16.6971]`; abs-error SD `7.7282 mm`, `95% CI [2.2258, 12.3091]`); Bland-Altman 95% limits of agreement: **`[-19.4666, +23.2453] mm`** (`ba_lower` 95% CI `[-34.5870, -3.0162]`, `ba_upper` 95% CI `[+12.3967, +30.9878]`).

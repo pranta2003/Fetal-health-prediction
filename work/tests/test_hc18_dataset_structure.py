@@ -79,7 +79,12 @@ def test_colab_1000ep_kit_structure_and_no_secrets():
     assert "self.num_epochs = 1000" in full_text
     assert "submission_nnunet_f0_1000ep_ours_measfix.csv" in full_text
     assert "submission_nnunet_f0_1000ep_plain_fitellipse.csv" in full_text
-    assert "zenodo.org/records/1322001" in full_text
+    assert "zenodo.org/api/records/1322001" in full_text
+    assert "curl/8.0" not in full_text
+    assert "def on_train_end" in full_text
+    assert "SHA256SUMS.txt" in full_text
+    assert "run_manifest.json" in full_text
+    assert "MAX_COLAB_UNITS = 80.0" in full_text
     for forbidden in ["KAGGLE_KEY", "AIza", "sk-", "ghp_"]:
         assert forbidden not in full_text
 
@@ -87,3 +92,4 @@ def test_colab_1000ep_kit_structure_and_no_secrets():
     assert "5.4" in doc_text
     assert "RTX 4080" in doc_text and "RTX 4090" in doc_text
     assert "A100" in doc_text
+    assert "80" in doc_text and "1.2 mm" in doc_text and "1.7226 mm" in doc_text

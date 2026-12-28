@@ -57,18 +57,21 @@ def build_notebook() -> dict:
         make_markdown_cell(
             """# HC18 nnU-Net v2 — Fold 0, 1000 Epochs Reproduction Kit
 
-**Purpose:** Test whether training our exact `Dataset501_HC18` (2D, default `nnUNetPlans`, filled-ellipse labels `{0, 1}`, identical patient-grouped Fold 0 split: `793` train / `206` val) for **1000 epochs** (`nnUNetTrainer` default schedule) improves held-out Fold 0 HC MAE over our 250-epoch Fold 0 model (`1.8686 mm` measfix / `1.8825 mm` plain).
+**Purpose:** Test whether training our exact `Dataset501_HC18` (2D, default `nnUNetPlans`, filled-ellipse labels `{0, 1}`, identical patient-grouped Fold 0 split: `793` train / `206` val) for **1000 epochs** (`nnUNetTrainer` default schedule) achieves platform HC difference `< 1.2 mm` (vs our current `1.7226 mm` headline).
 
 - **Targets supported:** Google Colab Pro (A100) **and** University PC (RTX 4080 / 4090, unattended).
-- **Data:** Public HC18 dataset downloaded directly from Zenodo (`10.5281/zenodo.1322001`). **No secrets or controlled-access data.**
-- **Checkpointing & resume:** Saves `checkpoint_latest.pth`, `checkpoint_best.pth`, `epoch_metrics.csv`, and `progress.png` every **10 epochs** to persistent storage (Google Drive or local output folder), and auto-resumes with `--c` on restart.
-- **Outputs (NOT auto-submitted):**
-  1. `fold0_eval_1000ep.json` (held-out Fold 0 metrics for both post-processing variants + paired comparison)
-  2. `submission_nnunet_f0_1000ep_ours_measfix.csv` (`cv2.fitEllipseAMS` + `measfix`, `delta_r = 0.113422 mm`)
-  3. `submission_nnunet_f0_1000ep_plain_fitellipse.csv` (`largest blob + cv2.fitEllipse`, no offset correction)
-  4. `epoch_metrics.csv` (per-epoch seconds, train loss, val loss, pseudo Dice, LR)
-
-> **Do NOT submit any CSV to the HC18 platform automatically.** Inspect `fold0_eval_1000ep.json` first.
+- **Data:** Public HC18 dataset downloaded directly from Zenodo (`10.5281/zenodo.1322001`) with MD5 integrity verification and Google Drive caching. **No secrets or controlled-access data.**
+- **Checkpointing & disconnect-safe resume:** Atomically syncs `checkpoint_latest.pth`, `checkpoint_best.pth`, `checkpoint_final.pth`, `dataset.json`, `plans.json`, `epoch_metrics.csv`, and `progress.png` to persistent storage (Google Drive `/content/drive/MyDrive/hc18_nnunet_1000ep` or local output folder) every **10 epochs** and on training completion (`on_train_end`). Re-running **Runtime -> Run all** restores from persistent storage and resumes with `--c` (never restarts from epoch 0).
+- **Pre-set decision rules (logged in `work/docs/PROGRESS_LOG.md`):**
+  - **Budget cap:** If compute use is on course to exceed **80 units**, stop and report (`MAX_COLAB_UNITS = 80.0` enforced automatically after epoch 10 on Colab).
+  - **Single submission:** Exactly **one** platform submission of this run's primary test CSV (`submission_nnunet_f0_1000ep_ours_measfix.csv`). No post-processing changes after seeing the score.
+  - **Keep/close rule:** Platform HC difference `< 1.2 mm` -> keep the model and plan the next step; otherwise close HC, record the negative result, and keep the current `1.7226 mm` headline.
+- **Outputs (written to persistent storage with `SHA256SUMS.txt` and `run_manifest.json`; NO auto-submission):**
+  1. `fold0_eval_1000ep.json` (held-out Fold 0 metrics)
+  2. `submission_nnunet_f0_1000ep_ours_measfix.csv` (**PRIMARY** single-submission platform CSV: `cv2.fitEllipseAMS` + `measfix`, `delta_r = 0.113422 mm`)
+  3. `submission_nnunet_f0_1000ep_plain_fitellipse.csv` (diagnostic reference only — do NOT submit if submitting primary)
+  4. `SHA256SUMS.txt` & `run_manifest.json` (SHA-256 of final/best model checkpoints, plans/dataset JSON, and CSVs)
+  5. `fold_0_checkpoints/epoch_metrics.csv` (per-epoch seconds, train loss, val loss, pseudo Dice, LR)
 """,
             cell_id="md_intro",
         )
@@ -93,8 +96,13 @@ LOCAL_OUTPUT_DIR = os.environ.get("HC18_OUT_DIR", str(Path.home() / "hc18_nnunet
 # Set STOP_AFTER_10_EPOCHS = False to run/resume all 1000 epochs unattended.
 STOP_AFTER_10_EPOCHS = False
 
+# Pre-set compute budget stop rule on Colab A100 (~5.4 units/h; stop if projected > 80 units)
+COLAB_A100_UNITS_PER_HOUR = 5.4
+MAX_COLAB_UNITS = 80.0
+
 # Public repo URL for our exact patient-grouped oof_predictions.csv (used to recreate splits_final.json)
 OOF_CSV_URL = "https://raw.githubusercontent.com/pranta2003/Fetal-health-prediction/master/work/docs/results/hc18/oof_predictions.csv"
+USER_AGENT = "fetal-hc18-repro/1.0 (https://github.com/pranta2003/Fetal-health-prediction)"
 EXPECTED_FOLD0_SHA256 = "36f5c12e4af4a0251f9b4b5ab50909c39aeabac0d8574a9d52e19a0e90c5e44e"
 DELTA_R_MM = 0.11342152722878392
 
@@ -114,6 +122,7 @@ print(f"TARGET               : {TARGET}")
 print(f"PERSIST_DIR          : {PERSIST_DIR}")
 print(f"WORK_ROOT            : {WORK_ROOT}")
 print(f"STOP_AFTER_10_EPOCHS : {STOP_AFTER_10_EPOCHS}")
+print(f"MAX_COLAB_UNITS      : {MAX_COLAB_UNITS}")
 """,
             cell_id="cell_1_config",
         )
@@ -130,9 +139,9 @@ pkgs = ["nnunetv2", "opencv-python-headless", "pandas", "scipy", "scikit-image"]
 subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "--upgrade", *pkgs])
 
 import torch, nnunetv2
+assert torch.cuda.is_available(), "CUDA GPU not available! Select Runtime -> Change runtime type -> A100 GPU."
 print("PyTorch:", torch.__version__, "| CUDA available:", torch.cuda.is_available())
-if torch.cuda.is_available():
-    print("GPU:", torch.cuda.get_device_name(0), "| VRAM (GB):", round(torch.cuda.get_device_properties(0).total_memory / 1e9, 2))
+print("GPU:", torch.cuda.get_device_name(0), "| VRAM (GB):", round(torch.cuda.get_device_properties(0).total_memory / 1e9, 2))
 print("nnunetv2 package:", nnunetv2.__file__)
 """,
             cell_id="cell_2_install",
@@ -142,6 +151,8 @@ print("nnunetv2 package:", nnunetv2.__file__)
     cells.append(
         make_code_cell(
             """# === CELL 3: Download public HC18 dataset from Zenodo (10.5281/zenodo.1322001) ===
+import hashlib
+import os
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -149,29 +160,60 @@ from pathlib import Path
 HC18_RAW_DIR = PERSIST_DIR / "hc18_zenodo"
 HC18_RAW_DIR.mkdir(parents=True, exist_ok=True)
 
-ZENODO_BASE = "https://zenodo.org/records/1322001/files"
-FILES = [
-    "training_set.zip",
-    "test_set.zip",
-    "training_set_pixel_size_and_HC.csv",
-    "test_set_pixel_size.csv",
-]
+# Exact Zenodo record 1322001 files and published MD5 checksums
+EXPECTED_MD5 = {
+    "training_set.zip": "37d5509916818e25eb89efce497e304d",
+    "test_set.zip": "962b1384d2e0ea0fa47df78a71cdd246",
+    "training_set_pixel_size_and_HC.csv": "89249efecd0ad3394ec00f28d0a7ca51",
+    "test_set_pixel_size.csv": "710af55729ef03637127ef54b6e4f927",
+}
 
-for fname in FILES:
-    dst = HC18_RAW_DIR / fname
-    if dst.is_file() and dst.stat().st_size > 1000:
-        print(f"[cached] {dst} ({dst.stat().st_size:,} bytes)")
-        continue
-    url = f"{ZENODO_BASE}/{fname}?download=1"
-    print(f"Downloading {url} -> {dst} ...")
-    req = urllib.request.Request(url, headers={"User-Agent": "curl/8.0"})
-    with urllib.request.urlopen(req, timeout=300) as resp, open(dst, "wb") as out:
-        while True:
-            chunk = resp.read(1024 * 1024)
-            if not chunk:
-                break
-            out.write(chunk)
-    print(f"  done ({dst.stat().st_size:,} bytes)")
+def md5_file(p: Path) -> str:
+    h = hashlib.md5()
+    with open(p, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def download_zenodo_file(fname: str, dst: Path, expected_md5: str) -> None:
+    if dst.is_file() and md5_file(dst) == expected_md5:
+        print(f"[cached & MD5 ok] {dst} ({dst.stat().st_size:,} bytes)")
+        return
+    # Note: Zenodo blocks generic scraper User-Agents with HTTP 403; use descriptive USER_AGENT.
+    urls = [
+        f"https://zenodo.org/api/records/1322001/files/{fname}/content",
+        f"https://zenodo.org/records/1322001/files/{fname}?download=1",
+    ]
+    tmp = dst.with_suffix(dst.suffix + ".tmp")
+    last_err = None
+    for url in urls:
+        try:
+            print(f"Downloading {url} -> {dst} ...")
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=300) as resp, open(tmp, "wb") as out:
+                while True:
+                    chunk = resp.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    out.write(chunk)
+            got_md5 = md5_file(tmp)
+            if got_md5 != expected_md5:
+                raise RuntimeError(f"MD5 mismatch for {fname}: expected {expected_md5}, got {got_md5}")
+            os.replace(tmp, dst)
+            print(f"  done & MD5 verified ({dst.stat().st_size:,} bytes)")
+            return
+        except Exception as exc:
+            last_err = exc
+            if tmp.exists():
+                tmp.unlink()
+            print(f"  endpoint failed ({type(exc).__name__}: {exc}), trying fallback...")
+    raise RuntimeError(
+        f"Failed to download {fname} from Zenodo ({last_err}). "
+        f"Manual fallback: upload the 4 HC18 Zenodo files to {HC18_RAW_DIR} and re-run."
+    )
+
+for fname, exp_md5 in EXPECTED_MD5.items():
+    download_zenodo_file(fname, HC18_RAW_DIR / fname, exp_md5)
 
 # Unzip into local fast scratch (WORK_ROOT/hc18_unpacked)
 HC18_DIR = WORK_ROOT / "hc18_unpacked"
@@ -230,9 +272,13 @@ for d in [RAW_DIR / "imagesTr", RAW_DIR / "labelsTr", PREP_DIR, RES_DIR]:
 
 # Fetch our exact patient-grouped oof_predictions.csv (zero secrets; public repo)
 oof_csv_path = PERSIST_DIR / "oof_predictions.csv"
-if not oof_csv_path.is_file():
+if not oof_csv_path.is_file() or oof_csv_path.stat().st_size < 10000:
     print(f"Downloading {OOF_CSV_URL} -> {oof_csv_path}")
-    urllib.request.urlretrieve(OOF_CSV_URL, oof_csv_path)
+    tmp_oof = oof_csv_path.with_suffix(".csv.tmp")
+    req = urllib.request.Request(OOF_CSV_URL, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=60) as resp, open(tmp_oof, "wb") as out:
+        out.write(resp.read())
+    os.replace(tmp_oof, oof_csv_path)
 
 df_oof = pd.read_csv(oof_csv_path)
 assert len(df_oof) == 999, f"Expected 999 rows in oof_predictions.csv, got {len(df_oof)}"
@@ -311,7 +357,7 @@ print("Injected verified patient-grouped splits_final.json into:", PREP_DIR / "s
 
     cells.append(
         make_code_cell(
-            """# === CELL 6: Install minimal trainer subclass (1000 epochs, save_every=10, CSV epoch logger + persistent sync) ===
+            """# === CELL 6: Install minimal trainer subclass (1000 epochs, save_every=10, atomic Drive sync, 80-unit cap) ===
 import inspect
 from pathlib import Path
 import nnunetv2.training.nnUNetTrainer.variants.training_length.nnUNetTrainer_Xepochs as xep_mod
@@ -323,24 +369,55 @@ trainer_code = '''import csv
 import os
 import shutil
 from pathlib import Path
-import torch
 from nnunetv2.training.nnUNetTrainer.nnUNetTrainer import nnUNetTrainer
 
 
-class nnUNetTrainer_1000epochs_SaveEvery10(nnUNetTrainer):
-    \"\"\"Exact default nnUNetTrainer (1000 epochs) with save_every=10, CSV logging, and Drive/local sync.\"\"\"
+def _atomic_copy(src: Path, dst: Path) -> None:
+    if not src.is_file():
+        return
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_suffix(dst.suffix + ".tmp")
+    shutil.copy2(src, tmp)
+    os.replace(tmp, dst)
 
-    def __init__(self, plans: dict, configuration: str, fold: int, dataset_json: dict,
-                 device: torch.device = torch.device("cuda")):
-        super().__init__(plans, configuration, fold, dataset_json, device=device)
+
+class nnUNetTrainer_1000epochs_SaveEvery10(nnUNetTrainer):
+    \"\"\"Exact default nnUNetTrainer (1000 epochs) with save_every=10, CSV logging, atomic Drive/local sync, and 80-unit cap.\"\"\"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self.num_epochs = 1000
         self.save_every = 10
-        self._persist_sync_dir = Path(os.environ.get("HC18_PERSIST_FOLD_DIR", "")) if os.environ.get("HC18_PERSIST_FOLD_DIR") else None
+        self._persist_sync_dir = Path(os.environ["HC18_PERSIST_FOLD_DIR"]) if os.environ.get("HC18_PERSIST_FOLD_DIR") else None
+        self._persist_meta_dir = Path(os.environ["HC18_PERSIST_META_DIR"]) if os.environ.get("HC18_PERSIST_META_DIR") else None
         self._stop_after_epoch = int(os.environ.get("HC18_STOP_AFTER_EPOCH", "0"))
+        self._max_colab_units = float(os.environ.get("HC18_MAX_COLAB_UNITS", "0"))
+        self._units_per_hour = float(os.environ.get("HC18_UNITS_PER_HOUR", "5.4"))
+
+    def _sync_artifacts(self, include_final: bool = False) -> None:
+        if self._persist_sync_dir is not None:
+            self._persist_sync_dir.mkdir(parents=True, exist_ok=True)
+            out_folder = Path(self.output_folder)
+            fnames = ["checkpoint_latest.pth", "checkpoint_best.pth", "progress.png", "debug.json"]
+            if include_final:
+                fnames.append("checkpoint_final.pth")
+            for fname in fnames:
+                _atomic_copy(out_folder / fname, self._persist_sync_dir / fname)
+            for log_txt in out_folder.glob("training_log_*.txt"):
+                _atomic_copy(log_txt, self._persist_sync_dir / log_txt.name)
+        if self._persist_meta_dir is not None:
+            self._persist_meta_dir.mkdir(parents=True, exist_ok=True)
+            base_folder = Path(self.output_folder_base)
+            for mname in ["dataset.json", "plans.json"]:
+                _atomic_copy(base_folder / mname, self._persist_meta_dir / mname)
 
     def on_epoch_end(self):
+        # NOTE: super().on_epoch_end() saves checkpoint_latest.pth when (current_epoch + 1) % save_every == 0
+        # and THEN increments self.current_epoch += 1 at the end of the method.
         super().on_epoch_end()
-        ep = int(self.current_epoch)
+        epochs_done = int(self.current_epoch)       # 1..1000
+        completed_epoch = epochs_done - 1           # 0..999
+
         logs = self.logger.my_fantastic_logging
         ep_time = float(logs["epoch_end_timestamps"][-1] - logs["epoch_start_timestamps"][-1]) if logs.get("epoch_end_timestamps") else float("nan")
         tr_loss = float(logs["train_losses"][-1]) if logs.get("train_losses") else float("nan")
@@ -356,23 +433,42 @@ class nnUNetTrainer_1000epochs_SaveEvery10(nnUNetTrainer):
                 w = csv.writer(f)
                 if write_header:
                     w.writerow(["epoch", "epoch_time_s", "train_loss", "val_loss", "pseudo_dice", "lr"])
-                w.writerow([ep, round(ep_time, 3), round(tr_loss, 6), round(va_loss, 6), round(pdice, 6), lr])
+                w.writerow([completed_epoch, round(ep_time, 3), round(tr_loss, 6), round(va_loss, 6), round(pdice, 6), lr])
 
-            # Sync checkpoints & plots every 10 epochs (and on final epoch)
-            if (ep + 1) % 10 == 0 or (ep + 1) == self.num_epochs:
-                out_folder = Path(self.output_folder)
-                for fname in ["checkpoint_latest.pth", "checkpoint_best.pth", "checkpoint_final.pth", "progress.png"]:
-                    src = out_folder / fname
-                    if src.is_file():
-                        shutil.copy2(src, self._persist_sync_dir / fname)
-                for log_txt in out_folder.glob("training_log_*.txt"):
-                    shutil.copy2(log_txt, self._persist_sync_dir / log_txt.name)
+            # Sync right AFTER super().on_epoch_end() wrote checkpoint_latest.pth (epochs_done = 10, 20, ...)
+            if epochs_done == 1 or epochs_done % self.save_every == 0:
+                self._sync_artifacts(include_final=False)
 
-        if self._stop_after_epoch > 0 and (ep + 1) >= self._stop_after_epoch:
-            self.save_checkpoint(str(Path(self.output_folder) / "checkpoint_latest.pth"))
-            if self._persist_sync_dir is not None:
-                shutil.copy2(Path(self.output_folder) / "checkpoint_latest.pth", self._persist_sync_dir / "checkpoint_latest.pth")
+        # Pre-set 80-unit Colab budget stop check after 10 epochs
+        if self._max_colab_units > 0 and epochs_done == 10 and self._persist_sync_dir is not None:
+            ts = logs.get("epoch_end_timestamps", [])
+            ss = logs.get("epoch_start_timestamps", [])
+            if len(ts) >= 10 and len(ss) >= 10:
+                durs = [float(ts[i] - ss[i]) for i in range(10)]
+                t0 = durs[0]
+                t_steady = sum(durs[1:]) / len(durs[1:])
+                est_hours = (t0 + 999.0 * t_steady) / 3600.0 + 0.15
+                est_units = est_hours * self._units_per_hour
+                if est_units > self._max_colab_units:
+                    self.print_to_log_file(
+                        f"STOP RULE TRIGGERED: projected {est_units:.1f} Colab units ({est_hours:.2f} h) > cap {self._max_colab_units:.1f} units."
+                    )
+                    self._sync_artifacts(include_final=False)
+                    raise SystemExit(42)
+
+        if self._stop_after_epoch > 0 and epochs_done >= self._stop_after_epoch:
+            # Ensure checkpoint_latest.pth stores the exact next epoch (like on_train_end) if not on save_every boundary
+            if epochs_done % self.save_every != 0:
+                self.current_epoch -= 1
+                self.save_checkpoint(str(Path(self.output_folder) / "checkpoint_latest.pth"))
+                self.current_epoch += 1
+            self._sync_artifacts(include_final=False)
             raise SystemExit(0)
+
+    def on_train_end(self):
+        # super().on_train_end() writes checkpoint_final.pth and removes local checkpoint_latest.pth
+        super().on_train_end()
+        self._sync_artifacts(include_final=True)
 '''
 
 custom_trainer_file.write_text(trainer_code, encoding="utf-8")
@@ -391,30 +487,61 @@ import pandas as pd
 
 TRAINER_NAME = "nnUNetTrainer_1000epochs_SaveEvery10"
 PERSIST_FOLD0 = PERSIST_DIR / "fold_0_checkpoints"
+PERSIST_META = PERSIST_DIR / "model_meta"
 PERSIST_FOLD0.mkdir(parents=True, exist_ok=True)
+PERSIST_META.mkdir(parents=True, exist_ok=True)
 
 LOCAL_TRAINER_DIR = RES_DIR / "Dataset501_HC18" / f"{TRAINER_NAME}__nnUNetPlans__2d"
 LOCAL_FOLD0 = LOCAL_TRAINER_DIR / "fold_0"
 LOCAL_FOLD0.mkdir(parents=True, exist_ok=True)
 
-# Auto-restore checkpoint_latest.pth from persistent storage if resuming after a disconnect
+def atomic_copy(src: Path, dst: Path) -> None:
+    if not src.is_file():
+        return
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_suffix(dst.suffix + ".tmp")
+    shutil.copy2(src, tmp)
+    os.replace(tmp, dst)
+
+# Restore model metadata & checkpoints from persistent storage if resuming after a disconnect
+for mname, fallback in [("dataset.json", RAW_DIR / "dataset.json"), ("plans.json", PREP_DIR / "nnUNetPlans.json")]:
+    pm = PERSIST_META / mname
+    lm = LOCAL_TRAINER_DIR / mname
+    if pm.is_file() and not lm.is_file():
+        shutil.copy2(pm, lm)
+    elif fallback.is_file() and not lm.is_file():
+        shutil.copy2(fallback, lm)
+
 persist_latest = PERSIST_FOLD0 / "checkpoint_latest.pth"
+persist_best = PERSIST_FOLD0 / "checkpoint_best.pth"
 persist_final = PERSIST_FOLD0 / "checkpoint_final.pth"
 local_latest = LOCAL_FOLD0 / "checkpoint_latest.pth"
+local_best = LOCAL_FOLD0 / "checkpoint_best.pth"
 local_final = LOCAL_FOLD0 / "checkpoint_final.pth"
 
 if persist_final.is_file() and not local_final.is_file():
     shutil.copy2(persist_final, local_final)
 if persist_latest.is_file() and not local_latest.is_file():
     shutil.copy2(persist_latest, local_latest)
-    if (PERSIST_FOLD0 / "checkpoint_best.pth").is_file():
-        shutil.copy2(PERSIST_FOLD0 / "checkpoint_best.pth", LOCAL_FOLD0 / "checkpoint_best.pth")
+if persist_best.is_file() and not local_best.is_file():
+    shutil.copy2(persist_best, local_best)
+
+persist_val_dir = PERSIST_FOLD0 / "validation"
+local_val_dir = LOCAL_FOLD0 / "validation"
+if persist_val_dir.is_dir() and len(list(persist_val_dir.glob("*.png"))) == 206 and not (local_val_dir.is_dir() and len(list(local_val_dir.glob("*.png"))) == 206):
+    shutil.copytree(persist_val_dir, local_val_dir, dirs_exist_ok=True)
 
 os.environ["HC18_PERSIST_FOLD_DIR"] = str(PERSIST_FOLD0)
+os.environ["HC18_PERSIST_META_DIR"] = str(PERSIST_META)
 os.environ["HC18_STOP_AFTER_EPOCH"] = "10" if STOP_AFTER_10_EPOCHS else "0"
+os.environ["HC18_MAX_COLAB_UNITS"] = str(MAX_COLAB_UNITS) if TARGET == "colab" else "0"
+os.environ["HC18_UNITS_PER_HOUR"] = str(COLAB_A100_UNITS_PER_HOUR)
 
 if local_final.is_file():
     print("Training already completed (checkpoint_final.pth found). Skipping training.")
+    if not STOP_AFTER_10_EPOCHS and not (local_val_dir.is_dir() and len(list(local_val_dir.glob("*.png"))) == 206):
+        print("Running Fold 0 validation only (--val) to restore validation masks...")
+        subprocess.check_call(["nnUNetv2_train", "501", "2d", "0", "-tr", TRAINER_NAME, "--val"])
 else:
     cmd = ["nnUNetv2_train", "501", "2d", "0", "-tr", TRAINER_NAME]
     if local_latest.is_file():
@@ -423,24 +550,38 @@ else:
     else:
         print("Starting fresh training:", " ".join(cmd))
     ret = subprocess.run(cmd)
-    if STOP_AFTER_10_EPOCHS and ret.returncode == 0:
+    if ret.returncode == 42:
+        raise RuntimeError(
+            f"STOP RULE TRIGGERED: projected Colab compute exceeds {MAX_COLAB_UNITS:.1f} units. "
+            f"Check {PERSIST_FOLD0 / 'epoch_metrics.csv'} and report before continuing."
+        )
+    elif STOP_AFTER_10_EPOCHS and ret.returncode == 0:
         print("\\n=== 10-EPOCH TIMING CHECK COMPLETE ===")
     elif ret.returncode != 0:
         raise RuntimeError(f"nnUNetv2_train exited with code {ret.returncode}")
 
-# Print 10-epoch / current timing estimate from epoch_metrics.csv
+# Sync final checkpoints, metadata, and validation masks to persistent storage
+for fname in ["checkpoint_final.pth", "checkpoint_best.pth", "checkpoint_latest.pth", "progress.png", "debug.json"]:
+    atomic_copy(LOCAL_FOLD0 / fname, PERSIST_FOLD0 / fname)
+for mname in ["dataset.json", "plans.json"]:
+    atomic_copy(LOCAL_TRAINER_DIR / mname, PERSIST_META / mname)
+if not STOP_AFTER_10_EPOCHS and local_val_dir.is_dir() and len(list(local_val_dir.glob("*.png"))) == 206:
+    shutil.copytree(local_val_dir, persist_val_dir, dirs_exist_ok=True)
+
+# Print 10-epoch / current timing estimate from epoch_metrics.csv (deduplicated by epoch)
 metrics_csv = PERSIST_FOLD0 / "epoch_metrics.csv"
 if metrics_csv.is_file():
-    df_ep = pd.read_csv(metrics_csv)
-    print(f"Logged epochs: {len(df_ep)} (last epoch index: {int(df_ep['epoch'].max())})")
+    df_ep = pd.read_csv(metrics_csv).drop_duplicates(subset=["epoch"], keep="last").sort_values("epoch")
+    print(f"Logged unique epochs: {len(df_ep)} (last epoch index: {int(df_ep['epoch'].max())})")
     if len(df_ep) >= 2:
         t0 = float(df_ep.iloc[0]["epoch_time_s"])
         t_steady = float(df_ep.iloc[1:]["epoch_time_s"].mean())
         est_hours = (t0 + 999.0 * t_steady) / 3600.0 + 0.15
-        est_colab_units = est_hours * 5.4
+        est_colab_units = est_hours * COLAB_A100_UNITS_PER_HOUR
+        budget_status = "PASS (<= 80 units)" if est_colab_units <= MAX_COLAB_UNITS else "STOP (> 80 units cap!)"
         print(f"Epoch 0 time (incl. compile): {t0:.2f} s | Steady-state mean (ep 1+): {t_steady:.2f} s/epoch")
         print(f"Estimated total 1000-epoch wall time: {est_hours:.2f} hours")
-        print(f"Estimated Colab Pro A100 compute units (~5.4 units/h): {est_colab_units:.1f} units")
+        print(f"Estimated Colab Pro A100 compute units (~{COLAB_A100_UNITS_PER_HOUR} units/h): {est_colab_units:.1f} units -> {budget_status}")
 """,
             cell_id="cell_7_train",
         )
@@ -448,7 +589,7 @@ if metrics_csv.is_file():
 
     cells.append(
         make_code_cell(
-            """# === CELL 8: Evaluate held-out Fold 0 (n=206) & predict 335 test images (TWO CSVs, NO submission) ===
+            """# === CELL 8: Evaluate held-out Fold 0 (n=206), predict 335 test images, verify CSV format & record SHA-256 ===
 import hashlib
 import json
 import shutil
@@ -457,11 +598,17 @@ from pathlib import Path
 import cv2
 import numpy as np
 import pandas as pd
-from scipy.spatial.distance import directed_hausdorff
 
 if STOP_AFTER_10_EPOCHS:
-    print("STOP_AFTER_10_EPOCHS is True — skipping final validation/test prediction. Set STOP_AFTER_10_EPOCHS = False to run all 1000 epochs.")
+    print("STOP_AFTER_10_EPOCHS is True — skipping final validation/test prediction. Set STOP_AFTER_10_EPOCHS = False to resume and run all 1000 epochs.")
 else:
+    def sha256_file(p: Path) -> str:
+        h = hashlib.sha256()
+        with open(p, "rb") as fh:
+            for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                h.update(chunk)
+        return h.hexdigest()
+
     def hc_from_axes(a_mm: float, b_mm: float) -> float:
         return float(np.pi * (3.0 * (a_mm + b_mm) - np.sqrt((3.0 * a_mm + b_mm) * (a_mm + 3.0 * b_mm))))
 
@@ -588,10 +735,11 @@ else:
     test_out.mkdir(parents=True, exist_ok=True)
 
     df_te_meta = pd.read_csv(HC18_RAW_DIR / "test_set_pixel_size.csv")
+    te_filenames = list(df_te_meta["filename"])
     te_ps_map = dict(zip(df_te_meta["filename"], df_te_meta["pixel size(mm)"]))
-    assert len(te_ps_map) == 335
+    assert len(te_filenames) == 335 and len(te_ps_map) == 335
 
-    for fn in sorted(te_ps_map.keys()):
+    for fn in te_filenames:
         case_id = Path(fn).stem
         shutil.copy2(TEST_IMG_DIR / fn, test_in / f"{case_id}_0000.png")
 
@@ -608,10 +756,10 @@ else:
         "-chk", chk_name,
     ])
 
-    # 3. Write TWO platform-format CSVs (DO NOT auto-submit)
+    # 3. Write platform-format CSVs & validate strictly (EXACTLY ONE platform submission; NO auto-submit)
     cols = ["filename", "center_x_mm", "center_y_mm", "semi_axes_a_mm", "semi_axes_b_mm", "angle_rad"]
     rows_ours, rows_plain = [], []
-    for fn in sorted(te_ps_map.keys()):
+    for fn in te_filenames:
         ps = float(te_ps_map[fn])
         mask = cv2.imread(str(test_out / fn), cv2.IMREAD_GRAYSCALE)
         assert mask is not None, f"Missing predicted test mask: {test_out / fn}"
@@ -623,17 +771,68 @@ else:
         ("submission_nnunet_f0_1000ep_plain_fitellipse.csv", rows_plain),
     ]:
         df_sub = pd.DataFrame(recs)[cols]
-        assert len(df_sub) == 335 and df_sub["filename"].nunique() == 335
+        assert list(df_sub.columns) == cols, f"Column mismatch in {out_name}"
+        assert len(df_sub) == 335 and list(df_sub["filename"]) == te_filenames, f"Filename order mismatch in {out_name}"
+        num_cols = cols[1:]
+        assert np.isfinite(df_sub[num_cols].to_numpy(dtype=float)).all(), f"NaN/Inf in {out_name}"
+        assert (df_sub["semi_axes_a_mm"] >= df_sub["semi_axes_b_mm"]).all(), f"a < b in {out_name}"
+        assert (df_sub["semi_axes_b_mm"] > 0).all(), f"Non-positive semi-axis in {out_name}"
+        assert (df_sub["angle_rad"].between(-np.pi / 2.0 - 1e-5, np.pi / 2.0 + 1e-5)).all(), f"angle_rad out of range in {out_name}"
         csv_bytes = df_sub.to_csv(index=False, lineterminator="\\n").encode("utf-8")
+        assert b"\\r\\n" not in csv_bytes, f"CRLF found in {out_name}"
         out_path = PERSIST_DIR / out_name
         out_path.write_bytes(csv_bytes)
-        sha = hashlib.sha256(csv_bytes).hexdigest()
-        print(f"Wrote {out_path} (335 rows, SHA256={sha}) — DO NOT SUBMIT WITHOUT REVIEW")
+        print(f"Verified & wrote {out_path} (335 rows, LF, platform format OK)")
 
-    # Archive validation & test masks to persistent storage
+    # 4. Archive validation & test masks to persistent storage
     shutil.make_archive(str(PERSIST_DIR / "validation_fold0_masks_1000ep"), "zip", val_dir)
     shutil.make_archive(str(PERSIST_DIR / "test_predicted_masks_f0_1000ep"), "zip", test_out)
-    print("All outputs saved to:", PERSIST_DIR)
+
+    # 5. Record SHA-256 of model checkpoints, metadata, eval JSON, and submission CSVs to disk
+    artifact_rels = [
+        "fold_0_checkpoints/checkpoint_final.pth",
+        "fold_0_checkpoints/checkpoint_best.pth",
+        "model_meta/dataset.json",
+        "model_meta/plans.json",
+        "splits_final.json",
+        "fold_0_checkpoints/epoch_metrics.csv",
+        "fold0_eval_1000ep.json",
+        "submission_nnunet_f0_1000ep_ours_measfix.csv",
+        "submission_nnunet_f0_1000ep_plain_fitellipse.csv",
+        "validation_fold0_masks_1000ep.zip",
+        "test_predicted_masks_f0_1000ep.zip",
+    ]
+    sha_lines = []
+    manifest_files = {}
+    for rel in artifact_rels:
+        p = PERSIST_DIR / rel
+        if p.is_file():
+            digest = sha256_file(p)
+            sha_lines.append(f"{digest}  {rel}")
+            manifest_files[rel] = {"sha256": digest, "bytes": int(p.stat().st_size)}
+
+    assert "fold_0_checkpoints/checkpoint_final.pth" in manifest_files or "fold_0_checkpoints/checkpoint_best.pth" in manifest_files, "No model checkpoint SHA-256 recorded!"
+    assert "submission_nnunet_f0_1000ep_ours_measfix.csv" in manifest_files, "Primary submission CSV SHA-256 missing!"
+
+    (PERSIST_DIR / "SHA256SUMS.txt").write_bytes(("\\n".join(sha_lines) + "\\n").encode("utf-8"))
+    manifest = {
+        "checkpoint_used_for_test_predict": chk_name,
+        "primary_submission_csv": "submission_nnunet_f0_1000ep_ours_measfix.csv",
+        "pre_set_rules": {
+            "max_platform_submissions": 1,
+            "no_postproc_tuning_after_score": True,
+            "keep_threshold_mm": 1.2,
+            "fallback_headline_mm": 1.7226,
+            "max_colab_units": MAX_COLAB_UNITS,
+        },
+        "fold0_summary": {k: v for k, v in val_summary.items() if k != "per_image"},
+        "files": manifest_files,
+    }
+    (PERSIST_DIR / "run_manifest.json").write_bytes((json.dumps(manifest, indent=2) + "\\n").encode("utf-8"))
+    print("\\n=== SHA256SUMS.txt (saved to persistent storage) ===")
+    print("\\n".join(sha_lines))
+    print("\\nPRIMARY SINGLE-SUBMISSION CSV:", PERSIST_DIR / "submission_nnunet_f0_1000ep_ours_measfix.csv")
+    print("PRE-SET RULE: Submit at most ONCE; no post-processing changes after seeing the score.")
 """,
             cell_id="cell_8_eval_and_predict",
         )
