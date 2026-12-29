@@ -1,7 +1,7 @@
 # Running the 1000-Epoch HC18 nnU-Net v2 Reproduction Kit
 
 **Notebook:** `work/notebooks/colab_nnunet_hc18_1000ep.ipynb`  
-**Status:** Ready to run on external GPU (NOT run locally; do NOT submit CSVs automatically).
+**Status:** Ready for GPU (verified end-to-end on Colab CPU High-RAM + Google Drive across fresh runtimes with `nnunetv2==2.9.2` / Python 3.13; do NOT submit CSVs automatically).
 
 ---
 
@@ -10,11 +10,13 @@
 - **Framework, pinned packages & plans:** `nnU-Net v2` (`nnunetv2==2.9.2`, `blosc2==4.17.0`, `dynamic-network-architectures==0.4.5`, `acvl-utils==0.2.8`, `batchgenerators==0.25.6`, `batchgeneratorsv2==0.3.10`, `opencv-python-headless==5.1.0.95`, `pandas==3.1.2`, `scipy==1.18.1`, `scikit-image==0.26.0` pinned in Cell 2; Colab's CUDA PyTorch untouched), `Dataset501_HC18`, `2d` default plans (`nnUNetPlans__2d`, `patch_size [640, 896]`, `batch_size 6`). Cell 5 verifies all `999/999` exact case IDs across both `nnunetv2 >= 2.9` (`.b2nd` + `_seg.b2nd` + `_properties.json`) and `<= 2.8` (`.pkl`).
 - **Labels:** Solid filled-ellipse binary masks (`{0, 1}`) built from the 999 public HC18 training annotations downloaded from Zenodo record `1327317` (`https://zenodo.org/records/1327317`, official zero-padded `000_HC.png` HC18 v2 release; stale `1322001` files are replaced automatically via MD5 verification).
 - **Split:** Exact patient-grouped Fold 0 (`793` train / `206` val, zero patient overlap), verified by SHA-256 (`36f5c12e4af4a0251f9b4b5ab50909c39aeabac0d8574a9d52e19a0e90c5e44e`) against `work/docs/results/hc18/oof_predictions.csv`.
-- **Trainer:** `nnUNetTrainer_1000epochs_SaveEvery10` — inherits 100% of default `nnUNetTrainer` (`1000` epochs, identical optimizer/LR/augmentations/loss) and adds:
-  - `save_every = 10` (atomically syncs `checkpoint_latest.pth`, `checkpoint_best.pth`, `progress.png`, `dataset.json`, and `plans.json` to Drive/local persistent storage every 10 epochs, and syncs `checkpoint_final.pth` on `on_train_end`)
+- **Trainer:** `nnUNetTrainer_1000epochs_SaveEvery10` — inherits 100% of default `nnUNetTrainer` (`1000` epochs, explicit `__init__` signature matching `nnUNetTrainer`, identical optimizer/LR/augmentations/loss) and adds:
+  - `save_every = 10` (atomically syncs `checkpoint_latest.safetensors`, `checkpoint_best.safetensors`, `progress.png`, `dataset.json`, and `plans.json` — plus legacy `.pth` if present — to Drive/local persistent storage every 10 epochs, and syncs `checkpoint_final.safetensors` on `on_train_end`)
   - automatic resume (`--c`) if interrupted (and `--val` mask recovery if disconnected after epoch 1000 before Cell 8 finishes)
+  - live stdout/stderr streaming in Cell 7 (plus Cells 5 and 8) so nnU-Net's own error output is always printed if training fails
   - per-epoch CSV logging (`epoch_metrics.csv`: `epoch, epoch_time_s, train_loss, val_loss, pseudo_dice, lr`)
   - automatic 80-unit Colab compute-budget stop check after epoch 10 (`MAX_COLAB_UNITS = 80.0`)
+  - off-by-default test-only CPU smoke switch (`SMOKE_TEST = False` by default; `HC18_SMOKE_TEST=1` cuts epochs/iterations/val/test cases to verify end-to-end execution without touching the default GPU recipe)
 - **Final outputs (saved to persistent folder; NO auto-submission):**
   - `fold0_eval_1000ep.json` (held-out Fold 0 metrics for both post-processing variants vs our 250-epoch Fold 0 reference `1.8686 mm` / `1.8825 mm`)
   - `submission_nnunet_f0_1000ep_ours_measfix.csv` (**PRIMARY single-submission platform CSV**: `cv2.fitEllipseAMS` + `measfix`, `delta_r = 0.113422 mm`, 335 rows, LF)

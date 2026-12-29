@@ -104,6 +104,18 @@ AUTO_STOP_RUNTIME = False
 if os.environ.get("HC18_AUTO_STOP_RUNTIME", "").strip().lower() in ("1", "true", "yes"):
     AUTO_STOP_RUNTIME = True
 
+# Test-only CPU smoke switch (OFF by default; NEVER enable for real GPU runs).
+# Cuts epochs/iterations/val/test cases to the minimum to verify real end-to-end execution on CPU.
+SMOKE_TEST = False
+if os.environ.get("HC18_SMOKE_TEST", "").strip().lower() in ("1", "true", "yes"):
+    SMOKE_TEST = True
+SMOKE_NUM_EPOCHS = int(os.environ.get("HC18_SMOKE_NUM_EPOCHS", "2"))
+SMOKE_TRAIN_ITERS = int(os.environ.get("HC18_SMOKE_TRAIN_ITERS", "1"))
+SMOKE_VAL_ITERS = int(os.environ.get("HC18_SMOKE_VAL_ITERS", "1"))
+SMOKE_VAL_CASES = int(os.environ.get("HC18_SMOKE_VAL_CASES", "3"))
+SMOKE_TEST_CASES = int(os.environ.get("HC18_SMOKE_TEST_CASES", "3"))
+SMOKE_STOP_AFTER_EPOCH = int(os.environ.get("HC18_SMOKE_STOP_AFTER_EPOCH", "0"))
+
 # Pre-set compute budget stop rule on Colab (A100 ~5.4 units/h; override via HC18_UNITS_PER_HOUR for L4/other GPUs; stop if projected > 80 units)
 COLAB_A100_UNITS_PER_HOUR = 5.4
 COLAB_UNITS_PER_HOUR = float(os.environ.get("HC18_UNITS_PER_HOUR", str(COLAB_A100_UNITS_PER_HOUR)))
@@ -128,7 +140,8 @@ if TARGET == "colab":
         else:
             from google.colab import drive
             drive.mount(str(_drive_root))
-        PERSIST_DIR = _drive_root / "MyDrive" / "hc18_nnunet_1000ep"
+        _drive_folder = "hc18_nnunet_1000ep_smoke_test" if SMOKE_TEST else "hc18_nnunet_1000ep"
+        PERSIST_DIR = _drive_root / "MyDrive" / _drive_folder
     WORK_ROOT = Path("/content/nnunet_work")
 else:
     PERSIST_DIR = Path(LOCAL_OUTPUT_DIR).resolve()
@@ -143,6 +156,7 @@ print(f"WORK_ROOT            : {WORK_ROOT}")
 print(f"ZENODO_RECORD_ID     : {ZENODO_RECORD_ID}")
 print(f"STOP_AFTER_10_EPOCHS : {STOP_AFTER_10_EPOCHS}")
 print(f"AUTO_STOP_RUNTIME    : {AUTO_STOP_RUNTIME}")
+print(f"SMOKE_TEST           : {SMOKE_TEST}")
 print(f"MAX_COLAB_UNITS      : {MAX_COLAB_UNITS}")
 """,
             cell_id="cell_1_config",
@@ -179,7 +193,7 @@ PINNED_PKGS = [
 subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *PINNED_PKGS])
 
 import torch, nnunetv2
-allow_cpu = os.environ.get("HC18_ALLOW_CPU", "").strip().lower() in ("1", "true", "yes")
+allow_cpu = SMOKE_TEST or os.environ.get("HC18_ALLOW_CPU", "").strip().lower() in ("1", "true", "yes")
 if not allow_cpu:
     assert torch.cuda.is_available(), "CUDA GPU not available! Select Runtime -> Change runtime type -> A100 GPU."
 print("PyTorch:", torch.__version__, "| CUDA available:", torch.cuda.is_available())
@@ -480,7 +494,7 @@ print("Dataset501_HC18 ready (999 image/mask pairs) and Fold 0 split hash verifi
     cells.append(
         make_code_cell(
             """# === CELL 5: Plan & preprocess (2d default plans) + inject our exact splits_final.json ===
-import hashlib, json, shutil, subprocess
+import hashlib, json, os, shutil, subprocess
 from pathlib import Path
 
 plans_file = PREP_DIR / "nnUNetPlans.json"
@@ -516,7 +530,19 @@ prep_before = inspect_preprocessed_cases(prep_2d_dir, expected_case_ids)
 if not (plans_file.is_file() and prep_before["complete"] == 999):
     if plans_file.is_file() or prep_before["complete"] > 0:
         print(f"[self-heal] Incomplete preprocessing detected (plans={plans_file.is_file()}, stats={prep_before}); running plan_and_preprocess...")
-    subprocess.check_call(["nnUNetv2_plan_and_preprocess", "-d", "501", "-c", "2d", "--verify_dataset_integrity"])
+    _prep_cmd = ["nnUNetv2_plan_and_preprocess", "-d", "501", "-c", "2d", "--verify_dataset_integrity"]
+    _prep_env = dict(os.environ, PYTHONUNBUFFERED="1")
+    _prep_proc = subprocess.Popen(_prep_cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1, env=_prep_env)
+    _prep_tail = []
+    assert _prep_proc.stdout is not None
+    for _ln in _prep_proc.stdout:
+        print(_ln, end="", flush=True)
+        _prep_tail.append(_ln)
+        if len(_prep_tail) > 120:
+            _prep_tail.pop(0)
+    _prep_rc = _prep_proc.wait()
+    if _prep_rc != 0:
+        raise RuntimeError(f"nnUNetv2_plan_and_preprocess exited with code {_prep_rc}.\\nLast output:\\n{''.join(_prep_tail)}")
 else:
     print(f"[cached & verified] nnUNetPlans.json and {prep_before['complete']}/999 preprocessed cases already exist in {PREP_DIR} ({prep_before})")
 
@@ -540,8 +566,10 @@ print("Injected & verified patient-grouped splits_final.json into:", PREP_DIR / 
     cells.append(
         make_code_cell(
             """# === CELL 6: Install minimal trainer subclass (1000 epochs, save_every=10, atomic Drive sync, 80-unit cap) ===
+import importlib
 import inspect
 from pathlib import Path
+from nnunetv2.training.nnUNetTrainer.nnUNetTrainer import nnUNetTrainer
 import nnunetv2.training.nnUNetTrainer.variants.training_length.nnUNetTrainer_Xepochs as xep_mod
 
 trainer_dir = Path(inspect.getfile(xep_mod)).parent
@@ -551,7 +579,13 @@ trainer_code = '''import csv
 import os
 import shutil
 from pathlib import Path
+import torch
 from nnunetv2.training.nnUNetTrainer.nnUNetTrainer import nnUNetTrainer
+
+try:
+    from nnunetv2.utilities.checkpoints import CHECKPOINT_EXTENSION as _CKPT_EXT
+except Exception:
+    _CKPT_EXT = ".pth"
 
 
 def _atomic_copy(src: Path, dst: Path) -> None:
@@ -566,8 +600,9 @@ def _atomic_copy(src: Path, dst: Path) -> None:
 class nnUNetTrainer_1000epochs_SaveEvery10(nnUNetTrainer):
     \"\"\"Exact default nnUNetTrainer (1000 epochs) with save_every=10, CSV logging, atomic Drive/local sync, and 80-unit cap.\"\"\"
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, plans: dict, configuration: str, fold: int, dataset_json: dict,
+                 device: torch.device = torch.device('cuda')):
+        super().__init__(plans, configuration, fold, dataset_json, device)
         self.num_epochs = 1000
         self.save_every = 10
         self._persist_sync_dir = Path(os.environ["HC18_PERSIST_FOLD_DIR"]) if os.environ.get("HC18_PERSIST_FOLD_DIR") else None
@@ -575,6 +610,31 @@ class nnUNetTrainer_1000epochs_SaveEvery10(nnUNetTrainer):
         self._stop_after_epoch = int(os.environ.get("HC18_STOP_AFTER_EPOCH", "0"))
         self._max_colab_units = float(os.environ.get("HC18_MAX_COLAB_UNITS", "0"))
         self._units_per_hour = float(os.environ.get("HC18_UNITS_PER_HOUR", "5.4"))
+
+        # Test-only smoke switch (OFF by default; leaves default 1000-epoch recipe untouched)
+        self._smoke_test = os.environ.get("HC18_SMOKE_TEST", "").strip().lower() in ("1", "true", "yes")
+        self._smoke_val_limit = int(os.environ.get("HC18_SMOKE_VAL_CASES", "3")) if self._smoke_test else 0
+        self._in_smoke_actual_val = False
+        if self._smoke_test:
+            self.num_epochs = int(os.environ.get("HC18_SMOKE_NUM_EPOCHS", "2"))
+            self.save_every = 1
+            self.num_iterations_per_epoch = int(os.environ.get("HC18_SMOKE_TRAIN_ITERS", "1"))
+            self.num_val_iterations_per_epoch = int(os.environ.get("HC18_SMOKE_VAL_ITERS", "1"))
+
+    def do_split(self):
+        tr_keys, val_keys = super().do_split()
+        if self._in_smoke_actual_val and self._smoke_val_limit > 0:
+            return tr_keys, val_keys[:self._smoke_val_limit]
+        return tr_keys, val_keys
+
+    def perform_actual_validation(self, save_probabilities: bool = False):
+        if self._smoke_test and self._smoke_val_limit > 0:
+            self._in_smoke_actual_val = True
+            try:
+                return super().perform_actual_validation(save_probabilities=save_probabilities)
+            finally:
+                self._in_smoke_actual_val = False
+        return super().perform_actual_validation(save_probabilities=save_probabilities)
 
     def _get_log_dict(self) -> dict:
         # Compatible with both nnunetv2 >= 2.6 (MetaLogger.local_logger) and nnunetv2 <= 2.5 (nnUNetLogger)
@@ -584,13 +644,30 @@ class nnUNetTrainer_1000epochs_SaveEvery10(nnUNetTrainer):
             return self.logger.local_logger.my_fantastic_logging
         return {}
 
+    def _get_last_metric(self, key: str) -> float:
+        if hasattr(self.logger, "get_value"):
+            try:
+                return float(self.logger.get_value(key, step=-1))
+            except Exception:
+                pass
+        logs = self._get_log_dict()
+        vals = logs.get(key)
+        return float(vals[-1]) if vals else float("nan")
+
     def _sync_artifacts(self, include_final: bool = False) -> None:
         if self._persist_sync_dir is not None:
             self._persist_sync_dir.mkdir(parents=True, exist_ok=True)
             out_folder = Path(self.output_folder)
-            fnames = ["checkpoint_latest.pth", "checkpoint_best.pth", "progress.png", "debug.json"]
+            fnames = [
+                "checkpoint_latest.safetensors",
+                "checkpoint_latest.pth",
+                "checkpoint_best.safetensors",
+                "checkpoint_best.pth",
+                "progress.png",
+                "debug.json",
+            ]
             if include_final:
-                fnames.append("checkpoint_final.pth")
+                fnames.extend(["checkpoint_final.safetensors", "checkpoint_final.pth"])
             for fname in fnames:
                 _atomic_copy(out_folder / fname, self._persist_sync_dir / fname)
             for log_txt in out_folder.glob("training_log_*.txt"):
@@ -602,18 +679,19 @@ class nnUNetTrainer_1000epochs_SaveEvery10(nnUNetTrainer):
                 _atomic_copy(base_folder / mname, self._persist_meta_dir / mname)
 
     def on_epoch_end(self):
-        # NOTE: super().on_epoch_end() saves checkpoint_latest.pth when (current_epoch + 1) % save_every == 0
+        # NOTE: super().on_epoch_end() saves checkpoint_latest when (current_epoch + 1) % save_every == 0
         # and THEN increments self.current_epoch += 1 at the end of the method.
         super().on_epoch_end()
-        epochs_done = int(self.current_epoch)       # 1..1000
-        completed_epoch = epochs_done - 1           # 0..999
+        epochs_done = int(self.current_epoch)       # 1..num_epochs
+        completed_epoch = epochs_done - 1           # 0..num_epochs-1
 
-        logs = self._get_log_dict()
-        ep_time = float(logs["epoch_end_timestamps"][-1] - logs["epoch_start_timestamps"][-1]) if logs.get("epoch_end_timestamps") else float("nan")
-        tr_loss = float(logs["train_losses"][-1]) if logs.get("train_losses") else float("nan")
-        va_loss = float(logs["val_losses"][-1]) if logs.get("val_losses") else float("nan")
-        pdice = float(logs["mean_fg_dice"][-1]) if logs.get("mean_fg_dice") else float("nan")
-        lr = float(logs["lrs"][-1]) if logs.get("lrs") else float("nan")
+        t_end = self._get_last_metric("epoch_end_timestamps")
+        t_start = self._get_last_metric("epoch_start_timestamps")
+        ep_time = float(t_end - t_start) if (t_end == t_end and t_start == t_start) else float("nan")
+        tr_loss = self._get_last_metric("train_losses")
+        va_loss = self._get_last_metric("val_losses")
+        pdice = self._get_last_metric("mean_fg_dice")
+        lr = self._get_last_metric("lrs")
 
         if self._persist_sync_dir is not None:
             self._persist_sync_dir.mkdir(parents=True, exist_ok=True)
@@ -625,12 +703,13 @@ class nnUNetTrainer_1000epochs_SaveEvery10(nnUNetTrainer):
                     w.writerow(["epoch", "epoch_time_s", "train_loss", "val_loss", "pseudo_dice", "lr"])
                 w.writerow([completed_epoch, round(ep_time, 3), round(tr_loss, 6), round(va_loss, 6), round(pdice, 6), lr])
 
-            # Sync right AFTER super().on_epoch_end() wrote checkpoint_latest.pth (epochs_done = 10, 20, ...)
+            # Sync right AFTER super().on_epoch_end() wrote checkpoint_latest (epochs_done = 1, 10, 20, ...)
             if epochs_done == 1 or epochs_done % self.save_every == 0:
                 self._sync_artifacts(include_final=False)
 
-        # Pre-set 80-unit Colab budget stop check after 10 epochs
-        if self._max_colab_units > 0 and epochs_done == 10 and self._persist_sync_dir is not None:
+        # Pre-set 80-unit Colab budget stop check after 10 epochs (skipped in smoke test)
+        if not self._smoke_test and self._max_colab_units > 0 and epochs_done == 10 and self._persist_sync_dir is not None:
+            logs = self._get_log_dict()
             ts = logs.get("epoch_end_timestamps", [])
             ss = logs.get("epoch_start_timestamps", [])
             if len(ts) >= 10 and len(ss) >= 10:
@@ -644,25 +723,38 @@ class nnUNetTrainer_1000epochs_SaveEvery10(nnUNetTrainer):
                         f"STOP RULE TRIGGERED: projected {est_units:.1f} Colab units ({est_hours:.2f} h) > cap {self._max_colab_units:.1f} units."
                     )
                     self._sync_artifacts(include_final=False)
+                    if hasattr(self, "_shutdown_dataloaders"):
+                        self._shutdown_dataloaders()
                     raise SystemExit(42)
 
         if self._stop_after_epoch > 0 and epochs_done >= self._stop_after_epoch:
-            # Ensure checkpoint_latest.pth stores the exact next epoch (like on_train_end) if not on save_every boundary
+            # Ensure checkpoint_latest stores the exact next epoch if not on save_every boundary
             if epochs_done % self.save_every != 0:
                 self.current_epoch -= 1
-                self.save_checkpoint(str(Path(self.output_folder) / "checkpoint_latest.pth"))
+                self.save_checkpoint(str(Path(self.output_folder) / f"checkpoint_latest{_CKPT_EXT}"))
                 self.current_epoch += 1
             self._sync_artifacts(include_final=False)
+            if hasattr(self, "_shutdown_dataloaders"):
+                self._shutdown_dataloaders()
             raise SystemExit(0)
 
     def on_train_end(self):
-        # super().on_train_end() writes checkpoint_final.pth and removes local checkpoint_latest.pth
+        # super().on_train_end() writes checkpoint_final and removes local checkpoint_latest
         super().on_train_end()
         self._sync_artifacts(include_final=True)
 '''
 
 custom_trainer_file.write_text(trainer_code, encoding="utf-8")
+importlib.invalidate_caches()
+mod_name = "nnunetv2.training.nnUNetTrainer.variants.training_length.nnUNetTrainer_1000epochs_SaveEvery10"
+custom_mod = importlib.import_module(mod_name)
+importlib.reload(custom_mod)
+custom_cls = getattr(custom_mod, "nnUNetTrainer_1000epochs_SaveEvery10")
+base_params = list(inspect.signature(nnUNetTrainer.__init__).parameters.keys())
+sub_params = list(inspect.signature(custom_cls.__init__).parameters.keys())
+assert sub_params == base_params, f"Trainer __init__ signature mismatch: {sub_params} != {base_params}"
 print("Installed custom trainer at:", custom_trainer_file)
+print("Verified __init__ parameters match nnUNetTrainer:", sub_params)
 """,
             cell_id="cell_6_trainer",
         )
@@ -674,6 +766,7 @@ print("Installed custom trainer at:", custom_trainer_file)
 import os, shutil, subprocess
 from pathlib import Path
 import pandas as pd
+import torch
 
 TRAINER_NAME = "nnUNetTrainer_1000epochs_SaveEvery10"
 PERSIST_FOLD0 = PERSIST_DIR / "fold_0_checkpoints"
@@ -685,6 +778,16 @@ LOCAL_TRAINER_DIR = RES_DIR / "Dataset501_HC18" / f"{TRAINER_NAME}__nnUNetPlans_
 LOCAL_FOLD0 = LOCAL_TRAINER_DIR / "fold_0"
 LOCAL_FOLD0.mkdir(parents=True, exist_ok=True)
 
+CKPT_EXTS = (".safetensors", ".pth")
+EXPECTED_VAL_COUNT = SMOKE_VAL_CASES if SMOKE_TEST else 206
+
+def find_ckpt(folder: Path, stem: str) -> Path | None:
+    for ext in CKPT_EXTS:
+        p = folder / f"{stem}{ext}"
+        if p.is_file():
+            return p
+    return None
+
 def atomic_copy(src: Path, dst: Path) -> None:
     if not src.is_file():
         return
@@ -692,6 +795,24 @@ def atomic_copy(src: Path, dst: Path) -> None:
     tmp = dst.with_suffix(dst.suffix + ".tmp")
     shutil.copy2(src, tmp)
     os.replace(tmp, dst)
+
+def run_nnunet_cmd(cmd: list[str], allow_exit_codes: tuple[int, ...] = (0,)) -> int:
+    \"\"\"Run an nnU-Net CLI command, streaming stdout+stderr into notebook output and surfacing error output on failure.\"\"\"
+    env = dict(os.environ, PYTHONUNBUFFERED="1")
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1, env=env)
+    tail: list[str] = []
+    assert proc.stdout is not None
+    for line in proc.stdout:
+        print(line, end="", flush=True)
+        tail.append(line)
+        if len(tail) > 150:
+            tail.pop(0)
+    rc = proc.wait()
+    if rc not in allow_exit_codes:
+        err_block = "".join(tail).strip()
+        print(f"\\n=== nnU-Net ERROR OUTPUT (exit code {rc}) ===\\n{err_block}\\n=== END nnU-Net ERROR OUTPUT ===", flush=True)
+        raise RuntimeError(f"{cmd[0]} exited with code {rc}. Last nnU-Net output:\\n{err_block[-4000:]}")
+    return rc
 
 # Restore model metadata & checkpoints from persistent storage if resuming after a disconnect
 for mname, fallback in [("dataset.json", RAW_DIR / "dataset.json"), ("plans.json", PREP_DIR / "nnUNetPlans.json")]:
@@ -702,60 +823,70 @@ for mname, fallback in [("dataset.json", RAW_DIR / "dataset.json"), ("plans.json
     elif fallback.is_file() and not lm.is_file():
         shutil.copy2(fallback, lm)
 
-persist_latest = PERSIST_FOLD0 / "checkpoint_latest.pth"
-persist_best = PERSIST_FOLD0 / "checkpoint_best.pth"
-persist_final = PERSIST_FOLD0 / "checkpoint_final.pth"
-local_latest = LOCAL_FOLD0 / "checkpoint_latest.pth"
-local_best = LOCAL_FOLD0 / "checkpoint_best.pth"
-local_final = LOCAL_FOLD0 / "checkpoint_final.pth"
-
-if persist_final.is_file() and not local_final.is_file():
-    shutil.copy2(persist_final, local_final)
-if persist_latest.is_file() and not local_latest.is_file():
-    shutil.copy2(persist_latest, local_latest)
-if persist_best.is_file() and not local_best.is_file():
-    shutil.copy2(persist_best, local_best)
+for stem in ("checkpoint_final", "checkpoint_latest", "checkpoint_best"):
+    for ext in CKPT_EXTS:
+        psrc = PERSIST_FOLD0 / f"{stem}{ext}"
+        ldst = LOCAL_FOLD0 / f"{stem}{ext}"
+        if psrc.is_file() and not ldst.is_file():
+            shutil.copy2(psrc, ldst)
+            print(f"[restored from persistent storage] {psrc.name}")
 
 persist_val_dir = PERSIST_FOLD0 / "validation"
 local_val_dir = LOCAL_FOLD0 / "validation"
-if persist_val_dir.is_dir() and len(list(persist_val_dir.glob("*.png"))) == 206 and not (local_val_dir.is_dir() and len(list(local_val_dir.glob("*.png"))) == 206):
+if persist_val_dir.is_dir() and len(list(persist_val_dir.glob("*.png"))) == EXPECTED_VAL_COUNT and not (local_val_dir.is_dir() and len(list(local_val_dir.glob("*.png"))) == EXPECTED_VAL_COUNT):
     shutil.copytree(persist_val_dir, local_val_dir, dirs_exist_ok=True)
 
+stop_after_epoch = SMOKE_STOP_AFTER_EPOCH if SMOKE_TEST else (10 if STOP_AFTER_10_EPOCHS else 0)
 os.environ["HC18_PERSIST_FOLD_DIR"] = str(PERSIST_FOLD0)
 os.environ["HC18_PERSIST_META_DIR"] = str(PERSIST_META)
-os.environ["HC18_STOP_AFTER_EPOCH"] = "10" if STOP_AFTER_10_EPOCHS else "0"
-os.environ["HC18_MAX_COLAB_UNITS"] = str(MAX_COLAB_UNITS) if TARGET == "colab" else "0"
+os.environ["HC18_STOP_AFTER_EPOCH"] = str(stop_after_epoch)
+os.environ["HC18_MAX_COLAB_UNITS"] = "0" if SMOKE_TEST else (str(MAX_COLAB_UNITS) if TARGET == "colab" else "0")
 os.environ["HC18_UNITS_PER_HOUR"] = str(COLAB_UNITS_PER_HOUR)
+os.environ["HC18_SMOKE_TEST"] = "1" if SMOKE_TEST else "0"
+os.environ["HC18_SMOKE_NUM_EPOCHS"] = str(SMOKE_NUM_EPOCHS)
+os.environ["HC18_SMOKE_TRAIN_ITERS"] = str(SMOKE_TRAIN_ITERS)
+os.environ["HC18_SMOKE_VAL_ITERS"] = str(SMOKE_VAL_ITERS)
+os.environ["HC18_SMOKE_VAL_CASES"] = str(SMOKE_VAL_CASES)
+if SMOKE_TEST and not torch.cuda.is_available():
+    os.environ.setdefault("nnUNet_n_proc_DA", "1")
 
-if local_final.is_file():
-    print("Training already completed (checkpoint_final.pth found). Skipping training.")
-    if not STOP_AFTER_10_EPOCHS and not (local_val_dir.is_dir() and len(list(local_val_dir.glob("*.png"))) == 206):
+device_args = [] if torch.cuda.is_available() else ["-device", "cpu"]
+local_final = find_ckpt(LOCAL_FOLD0, "checkpoint_final")
+local_resume = find_ckpt(LOCAL_FOLD0, "checkpoint_latest") or find_ckpt(LOCAL_FOLD0, "checkpoint_best")
+early_stop_active = stop_after_epoch > 0
+
+if local_final is not None:
+    print(f"Training already completed ({local_final.name} found). Skipping training.")
+    if not early_stop_active and not (local_val_dir.is_dir() and len(list(local_val_dir.glob("*.png"))) == EXPECTED_VAL_COUNT):
         print("Running Fold 0 validation only (--val) to restore validation masks...")
-        subprocess.check_call(["nnUNetv2_train", "501", "2d", "0", "-tr", TRAINER_NAME, "--val"])
+        run_nnunet_cmd(["nnUNetv2_train", "501", "2d", "0", "-tr", TRAINER_NAME, "--val", *device_args])
 else:
-    cmd = ["nnUNetv2_train", "501", "2d", "0", "-tr", TRAINER_NAME]
-    if local_latest.is_file():
+    cmd = ["nnUNetv2_train", "501", "2d", "0", "-tr", TRAINER_NAME, *device_args]
+    if local_resume is not None:
         cmd.append("--c")
-        print("Resuming from existing checkpoint_latest.pth:", " ".join(cmd))
+        print(f"Resuming from existing {local_resume.name}:", " ".join(cmd))
     else:
         print("Starting fresh training:", " ".join(cmd))
-    ret = subprocess.run(cmd)
-    if ret.returncode == 42:
+    rc = run_nnunet_cmd(cmd, allow_exit_codes=(0, 42))
+    if rc == 42:
         raise RuntimeError(
             f"STOP RULE TRIGGERED: projected Colab compute exceeds {MAX_COLAB_UNITS:.1f} units. "
             f"Check {PERSIST_FOLD0 / 'epoch_metrics.csv'} and report before continuing."
         )
-    elif STOP_AFTER_10_EPOCHS and ret.returncode == 0:
-        print("\\n=== 10-EPOCH TIMING CHECK COMPLETE ===")
-    elif ret.returncode != 0:
-        raise RuntimeError(f"nnUNetv2_train exited with code {ret.returncode}")
+    elif early_stop_active and rc == 0:
+        print(f"\\n=== EARLY-STOP CHECK COMPLETE (stopped after {stop_after_epoch} epoch(s)) ===")
 
 # Sync final checkpoints, metadata, and validation masks to persistent storage
-for fname in ["checkpoint_final.pth", "checkpoint_best.pth", "checkpoint_latest.pth", "progress.png", "debug.json"]:
+for stem in ("checkpoint_final", "checkpoint_best", "checkpoint_latest"):
+    for ext in CKPT_EXTS:
+        atomic_copy(LOCAL_FOLD0 / f"{stem}{ext}", PERSIST_FOLD0 / f"{stem}{ext}")
+for fname in ["progress.png", "debug.json"]:
     atomic_copy(LOCAL_FOLD0 / fname, PERSIST_FOLD0 / fname)
+for log_txt in LOCAL_FOLD0.glob("training_log_*.txt"):
+    atomic_copy(log_txt, PERSIST_FOLD0 / log_txt.name)
 for mname in ["dataset.json", "plans.json"]:
     atomic_copy(LOCAL_TRAINER_DIR / mname, PERSIST_META / mname)
-if not STOP_AFTER_10_EPOCHS and local_val_dir.is_dir() and len(list(local_val_dir.glob("*.png"))) == 206:
+if not early_stop_active and local_val_dir.is_dir() and len(list(local_val_dir.glob("*.png"))) == EXPECTED_VAL_COUNT:
     shutil.copytree(local_val_dir, persist_val_dir, dirs_exist_ok=True)
 
 # Print 10-epoch / current timing estimate from epoch_metrics.csv (deduplicated by epoch)
@@ -763,7 +894,7 @@ metrics_csv = PERSIST_FOLD0 / "epoch_metrics.csv"
 if metrics_csv.is_file() and metrics_csv.stat().st_size > 0:
     df_ep = pd.read_csv(metrics_csv).drop_duplicates(subset=["epoch"], keep="last").sort_values("epoch")
     print(f"Logged unique epochs: {len(df_ep)} (last epoch index: {int(df_ep['epoch'].max())})")
-    if len(df_ep) >= 2:
+    if not SMOKE_TEST and len(df_ep) >= 2:
         t0 = float(df_ep.iloc[0]["epoch_time_s"])
         t_steady = float(df_ep.iloc[1:]["epoch_time_s"].mean())
         est_hours = (t0 + 999.0 * t_steady) / 3600.0 + 0.15
@@ -782,15 +913,17 @@ if metrics_csv.is_file() and metrics_csv.stat().st_size > 0:
             """# === CELL 8: Evaluate held-out Fold 0 (n=206), predict 335 test images, verify CSV format & record SHA-256 ===
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
 import cv2
 import numpy as np
 import pandas as pd
+import torch
 
-if STOP_AFTER_10_EPOCHS:
-    print("STOP_AFTER_10_EPOCHS is True — skipping final validation/test prediction. Set STOP_AFTER_10_EPOCHS = False to resume and run all 1000 epochs.")
+if STOP_AFTER_10_EPOCHS or (SMOKE_TEST and SMOKE_STOP_AFTER_EPOCH > 0):
+    print("Early-stop check is active — skipping final validation/test prediction. Re-run with early stop disabled to resume and finish.")
 else:
     def sha256_file(p: Path) -> str:
         h = hashlib.sha256()
@@ -859,10 +992,11 @@ else:
             "angle_rad": round(ang_rad, 6),
         }
 
-    # 1. Evaluate held-out Fold 0 validation masks (n=206)
+    # 1. Evaluate held-out Fold 0 validation masks (n=206, or SMOKE_VAL_CASES in smoke test)
     val_dir = LOCAL_FOLD0 / "validation"
     assert val_dir.is_dir(), f"Missing validation dir: {val_dir}"
-    expected_val_fns = {f"{c}.png" for c in splits[0]["val"]}
+    expected_val_cases = splits[0]["val"][:SMOKE_VAL_CASES] if SMOKE_TEST else splits[0]["val"]
+    expected_val_fns = {f"{c}.png" for c in expected_val_cases}
     found_val_fns = {mf.name for mf in val_dir.glob("*.png")}
     assert found_val_fns == expected_val_fns, (
         f"Validation mask set mismatch at {val_dir}: found={len(found_val_fns)}, expected={len(expected_val_fns)}, "
@@ -907,20 +1041,21 @@ else:
         })
 
     df_val = pd.DataFrame(val_rows)
-    assert len(df_val) == 206, f"Expected 206 Fold 0 validation masks, got {len(df_val)}"
+    assert len(df_val) == len(expected_val_cases), f"Expected {len(expected_val_cases)} Fold 0 validation masks, got {len(df_val)}"
     val_summary = {
+        "smoke_test": bool(SMOKE_TEST),
         "n_images": int(len(df_val)),
         "n_patients": int(df_val["patient_id"].nunique()),
         "mask_dice_mean": round(float(df_val["mask_dice"].mean()), 5),
         "ours_measfix": {
             "mae_mm": round(float(df_val["ae_ours_measfix_mm"].mean()), 4),
-            "std_ae_mm": round(float(df_val["ae_ours_measfix_mm"].std(ddof=1)), 4),
+            "std_ae_mm": round(float(df_val["ae_ours_measfix_mm"].std(ddof=1)), 4) if len(df_val) > 1 else 0.0,
             "median_ae_mm": round(float(df_val["ae_ours_measfix_mm"].median()), 4),
             "signed_diff_mean_mm": round(float(df_val["diff_ours_measfix_mm"].mean()), 4),
         },
         "plain_blob_fitellipse": {
             "mae_mm": round(float(df_val["ae_plain_fitellipse_mm"].mean()), 4),
-            "std_ae_mm": round(float(df_val["ae_plain_fitellipse_mm"].std(ddof=1)), 4),
+            "std_ae_mm": round(float(df_val["ae_plain_fitellipse_mm"].std(ddof=1)), 4) if len(df_val) > 1 else 0.0,
             "median_ae_mm": round(float(df_val["ae_plain_fitellipse_mm"].median()), 4),
             "signed_diff_mean_mm": round(float(df_val["diff_plain_fitellipse_mm"].mean()), 4),
         },
@@ -928,10 +1063,10 @@ else:
         "per_image": val_rows,
     }
     (PERSIST_DIR / "fold0_eval_1000ep.json").write_bytes((json.dumps(val_summary, indent=2) + "\\n").encode("utf-8"))
-    print("Held-out Fold 0 (1000 ep) summary:")
+    print("Held-out Fold 0 summary:")
     print(json.dumps({k: v for k, v in val_summary.items() if k != "per_image"}, indent=2))
 
-    # 2. Predict the 335 official HC18 test images (clean scratch dirs to avoid stale files)
+    # 2. Predict the 335 official HC18 test images (or SMOKE_TEST_CASES in smoke test)
     test_in = WORK_ROOT / "nnunet_test_in"
     test_out = WORK_ROOT / "nnunet_test_out"
     if test_in.exists():
@@ -942,9 +1077,10 @@ else:
     test_out.mkdir(parents=True, exist_ok=True)
 
     df_te_meta = pd.read_csv(HC18_RAW_DIR / "test_set_pixel_size.csv")
-    te_filenames = list(df_te_meta["filename"])
+    all_te_filenames = list(df_te_meta["filename"])
     te_ps_map = dict(zip(df_te_meta["filename"], df_te_meta["pixel size(mm)"]))
-    assert len(te_filenames) == 335 and len(te_ps_map) == 335
+    assert len(all_te_filenames) == 335 and len(te_ps_map) == 335
+    te_filenames = all_te_filenames[:SMOKE_TEST_CASES] if SMOKE_TEST else all_te_filenames
 
     for fn in te_filenames:
         src_te = TEST_IMG_DIR / fn
@@ -952,8 +1088,10 @@ else:
         case_id = Path(fn).stem
         shutil.copy2(src_te, test_in / f"{case_id}_0000.png")
 
-    chk_name = "checkpoint_final.pth" if (LOCAL_FOLD0 / "checkpoint_final.pth").is_file() else "checkpoint_best.pth"
-    subprocess.check_call([
+    chk_path = find_ckpt(LOCAL_FOLD0, "checkpoint_final") or find_ckpt(LOCAL_FOLD0, "checkpoint_best")
+    assert chk_path is not None, f"No checkpoint_final or checkpoint_best found in {LOCAL_FOLD0}"
+    chk_name = chk_path.name
+    pred_cmd = [
         "nnUNetv2_predict",
         "-i", str(test_in),
         "-o", str(test_out),
@@ -963,7 +1101,10 @@ else:
         "-tr", TRAINER_NAME,
         "-p", "nnUNetPlans",
         "-chk", chk_name,
-    ])
+    ]
+    if not torch.cuda.is_available():
+        pred_cmd.extend(["-device", "cpu"])
+    run_nnunet_cmd(pred_cmd)
 
     # 3. Write platform-format CSVs & validate strictly (EXACTLY ONE platform submission; NO auto-submit)
     cols = ["filename", "center_x_mm", "center_y_mm", "semi_axes_a_mm", "semi_axes_b_mm", "angle_rad"]
@@ -975,23 +1116,28 @@ else:
         rows_ours.append(fit_ours_measfix(mask, ps, fn, apply_measfix=True))
         rows_plain.append(fit_plain_blob_fitellipse(mask, ps, fn))
 
+    expected_n_test = len(te_filenames)
     for out_name, recs in [
         ("submission_nnunet_f0_1000ep_ours_measfix.csv", rows_ours),
         ("submission_nnunet_f0_1000ep_plain_fitellipse.csv", rows_plain),
     ]:
         df_sub = pd.DataFrame(recs)[cols]
         assert list(df_sub.columns) == cols, f"Column mismatch in {out_name}"
-        assert len(df_sub) == 335 and list(df_sub["filename"]) == te_filenames, f"Filename order mismatch in {out_name}"
+        assert len(df_sub) == expected_n_test and list(df_sub["filename"]) == te_filenames, f"Filename order mismatch in {out_name}"
         num_cols = cols[1:]
         assert np.isfinite(df_sub[num_cols].to_numpy(dtype=float)).all(), f"NaN/Inf in {out_name}"
         assert (df_sub["semi_axes_a_mm"] >= df_sub["semi_axes_b_mm"]).all(), f"a < b in {out_name}"
-        assert (df_sub["semi_axes_b_mm"] > 0).all(), f"Non-positive semi-axis in {out_name}"
+        if not SMOKE_TEST:
+            assert (df_sub["semi_axes_b_mm"] > 0).all(), f"Non-positive semi-axis in {out_name}"
+        else:
+            assert (df_sub["semi_axes_b_mm"] >= 0).all(), f"Negative semi-axis in {out_name}"
         assert (df_sub["angle_rad"].between(-np.pi / 2.0 - 1e-5, np.pi / 2.0 + 1e-5)).all(), f"angle_rad out of range in {out_name}"
         csv_bytes = df_sub.to_csv(index=False, lineterminator="\\n").encode("utf-8")
         assert b"\\r\\n" not in csv_bytes, f"CRLF found in {out_name}"
         out_path = PERSIST_DIR / out_name
         out_path.write_bytes(csv_bytes)
-        print(f"Verified & wrote {out_path} (335 rows, LF, platform format OK)")
+        n_pos = int((df_sub["semi_axes_b_mm"] > 0).sum())
+        print(f"Verified & wrote {out_path} ({expected_n_test} rows, non-empty masks={n_pos}/{expected_n_test}, LF, platform format OK)")
 
     # 4. Archive validation & test masks to persistent storage
     shutil.make_archive(str(PERSIST_DIR / "validation_fold0_masks_1000ep"), "zip", val_dir)
@@ -999,6 +1145,8 @@ else:
 
     # 5. Record SHA-256 of model checkpoints, metadata, eval JSON, and submission CSVs to disk
     artifact_rels = [
+        "fold_0_checkpoints/checkpoint_final.safetensors",
+        "fold_0_checkpoints/checkpoint_best.safetensors",
         "fold_0_checkpoints/checkpoint_final.pth",
         "fold_0_checkpoints/checkpoint_best.pth",
         "model_meta/dataset.json",
@@ -1020,11 +1168,18 @@ else:
             sha_lines.append(f"{digest}  {rel}")
             manifest_files[rel] = {"sha256": digest, "bytes": int(p.stat().st_size)}
 
-    assert "fold_0_checkpoints/checkpoint_final.pth" in manifest_files or "fold_0_checkpoints/checkpoint_best.pth" in manifest_files, "No model checkpoint SHA-256 recorded!"
+    ckpt_rels = (
+        "fold_0_checkpoints/checkpoint_final.safetensors",
+        "fold_0_checkpoints/checkpoint_best.safetensors",
+        "fold_0_checkpoints/checkpoint_final.pth",
+        "fold_0_checkpoints/checkpoint_best.pth",
+    )
+    assert any(r in manifest_files for r in ckpt_rels), "No model checkpoint SHA-256 recorded!"
     assert "submission_nnunet_f0_1000ep_ours_measfix.csv" in manifest_files, "Primary submission CSV SHA-256 missing!"
 
     (PERSIST_DIR / "SHA256SUMS.txt").write_bytes(("\\n".join(sha_lines) + "\\n").encode("utf-8"))
     manifest = {
+        "smoke_test": bool(SMOKE_TEST),
         "checkpoint_used_for_test_predict": chk_name,
         "primary_submission_csv": "submission_nnunet_f0_1000ep_ours_measfix.csv",
         "pre_set_rules": {

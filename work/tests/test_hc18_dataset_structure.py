@@ -93,6 +93,19 @@ def test_colab_1000ep_kit_structure_and_no_secrets():
     assert "_properties.json" in full_text
     assert 'shutil.which("nvidia-smi")' in full_text
     assert "runtime.unassign()" in full_text
+    # Explicit nnUNetTrainer __init__ signature (no *args/**kwargs -> avoids KeyError: 'args')
+    assert "def __init__(self, plans: dict, configuration: str, fold: int, dataset_json: dict," in full_text
+    assert "def __init__(self, *args, **kwargs)" not in full_text
+    assert "sub_params == base_params" in full_text
+    # nnunetv2 2.9+ .safetensors + legacy .pth checkpoint handling
+    assert "checkpoint_final.safetensors" in full_text
+    assert "checkpoint_latest.safetensors" in full_text
+    assert "def find_ckpt" in full_text
+    # Test-only smoke switch is OFF by default
+    assert "SMOKE_TEST = False" in full_text
+    # Training cell surfaces nnU-Net's own error output on failure
+    assert "def run_nnunet_cmd" in full_text
+    assert "nnU-Net ERROR OUTPUT" in full_text
     for forbidden in ["KAGGLE_KEY", "AIza", "sk-", "ghp_"]:
         assert forbidden not in full_text
 
@@ -140,3 +153,32 @@ def test_inspect_preprocessed_cases_both_nnunet_formats(tmp_path):
     (d29 / "002_HC_seg.b2nd").unlink()
     st_inc = inspect_fn(d29, cases)
     assert st_inc["complete"] == 2 and st_inc["missing"] == ["002_HC"]
+
+
+def test_run_nnunet_cmd_surfaces_error_output(capsys):
+    """Cell 7 run_nnunet_cmd prints and raises nnU-Net's own stderr/stdout on failure."""
+    import os
+    import subprocess
+    import sys
+
+    nb = json.loads(KIT_NB.read_text(encoding="utf-8"))
+    cell7_src = "".join("".join(c["source"]) for c in nb["cells"] if c.get("id") == "cell_7_train")
+    start = cell7_src.index("def run_nnunet_cmd")
+    end = cell7_src.index("\n# Restore model metadata")
+    ns = {"os": os, "subprocess": subprocess}
+    exec(cell7_src[start:end], ns)
+    run_cmd = ns["run_nnunet_cmd"]
+
+    # Succeeding command passes cleanly
+    assert run_cmd([sys.executable, "-c", "print('ok_stdout')"]) == 0
+
+    # Failing command prints error output and raises RuntimeError containing the message
+    raised_msg = ""
+    try:
+        run_cmd([sys.executable, "-c", "import sys; sys.stderr.write('BOOM_NNUNET_TRACEBACK\\n'); sys.exit(3)"])
+    except RuntimeError as exc:
+        raised_msg = str(exc)
+    captured = capsys.readouterr().out
+    assert "BOOM_NNUNET_TRACEBACK" in captured
+    assert "nnU-Net ERROR OUTPUT (exit code 3)" in captured
+    assert "BOOM_NNUNET_TRACEBACK" in raised_msg
