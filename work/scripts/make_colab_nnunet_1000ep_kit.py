@@ -95,9 +95,18 @@ LOCAL_OUTPUT_DIR = os.environ.get("HC18_OUT_DIR", str(Path.home() / "hc18_nnunet
 # Set STOP_AFTER_10_EPOCHS = True for the initial 10-epoch timing & cost check (see docs/RUN_1000EP.md).
 # Set STOP_AFTER_10_EPOCHS = False to run/resume all 1000 epochs unattended.
 STOP_AFTER_10_EPOCHS = False
+if os.environ.get("HC18_STOP_AFTER_10_EPOCHS", "").strip().lower() in ("1", "true", "yes"):
+    STOP_AFTER_10_EPOCHS = True
 
-# Pre-set compute budget stop rule on Colab A100 (~5.4 units/h; stop if projected > 80 units)
+# Optional: set AUTO_STOP_RUNTIME = True (or HC18_AUTO_STOP_RUNTIME=1) to call google.colab.runtime.unassign()
+# automatically after Cell 8 finishes flushing all outputs and SHA256SUMS.txt to Drive.
+AUTO_STOP_RUNTIME = False
+if os.environ.get("HC18_AUTO_STOP_RUNTIME", "").strip().lower() in ("1", "true", "yes"):
+    AUTO_STOP_RUNTIME = True
+
+# Pre-set compute budget stop rule on Colab (A100 ~5.4 units/h; override via HC18_UNITS_PER_HOUR for L4/other GPUs; stop if projected > 80 units)
 COLAB_A100_UNITS_PER_HOUR = 5.4
+COLAB_UNITS_PER_HOUR = float(os.environ.get("HC18_UNITS_PER_HOUR", str(COLAB_A100_UNITS_PER_HOUR)))
 MAX_COLAB_UNITS = 80.0
 
 # Zenodo record 1327317 (official HC18 Grand Challenge v2 with 000_HC.png zero-padded names)
@@ -110,9 +119,16 @@ EXPECTED_FOLD0_SHA256 = "36f5c12e4af4a0251f9b4b5ab50909c39aeabac0d8574a9d52e19a0
 DELTA_R_MM = 0.11342152722878392
 
 if TARGET == "colab":
-    from google.colab import drive
-    drive.mount("/content/drive")
-    PERSIST_DIR = Path("/content/drive/MyDrive/hc18_nnunet_1000ep")
+    if os.environ.get("HC18_PERSIST_DIR"):
+        PERSIST_DIR = Path(os.environ["HC18_PERSIST_DIR"])
+    else:
+        _drive_root = Path("/content/drive")
+        if (_drive_root / "MyDrive").is_dir():
+            print(f"[Drive already mounted] {_drive_root / 'MyDrive'}")
+        else:
+            from google.colab import drive
+            drive.mount(str(_drive_root))
+        PERSIST_DIR = _drive_root / "MyDrive" / "hc18_nnunet_1000ep"
     WORK_ROOT = Path("/content/nnunet_work")
 else:
     PERSIST_DIR = Path(LOCAL_OUTPUT_DIR).resolve()
@@ -126,6 +142,7 @@ print(f"PERSIST_DIR          : {PERSIST_DIR}")
 print(f"WORK_ROOT            : {WORK_ROOT}")
 print(f"ZENODO_RECORD_ID     : {ZENODO_RECORD_ID}")
 print(f"STOP_AFTER_10_EPOCHS : {STOP_AFTER_10_EPOCHS}")
+print(f"AUTO_STOP_RUNTIME    : {AUTO_STOP_RUNTIME}")
 print(f"MAX_COLAB_UNITS      : {MAX_COLAB_UNITS}")
 """,
             cell_id="cell_1_config",
@@ -134,19 +151,45 @@ print(f"MAX_COLAB_UNITS      : {MAX_COLAB_UNITS}")
 
     cells.append(
         make_code_cell(
-            """# === CELL 2: Hardware check & package installation ===
-import subprocess, sys
+            """# === CELL 2: Hardware check & pinned package installation ===
+import importlib.metadata as importlib_metadata
+import os
+import shutil
+import subprocess
+import sys
 
-subprocess.run(["nvidia-smi"], check=False)
+if shutil.which("nvidia-smi"):
+    subprocess.run(["nvidia-smi"], check=False)
+else:
+    print("nvidia-smi not found (CPU runtime)")
 
-pkgs = ["nnunetv2", "opencv-python-headless", "pandas", "scipy", "scikit-image"]
-subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "--upgrade", *pkgs])
+# Pinned versions verified on Colab Python 3.13 (keeps Colab's preinstalled CUDA PyTorch untouched)
+PINNED_PKGS = [
+    "nnunetv2==2.9.2",
+    "blosc2==4.17.0",
+    "dynamic-network-architectures==0.4.5",
+    "acvl-utils==0.2.8",
+    "batchgenerators==0.25.6",
+    "batchgeneratorsv2==0.3.10",
+    "opencv-python-headless==5.1.0.95",
+    "pandas==3.1.2",
+    "scipy==1.18.1",
+    "scikit-image==0.26.0",
+]
+subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *PINNED_PKGS])
 
 import torch, nnunetv2
-assert torch.cuda.is_available(), "CUDA GPU not available! Select Runtime -> Change runtime type -> A100 GPU."
+allow_cpu = os.environ.get("HC18_ALLOW_CPU", "").strip().lower() in ("1", "true", "yes")
+if not allow_cpu:
+    assert torch.cuda.is_available(), "CUDA GPU not available! Select Runtime -> Change runtime type -> A100 GPU."
 print("PyTorch:", torch.__version__, "| CUDA available:", torch.cuda.is_available())
-print("GPU:", torch.cuda.get_device_name(0), "| VRAM (GB):", round(torch.cuda.get_device_properties(0).total_memory / 1e9, 2))
+if torch.cuda.is_available():
+    print("GPU:", torch.cuda.get_device_name(0), "| VRAM (GB):", round(torch.cuda.get_device_properties(0).total_memory / 1e9, 2))
+else:
+    print("GPU: NONE (HC18_ALLOW_CPU=1)")
 print("nnunetv2 package:", nnunetv2.__file__)
+for pkg_name in ["nnunetv2", "blosc2", "dynamic-network-architectures", "acvl-utils", "batchgenerators", "batchgeneratorsv2", "opencv-python-headless", "pandas", "scipy", "scikit-image"]:
+    print(f"  {pkg_name}=={importlib_metadata.version(pkg_name)}")
 """,
             cell_id="cell_2_install",
         )
@@ -442,19 +485,46 @@ from pathlib import Path
 
 plans_file = PREP_DIR / "nnUNetPlans.json"
 prep_2d_dir = PREP_DIR / "nnUNetPlans_2d"
-n_prep_pkl = len(list(prep_2d_dir.glob("*.pkl"))) if prep_2d_dir.is_dir() else 0
+expected_case_ids = sorted(Path(fn).stem for fn in oof_img_set)
 
-if not (plans_file.is_file() and n_prep_pkl == 999):
-    if plans_file.is_file() or n_prep_pkl > 0:
-        print(f"[self-heal] Incomplete preprocessing detected ({plans_file.is_file()}, {n_prep_pkl}/999 .pkl files); running plan_and_preprocess...")
+def inspect_preprocessed_cases(prep_dir: Path, case_ids: list[str]) -> dict:
+    # Supports both nnunetv2 >= 2.9 (.b2nd + _seg.b2nd + _properties.json) and <= 2.8 (.b2nd/.npz + .pkl)
+    if not prep_dir.is_dir():
+        return {"complete": 0, "b2nd_img": 0, "b2nd_seg": 0, "prop_json": 0, "pkl": 0, "npz": 0, "missing": case_ids[:5]}
+    files = {p.name for p in prep_dir.iterdir() if p.is_file()}
+    complete = 0
+    missing = []
+    for cid in case_ids:
+        has_b2nd = f"{cid}.b2nd" in files and f"{cid}_seg.b2nd" in files
+        has_meta = f"{cid}_properties.json" in files or f"{cid}.pkl" in files
+        has_legacy_npz = f"{cid}.npz" in files and f"{cid}.pkl" in files
+        if (has_b2nd and has_meta) or has_legacy_npz:
+            complete += 1
+        elif len(missing) < 5:
+            missing.append(cid)
+    return {
+        "complete": complete,
+        "b2nd_img": sum(1 for cid in case_ids if f"{cid}.b2nd" in files),
+        "b2nd_seg": sum(1 for cid in case_ids if f"{cid}_seg.b2nd" in files),
+        "prop_json": sum(1 for cid in case_ids if f"{cid}_properties.json" in files),
+        "pkl": sum(1 for cid in case_ids if f"{cid}.pkl" in files),
+        "npz": sum(1 for cid in case_ids if f"{cid}.npz" in files),
+        "missing": missing,
+    }
+
+prep_before = inspect_preprocessed_cases(prep_2d_dir, expected_case_ids)
+if not (plans_file.is_file() and prep_before["complete"] == 999):
+    if plans_file.is_file() or prep_before["complete"] > 0:
+        print(f"[self-heal] Incomplete preprocessing detected (plans={plans_file.is_file()}, stats={prep_before}); running plan_and_preprocess...")
     subprocess.check_call(["nnUNetv2_plan_and_preprocess", "-d", "501", "-c", "2d", "--verify_dataset_integrity"])
 else:
-    print(f"[cached & verified] nnUNetPlans.json and {n_prep_pkl}/999 preprocessed cases already exist in {PREP_DIR}")
+    print(f"[cached & verified] nnUNetPlans.json and {prep_before['complete']}/999 preprocessed cases already exist in {PREP_DIR} ({prep_before})")
 
-n_prep_pkl_after = len(list(prep_2d_dir.glob("*.pkl"))) if prep_2d_dir.is_dir() else 0
-assert plans_file.is_file() and n_prep_pkl_after == 999, (
-    f"Preprocessing incomplete at {PREP_DIR}: plans_exists={plans_file.is_file()}, pkl_count={n_prep_pkl_after}/999"
+prep_after = inspect_preprocessed_cases(prep_2d_dir, expected_case_ids)
+assert plans_file.is_file() and prep_after["complete"] == 999, (
+    f"Preprocessing incomplete at {PREP_DIR}: plans_exists={plans_file.is_file()}, stats={prep_after}"
 )
+print(f"Verified preprocessed cases: {prep_after['complete']}/999 (b2nd_img={prep_after['b2nd_img']}, b2nd_seg={prep_after['b2nd_seg']}, prop_json={prep_after['prop_json']}, pkl={prep_after['pkl']})")
 
 # Always enforce our exact patient-grouped splits_final.json AFTER plan_and_preprocess
 shutil.copy2(RAW_DIR / "splits_final.json", PREP_DIR / "splits_final.json")
@@ -655,7 +725,7 @@ os.environ["HC18_PERSIST_FOLD_DIR"] = str(PERSIST_FOLD0)
 os.environ["HC18_PERSIST_META_DIR"] = str(PERSIST_META)
 os.environ["HC18_STOP_AFTER_EPOCH"] = "10" if STOP_AFTER_10_EPOCHS else "0"
 os.environ["HC18_MAX_COLAB_UNITS"] = str(MAX_COLAB_UNITS) if TARGET == "colab" else "0"
-os.environ["HC18_UNITS_PER_HOUR"] = str(COLAB_A100_UNITS_PER_HOUR)
+os.environ["HC18_UNITS_PER_HOUR"] = str(COLAB_UNITS_PER_HOUR)
 
 if local_final.is_file():
     print("Training already completed (checkpoint_final.pth found). Skipping training.")
@@ -697,11 +767,11 @@ if metrics_csv.is_file() and metrics_csv.stat().st_size > 0:
         t0 = float(df_ep.iloc[0]["epoch_time_s"])
         t_steady = float(df_ep.iloc[1:]["epoch_time_s"].mean())
         est_hours = (t0 + 999.0 * t_steady) / 3600.0 + 0.15
-        est_colab_units = est_hours * COLAB_A100_UNITS_PER_HOUR
+        est_colab_units = est_hours * COLAB_UNITS_PER_HOUR
         budget_status = "PASS (<= 80 units)" if est_colab_units <= MAX_COLAB_UNITS else "STOP (> 80 units cap!)"
         print(f"Epoch 0 time (incl. compile): {t0:.2f} s | Steady-state mean (ep 1+): {t_steady:.2f} s/epoch")
         print(f"Estimated total 1000-epoch wall time: {est_hours:.2f} hours")
-        print(f"Estimated Colab Pro A100 compute units (~{COLAB_A100_UNITS_PER_HOUR} units/h): {est_colab_units:.1f} units -> {budget_status}")
+        print(f"Estimated Colab Pro compute units (~{COLAB_UNITS_PER_HOUR:.2f} units/h): {est_colab_units:.1f} units -> {budget_status}")
 """,
             cell_id="cell_7_train",
         )
@@ -972,6 +1042,16 @@ else:
     print("\\n".join(sha_lines))
     print("\\nPRIMARY SINGLE-SUBMISSION CSV:", PERSIST_DIR / "submission_nnunet_f0_1000ep_ours_measfix.csv")
     print("PRE-SET RULE: Submit at most ONCE; no post-processing changes after seeing the score.")
+
+    # Flush buffers and optionally stop the Colab runtime cleanly once all outputs are on Drive
+    if hasattr(os, "sync"):
+        os.sync()
+    if TARGET == "colab" and AUTO_STOP_RUNTIME:
+        import time
+        print("AUTO_STOP_RUNTIME=True: waiting 30s for Drive sync, then calling google.colab.runtime.unassign()...")
+        time.sleep(30)
+        from google.colab import runtime
+        runtime.unassign()
 """,
             cell_id="cell_8_eval_and_predict",
         )

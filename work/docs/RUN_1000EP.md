@@ -7,7 +7,7 @@
 
 ## 1. What This Kit Runs
 
-- **Framework & plans:** `nnU-Net v2`, `Dataset501_HC18`, `2d` default plans (`nnUNetPlans__2d`, `patch_size [640, 896]`, `batch_size 6`).
+- **Framework, pinned packages & plans:** `nnU-Net v2` (`nnunetv2==2.9.2`, `blosc2==4.17.0`, `dynamic-network-architectures==0.4.5`, `acvl-utils==0.2.8`, `batchgenerators==0.25.6`, `batchgeneratorsv2==0.3.10`, `opencv-python-headless==5.1.0.95`, `pandas==3.1.2`, `scipy==1.18.1`, `scikit-image==0.26.0` pinned in Cell 2; Colab's CUDA PyTorch untouched), `Dataset501_HC18`, `2d` default plans (`nnUNetPlans__2d`, `patch_size [640, 896]`, `batch_size 6`). Cell 5 verifies all `999/999` exact case IDs across both `nnunetv2 >= 2.9` (`.b2nd` + `_seg.b2nd` + `_properties.json`) and `<= 2.8` (`.pkl`).
 - **Labels:** Solid filled-ellipse binary masks (`{0, 1}`) built from the 999 public HC18 training annotations downloaded from Zenodo record `1327317` (`https://zenodo.org/records/1327317`, official zero-padded `000_HC.png` HC18 v2 release; stale `1322001` files are replaced automatically via MD5 verification).
 - **Split:** Exact patient-grouped Fold 0 (`793` train / `206` val, zero patient overlap), verified by SHA-256 (`36f5c12e4af4a0251f9b4b5ab50909c39aeabac0d8574a9d52e19a0e90c5e44e`) against `work/docs/results/hc18/oof_predictions.csv`.
 - **Trainer:** `nnUNetTrainer_1000epochs_SaveEvery10` — inherits 100% of default `nnUNetTrainer` (`1000` epochs, identical optimizer/LR/augmentations/loss) and adds:
@@ -38,10 +38,11 @@
    - Click **Runtime → Run all**.
    - Approve the Google Drive mount popup when prompted.
    - Wait for Cell 7 to stop after epoch 10 (~5–8 minutes on A100) and read the printed `epoch_time_s`, estimated total hours, and estimated Colab units.
-5. **If the 10-epoch check fits your budget, run all 1000 epochs:**
-   - In **Cell 1**, set `STOP_AFTER_10_EPOCHS = False`.
+5. **If the 10-epoch check fits your budget (`<= 80` units), run all 1000 epochs:**
+   - In **Cell 1**, set `STOP_AFTER_10_EPOCHS = False` (and optionally `AUTO_STOP_RUNTIME = True` so Cell 8 waits 30 s for Drive sync and calls `google.colab.runtime.unassign()` automatically after writing `SHA256SUMS.txt` and both CSVs).
    - Click **Runtime → Run all** (Cells 3–5 skip cached downloads/preprocessing; Cell 7 detects `checkpoint_latest.pth` in `MyDrive/hc18_nnunet_1000ep/fold_0_checkpoints/` and resumes automatically with `--c`).
-   - If Colab disconnects mid-run, reconnect to an A100 runtime and click **Runtime → Run all** again — at most 10 epochs are lost since the last checkpoint.
+   - **Colab Pro session limit note:** Standard Colab Pro (non-Pro+) has a **12-hour max runtime cap** and does not carry Pro+'s 24-hour background-execution SLA; keep the browser tab open when possible. If Colab disconnects mid-run (or hits the 12-hour cap on L4), reconnect to a GPU runtime and click **Runtime → Run all** again — at most 10 epochs are lost since the last checkpoint.
+   - **Optional WSL CLI status check** (if `google-colab-cli` is signed in under WSL Ubuntu): `colab sessions` and `colab usage` show live assignments and unit burn rate without disturbing the browser runtime.
 6. When Cell 8 finishes, download `fold0_eval_1000ep.json`, `SHA256SUMS.txt`, `run_manifest.json`, `fold_0_checkpoints/epoch_metrics.csv`, and `submission_nnunet_f0_1000ep_ours_measfix.csv` from `Google Drive / MyDrive / hc18_nnunet_1000ep/`. Follow the pre-set decision rules in Section 5 before submitting.
 
 ---

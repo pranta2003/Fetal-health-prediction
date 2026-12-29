@@ -87,6 +87,12 @@ def test_colab_1000ep_kit_structure_and_no_secrets():
     assert "SHA256SUMS.txt" in full_text
     assert "run_manifest.json" in full_text
     assert "MAX_COLAB_UNITS = 80.0" in full_text
+    assert '"nnunetv2==2.9.2"' in full_text
+    assert '"blosc2==4.17.0"' in full_text
+    assert "def inspect_preprocessed_cases" in full_text
+    assert "_properties.json" in full_text
+    assert 'shutil.which("nvidia-smi")' in full_text
+    assert "runtime.unassign()" in full_text
     for forbidden in ["KAGGLE_KEY", "AIza", "sk-", "ghp_"]:
         assert forbidden not in full_text
 
@@ -95,3 +101,42 @@ def test_colab_1000ep_kit_structure_and_no_secrets():
     assert "RTX 4080" in doc_text and "RTX 4090" in doc_text
     assert "A100" in doc_text
     assert "80" in doc_text and "1.2 mm" in doc_text and "1.7226 mm" in doc_text
+
+
+def test_inspect_preprocessed_cases_both_nnunet_formats(tmp_path):
+    """Cell 5 helper accepts both nnunetv2>=2.9 (_properties.json) and <=2.8 (.pkl) formats."""
+    nb = json.loads(KIT_NB.read_text(encoding="utf-8"))
+    cell5_src = "".join("".join(c["source"]) for c in nb["cells"] if c.get("id") == "cell_5_preprocess")
+    # Compile only the helper function definition from Cell 5
+    start = cell5_src.index("def inspect_preprocessed_cases")
+    end = cell5_src.index("\nprep_before = ")
+    ns = {"Path": Path}
+    exec(cell5_src[start:end], ns)
+    inspect_fn = ns["inspect_preprocessed_cases"]
+
+    cases = ["000_HC", "001_HC", "002_HC"]
+
+    # Format A: nnunetv2 >= 2.9 (.b2nd + _seg.b2nd + _properties.json, 0 .pkl)
+    d29 = tmp_path / "v29"
+    d29.mkdir()
+    for cid in cases:
+        (d29 / f"{cid}.b2nd").write_bytes(b"x")
+        (d29 / f"{cid}_seg.b2nd").write_bytes(b"x")
+        (d29 / f"{cid}_properties.json").write_text("{}", encoding="utf-8")
+    st29 = inspect_fn(d29, cases)
+    assert st29["complete"] == 3 and st29["prop_json"] == 3 and st29["pkl"] == 0 and st29["missing"] == []
+
+    # Format B: nnunetv2 <= 2.8 (.b2nd + _seg.b2nd + .pkl)
+    d28 = tmp_path / "v28"
+    d28.mkdir()
+    for cid in cases:
+        (d28 / f"{cid}.b2nd").write_bytes(b"x")
+        (d28 / f"{cid}_seg.b2nd").write_bytes(b"x")
+        (d28 / f"{cid}.pkl").write_bytes(b"x")
+    st28 = inspect_fn(d28, cases)
+    assert st28["complete"] == 3 and st28["pkl"] == 3 and st28["missing"] == []
+
+    # Incomplete case is caught
+    (d29 / "002_HC_seg.b2nd").unlink()
+    st_inc = inspect_fn(d29, cases)
+    assert st_inc["complete"] == 2 and st_inc["missing"] == ["002_HC"]
