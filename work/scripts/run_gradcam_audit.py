@@ -70,8 +70,10 @@ PERSISTENT_FEMUR_FAILURES = [
 ]
 
 
-def _prep_us_tensor(img_path: Path, img_size: int = IMG_SIZE) -> tuple[torch.Tensor, np.ndarray, float, float, float]:
-    rgb = read_rgb(str(img_path), inpaint=True)
+def _prep_us_tensor(
+    img_path: Path, img_size: int = IMG_SIZE, inpaint: bool = True
+) -> tuple[torch.Tensor, np.ndarray, float, float, float]:
+    rgb = read_rgb(str(img_path), inpaint=inpaint)
     lb_img, scale, pad_x, pad_y = letterbox(rgb, img_size)
     normed = ((lb_img.astype(np.float32) / 255.0 - MEAN) / STD).transpose(2, 0, 1)
     x = torch.from_numpy(normed[None, :, :, :].astype(np.float32))
@@ -141,7 +143,7 @@ def _ac_all_peaks_target(out: torch.Tensor) -> torch.Tensor:
 def _fl_endpoint_target(ep_idx: int):
     def _fn(out: torch.Tensor) -> torch.Tensor:
         with torch.no_grad():
-            pts = decode_femur_peaks(torch.sigmoid(out.detach()))[0]  # (2, 2) -> (x, y)
+            pts = decode_femur_peaks(out.detach())[0]  # (2, 2) -> (x, y)
             x, y = int(round(float(pts[ep_idx, 0]))), int(round(float(pts[ep_idx, 1])))
             x = max(0, min(out.shape[3] - 1, x))
             y = max(0, min(out.shape[2] - 1, y))
@@ -211,7 +213,7 @@ def _make_femur_figure(model: torch.nn.Module, failures: pd.DataFrame, controls:
     fig, axes = plt.subplots(len(rows), 3, figsize=(10.5, 2.4 * len(rows)))
     for i, (kind, r) in enumerate(rows):
         img_path = DATA_ROOT / str(r["source"]) / "images" / "Femur" / str(r["image_name"])
-        x, lb_img, scale, pad_x, pad_y = _prep_us_tensor(img_path)
+        x, lb_img, scale, pad_x, pad_y = _prep_us_tensor(img_path, inpaint=False)
         with GradCAM(model, enc_layer) as gc:
             cam0 = gc.generate(x, target_fn=_fl_endpoint_target(0))
             cam1 = gc.generate(x, target_fn=_fl_endpoint_target(1))
@@ -292,7 +294,7 @@ def main() -> None:
     # 2. Femur
     fl_df = pd.read_csv(FL_ENDPOINTS_CSV)
     fl_test = fl_df[fl_df["official_split"] == "test"].head(N_DELETION_IMAGES)
-    fl_inputs = [_prep_us_tensor(DATA_ROOT / str(r["source"]) / "images" / "Femur" / str(r["image_name"]))[0] for _, r in fl_test.iterrows()]
+    fl_inputs = [_prep_us_tensor(DATA_ROOT / str(r["source"]) / "images" / "Femur" / str(r["image_name"]), inpaint=False)[0] for _, r in fl_test.iterrows()]
     fl_model = _load_fl_model()
     fl_enc_dec = _compare_enc_dec(
         fl_model, fl_inputs[0], fl_model.encoder.model.stages_3, fl_model.decoder.blocks[-1], _fl_both_endpoints_target
