@@ -202,6 +202,7 @@ Fetal Abdominal Structures Segmentation Dataset (artery, liver, stomach, vein). 
 | `src/fetal/demo/app.py`, `tests/test_demo_app.py` | Local `127.0.0.1` Gradio research demo (E8 default, E11/E4 switches, temp-dir upload cleanup, standing warnings) and fast mocked unit tests |
 | `src/fetal/eval/heldout_validation.py`, `scripts/89_heldout_validation.py`, `scripts/90_make_w1_kaggle_kernel.py`, `tests/test_heldout_validation.py` | W1 internal held-out validation (frozen demo inference across HC/AC/FL/EFW, patient-bootstrap CIs, Kaggle GPU kernel builder, demo parity, `docs/HELDOUT_VALIDATION.md`, `docs/results/heldout_validation/`) |
 | `scripts/audit_hc22_error.py`, `tests/test_hc22_error_audit.py` | Root-cause audit of the 7.7385 mm HC error on the 22 W1 FP/UCL cases (per-source stats, ruler/GT checks, local-only overlays, Scientific Reports `s41598-026-47854-3` NME comparison, `docs/HC22_ERROR_AUDIT.md`, `docs/results/hc22_error_audit/`) |
+| `src/fetal/eval/conformal.py`, `scripts/run_conformal_uncertainty_study.py`, `tests/test_conformal_uncertainty.py` | Split conformal prediction uncertainty study for HC, AC, and FL (patient-disjoint 50/50 split seed 42, 90% fixed-width & two-model disagreement-scaled intervals, external FP/UCL source-shift check, 22 inspected examples, `docs/CONFORMAL_UNCERTAINTY_STUDY.md`, `docs/results/conformal_uncertainty/`) |
 
 ## How the whole system fits (the flow)
 Head image -> HC18 model -> HC and BPD.

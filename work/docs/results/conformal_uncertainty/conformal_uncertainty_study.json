@@ -1,0 +1,1095 @@
+{
+  "study": "Split Conformal Prediction Uncertainty Study (HC, AC, FL)",
+  "settings": {
+    "alpha": 0.1,
+    "target_coverage": 0.9,
+    "split_method": "patient-disjoint 50/50",
+    "seed": 42,
+    "cases_removed": 0,
+    "external_retuning": false,
+    "efw_coverage_claim": "NONE (explicitly excluded per pre-set rule; n=20-22 triplets, no birthweight GT)",
+    "disagreement_scale_formula": "sigma_i = |pred_1_i - pred_2_i| + median_cal(|pred_1 - pred_2|)"
+  },
+  "pre_set_decision_rules": {
+    "in_source_works": "test coverage in [88%, 92%]",
+    "warning_is_useful": "mean error of top 10% most uncertain cases >= 2.0x mean error of rest 90%",
+    "external_shift_fail": "external coverage < 80% -> report 'intervals fail under source shift' (no retuning)",
+    "efw": "No EFW coverage claim"
+  },
+  "stage0_inventory": {
+    "HC": {
+      "measurement": "HC",
+      "source": "HC18 5-fold patient-disjoint OOF (ground truth: official csv_hc)",
+      "n_cases": 999,
+      "n_patients": 806,
+      "n_folds": 5,
+      "fold_patient_overlap": 0,
+      "models_available_oof": [
+        {
+          "model": "EfficientNet-B4 U-Net (5-fold OOF, raw + measfix)",
+          "path": "C:\\fetal-github-clone\\work\\docs\\results\\hc18\\oof_predictions.csv",
+          "n_cases": 999,
+          "n_patients": 806,
+          "in_repo": true,
+          "mae_raw_vs_csv_hc_mm": 1.9933,
+          "mae_measfix_vs_csv_hc_mm": 2.0794
+        },
+        {
+          "model": "nnU-Net 2D (5-fold OOF: Fold 0 250ep + Folds 1-4 100ep, raw + measfix)",
+          "path": "C:\\fetal-github-clone\\work\\docs\\results\\hc18_nnunet\\f0_eval.json .. f4_eval.json",
+          "n_cases": 999,
+          "n_patients": 806,
+          "in_repo": true,
+          "mae_raw_vs_csv_hc_mm": 2.0294,
+          "mae_measfix_vs_csv_hc_mm": 1.9733,
+          "note": "Fold 0 measfix computed as pred_HC_mm - 2*pi*0.1134215 mm (verified max diff 0.0069 mm, mean 0.0024 mm vs exact mask refit)."
+        },
+        {
+          "model": "ResNet-34 U-Net Row D (5-fold OOF, raw)",
+          "path": "C:\\fetal-github-clone\\work\\docs\\results\\hc18_ladder\\row_D_5fold_predictions.csv",
+          "n_cases": 999,
+          "n_patients": 806,
+          "in_repo": true,
+          "mae_raw_vs_csv_hc_mm": 2.2688
+        }
+      ],
+      "same_predictor_in_source": true,
+      "two_models_exist": true,
+      "primary_in_source_predictor": "HC Deployed Blend (0.5 * nnU-Net_measfix + 0.5 * EffNet-B4_measfix)",
+      "external_matched_predictor": "HC EffNet-B4 (raw, no measfix) \u2014 matches work/docs/results/hadlock_demo/head_predictions.csv",
+      "external_predictor_parity_note": "External FP (n=1,635) and UCL (n=126) in hadlock_demo/head_predictions.csv were predicted ONLY by 5-fold EffNet-B4 (raw, TTA, grayscale, no measfix); NO nnU-Net predictions exist for those 1,761 cases. Therefore frozen HC EffNet-B4 (raw) fixed-width interval is applied to external FP and UCL (noting 1-fold OOF vs 5-fold ensemble average), while frozen HC Blend fixed-width and disagreement-scaled intervals are applied to the 22 inspected examples (which have both nnU-Net and EffB4)."
+    },
+    "AC": {
+      "measurement": "AC",
+      "source": "FP (568) + UCL (74) official AC Train 5-fold patient-disjoint OOF (folds_v1.csv)",
+      "n_cases": 642,
+      "n_patients": 501,
+      "n_folds": 5,
+      "fold_patient_overlap": 0,
+      "models_available_oof": [
+        {
+          "model": "EfficientNet-B4 v3_full (4-seed avg s42-s45, deployed architecture)",
+          "path": "C:\\fetal-github-clone\\work\\docs\\results\\ac_campaign\\oof_predictions_4seed_avg.csv",
+          "n_cases": 642,
+          "n_patients": 501,
+          "in_repo": true,
+          "mae_mm": 4.4028
+        },
+        {
+          "model": "MambaOut-Tiny (3-seed avg s42-s44, #2 architecture on exact same folds_v1.csv)",
+          "path": "C:\\fetal-data\\kaggle_outputs\\ac_mambaout_s42\\ac-mambaout-s42\\oof_predictions_pooled.csv; C:\\fetal-data\\kaggle_outputs\\ac_mambaout_s43\\ac-mambaout-s43\\oof_predictions_pooled.csv; C:\\fetal-data\\kaggle_outputs\\ac_mambaout_s44\\ac-mambaout-s44\\oof_predictions_pooled.csv",
+          "n_cases": 642,
+          "n_patients": 501,
+          "in_repo": false,
+          "local_disk_only": true,
+          "mae_mm": 4.4944
+        }
+      ],
+      "same_predictor_in_source": true,
+      "two_models_exist": true,
+      "two_models_in_repo_only": false,
+      "primary_in_source_predictor": "AC EfficientNet-B4 v3_full (4-seed avg s42-s45)",
+      "second_model_for_disagreement": "AC MambaOut-Tiny (3-seed avg s42-s44, local kaggle_outputs OOF CSVs)"
+    },
+    "FL": {
+      "measurement": "FL",
+      "source": "FP (757) + UCL (107) calibrated Femur 5-fold patient-disjoint OOF (folds_v1.csv)",
+      "n_cases": 864,
+      "n_patients": 658,
+      "n_folds": 5,
+      "fold_patient_overlap": 0,
+      "models_available_oof": [
+        {
+          "model": "MambaOut-Tiny (3-seed avg s42-s44, deployed winning architecture)",
+          "path": "C:\\fetal-github-clone\\work\\docs\\results\\femur_campaign\\nme_eval\\endpoints_fl-mambaout-3seed-avg.csv",
+          "n_cases": 864,
+          "n_patients": 658,
+          "in_repo": true,
+          "mae_mm": 0.8824
+        },
+        {
+          "model": "HRNet-W32 (3-seed avg s42-s44, #2 architecture)",
+          "path": "C:\\fetal-github-clone\\work\\docs\\results\\femur_campaign\\fl-hrnet-s42\\oof_predictions.csv; C:\\fetal-github-clone\\work\\docs\\results\\femur_campaign\\fl-hrnet-s43\\oof_predictions.csv; C:\\fetal-github-clone\\work\\docs\\results\\femur_campaign\\fl-hrnet-s44\\oof_predictions.csv",
+          "n_cases": 864,
+          "n_patients": 658,
+          "in_repo": true,
+          "mae_mm": 0.9339
+        },
+        {
+          "model": "EfficientNet-B4 baseline (3-seed avg s42-s44)",
+          "path": "C:\\fetal-github-clone\\work\\docs\\results\\femur_campaign\\nme_eval\\endpoints_fl-baseline-3seed-avg.csv",
+          "n_cases": 864,
+          "n_patients": 658,
+          "in_repo": true,
+          "mae_mm": 0.9748
+        }
+      ],
+      "same_predictor_in_source": true,
+      "two_models_exist": true,
+      "two_models_in_repo_only": true,
+      "primary_in_source_predictor": "FL MambaOut-Tiny (3-seed avg s42-s44)",
+      "second_model_for_disagreement": "FL HRNet-W32 (3-seed avg s42-s44, #2 architecture)",
+      "sensitivity_second_model": "FL EfficientNet-B4 baseline (3-seed avg s42-s44)"
+    },
+    "EFW": {
+      "status": "EXCLUDED",
+      "reason": "No EFW coverage claim (n=22 [20 usable] triplets, no birthweight GT)."
+    }
+  },
+  "stages_1_to_3_in_source": {
+    "HC_blend_primary": {
+      "arm": "HC_blend_nnunet_effb4_measfix",
+      "split": {
+        "seed": 42,
+        "cal_fraction_patients": 0.5,
+        "n_total_cases": 999,
+        "n_total_patients": 806,
+        "n_cal_cases": 510,
+        "n_cal_patients": 403,
+        "n_test_cases": 489,
+        "n_test_patients": 403,
+        "patient_overlap": 0
+      },
+      "fixed_width_calibration": {
+        "method": "fixed_width",
+        "alpha": 0.1,
+        "target_coverage": 0.9,
+        "n_cal": 510,
+        "q_hat_half_width_mm": 4.1761,
+        "full_width_mm": 8.3521,
+        "cal_mae_mm": 1.9078,
+        "cal_median_abs_err_mm": 1.4014
+      },
+      "fixed_width_test": {
+        "method": "fixed_width",
+        "n": 489,
+        "n_covered": 443,
+        "coverage": 0.9059,
+        "coverage_pct": 90.593,
+        "half_width_mm": 4.1761,
+        "mean_width_mm": 8.3521,
+        "median_width_mm": 8.3521,
+        "mae_mm": 1.8984,
+        "median_abs_err_mm": 1.3654,
+        "bias_pred_minus_true_mm": -0.2739,
+        "in_source_works_88_92": true
+      },
+      "disagreement_scaled_calibration": {
+        "method": "disagreement_scaled",
+        "alpha": 0.1,
+        "target_coverage": 0.9,
+        "n_cal": 510,
+        "gamma_mm": 0.8907,
+        "q_hat_scaled": 2.2078,
+        "cal_disagreement_median_mm": 0.8907,
+        "cal_disagreement_mean_mm": 1.2966,
+        "cal_mae_mm": 1.9078
+      },
+      "disagreement_scaled_test": {
+        "method": "disagreement_scaled",
+        "n": 489,
+        "n_covered": 443,
+        "coverage": 0.9059,
+        "coverage_pct": 90.593,
+        "mean_width_mm": 10.1495,
+        "median_width_mm": 8.3519,
+        "min_width_mm": 3.9489,
+        "max_width_mm": 290.586,
+        "mean_disagreement_mm": 1.4079,
+        "median_disagreement_mm": 1.0008,
+        "mae_mm": 1.8984,
+        "median_abs_err_mm": 1.3654,
+        "bias_pred_minus_true_mm": -0.2739,
+        "top_uncertain_10pct": {
+          "n": 49,
+          "fraction": 0.1002,
+          "mean_abs_err_mm": 2.6705,
+          "median_abs_err_mm": 1.3654,
+          "mean_width_mm": 26.7596,
+          "min_disagreement_mm": 2.632,
+          "coverage": 1.0,
+          "coverage_pct": 100.0
+        },
+        "rest_90pct": {
+          "n": 440,
+          "fraction": 0.8998,
+          "mean_abs_err_mm": 1.8125,
+          "median_abs_err_mm": 1.3602,
+          "mean_width_mm": 8.2998,
+          "max_disagreement_mm": 2.6061,
+          "coverage": 0.8955,
+          "coverage_pct": 89.5455
+        },
+        "error_ratio_top10_vs_rest": 1.4734,
+        "in_source_works_88_92": true,
+        "warning_useful_ge_2x": false
+      }
+    },
+    "HC_effb4_raw_external_matched": {
+      "arm": "HC_effb4_raw_external_matched",
+      "split": {
+        "seed": 42,
+        "cal_fraction_patients": 0.5,
+        "n_total_cases": 999,
+        "n_total_patients": 806,
+        "n_cal_cases": 510,
+        "n_cal_patients": 403,
+        "n_test_cases": 489,
+        "n_test_patients": 403,
+        "patient_overlap": 0
+      },
+      "fixed_width_calibration": {
+        "method": "fixed_width",
+        "alpha": 0.1,
+        "target_coverage": 0.9,
+        "n_cal": 510,
+        "q_hat_half_width_mm": 4.1802,
+        "full_width_mm": 8.3604,
+        "cal_mae_mm": 1.9645,
+        "cal_median_abs_err_mm": 1.3537
+      },
+      "fixed_width_test": {
+        "method": "fixed_width",
+        "n": 489,
+        "n_covered": 440,
+        "coverage": 0.8998,
+        "coverage_pct": 89.9796,
+        "half_width_mm": 4.1802,
+        "mean_width_mm": 8.3604,
+        "median_width_mm": 8.3604,
+        "mae_mm": 2.0234,
+        "median_abs_err_mm": 1.474,
+        "bias_pred_minus_true_mm": 0.2997,
+        "in_source_works_88_92": true
+      },
+      "disagreement_scaled_calibration": {
+        "method": "disagreement_scaled",
+        "alpha": 0.1,
+        "target_coverage": 0.9,
+        "n_cal": 510,
+        "gamma_mm": 0.8913,
+        "q_hat_scaled": 2.372,
+        "cal_disagreement_median_mm": 0.8913,
+        "cal_disagreement_mean_mm": 1.2961,
+        "cal_mae_mm": 1.9645
+      },
+      "disagreement_scaled_test": {
+        "method": "disagreement_scaled",
+        "n": 489,
+        "n_covered": 446,
+        "coverage": 0.9121,
+        "coverage_pct": 91.2065,
+        "mean_width_mm": 10.9047,
+        "median_width_mm": 8.9763,
+        "min_width_mm": 4.2361,
+        "max_width_mm": 312.2035,
+        "mean_disagreement_mm": 1.4073,
+        "median_disagreement_mm": 1.0008,
+        "mae_mm": 2.0234,
+        "median_abs_err_mm": 1.474,
+        "bias_pred_minus_true_mm": 0.2997,
+        "top_uncertain_10pct": {
+          "n": 49,
+          "fraction": 0.1002,
+          "mean_abs_err_mm": 3.8873,
+          "median_abs_err_mm": 2.0113,
+          "mean_width_mm": 28.752,
+          "min_disagreement_mm": 2.6296,
+          "coverage": 1.0,
+          "coverage_pct": 100.0
+        },
+        "rest_90pct": {
+          "n": 440,
+          "fraction": 0.8998,
+          "mean_abs_err_mm": 1.8159,
+          "median_abs_err_mm": 1.3854,
+          "mean_width_mm": 8.9172,
+          "max_disagreement_mm": 2.6016,
+          "coverage": 0.9023,
+          "coverage_pct": 90.2273
+        },
+        "error_ratio_top10_vs_rest": 2.1407,
+        "in_source_works_88_92": true,
+        "warning_useful_ge_2x": true
+      }
+    },
+    "HC_nnunet_measfix_reference": {
+      "arm": "HC_nnunet_measfix_alone",
+      "split": {
+        "seed": 42,
+        "cal_fraction_patients": 0.5,
+        "n_total_cases": 999,
+        "n_total_patients": 806,
+        "n_cal_cases": 510,
+        "n_cal_patients": 403,
+        "n_test_cases": 489,
+        "n_test_patients": 403,
+        "patient_overlap": 0
+      },
+      "fixed_width_calibration": {
+        "method": "fixed_width",
+        "alpha": 0.1,
+        "target_coverage": 0.9,
+        "n_cal": 510,
+        "q_hat_half_width_mm": 4.4108,
+        "full_width_mm": 8.8216,
+        "cal_mae_mm": 1.9802,
+        "cal_median_abs_err_mm": 1.5112
+      },
+      "fixed_width_test": {
+        "method": "fixed_width",
+        "n": 489,
+        "n_covered": 444,
+        "coverage": 0.908,
+        "coverage_pct": 90.7975,
+        "half_width_mm": 4.4108,
+        "mean_width_mm": 8.8216,
+        "median_width_mm": 8.8216,
+        "mae_mm": 1.9661,
+        "median_abs_err_mm": 1.5012,
+        "bias_pred_minus_true_mm": -0.1349,
+        "in_source_works_88_92": true
+      },
+      "disagreement_scaled_calibration": {
+        "method": "disagreement_scaled",
+        "alpha": 0.1,
+        "target_coverage": 0.9,
+        "n_cal": 510,
+        "gamma_mm": 0.8907,
+        "q_hat_scaled": 2.2914,
+        "cal_disagreement_median_mm": 0.8907,
+        "cal_disagreement_mean_mm": 1.2966,
+        "cal_mae_mm": 1.9802
+      },
+      "disagreement_scaled_test": {
+        "method": "disagreement_scaled",
+        "n": 489,
+        "n_covered": 449,
+        "coverage": 0.9182,
+        "coverage_pct": 91.82,
+        "mean_width_mm": 10.534,
+        "median_width_mm": 8.6682,
+        "min_width_mm": 4.0985,
+        "max_width_mm": 301.5936,
+        "mean_disagreement_mm": 1.4079,
+        "median_disagreement_mm": 1.0008,
+        "mae_mm": 1.9661,
+        "median_abs_err_mm": 1.5012,
+        "bias_pred_minus_true_mm": -0.1349,
+        "top_uncertain_10pct": {
+          "n": 49,
+          "fraction": 0.1002,
+          "mean_abs_err_mm": 3.0178,
+          "median_abs_err_mm": 2.428,
+          "mean_width_mm": 27.7732,
+          "min_disagreement_mm": 2.632,
+          "coverage": 1.0,
+          "coverage_pct": 100.0
+        },
+        "rest_90pct": {
+          "n": 440,
+          "fraction": 0.8998,
+          "mean_abs_err_mm": 1.849,
+          "median_abs_err_mm": 1.4164,
+          "mean_width_mm": 8.6142,
+          "max_disagreement_mm": 2.6061,
+          "coverage": 0.9091,
+          "coverage_pct": 90.9091
+        },
+        "error_ratio_top10_vs_rest": 1.6321,
+        "in_source_works_88_92": true,
+        "warning_useful_ge_2x": false
+      }
+    },
+    "AC_effb4_4seed_primary": {
+      "arm": "AC_effb4_4seed",
+      "split": {
+        "seed": 42,
+        "cal_fraction_patients": 0.5,
+        "n_total_cases": 642,
+        "n_total_patients": 501,
+        "n_cal_cases": 325,
+        "n_cal_patients": 250,
+        "n_test_cases": 317,
+        "n_test_patients": 251,
+        "patient_overlap": 0
+      },
+      "fixed_width_calibration": {
+        "method": "fixed_width",
+        "alpha": 0.1,
+        "target_coverage": 0.9,
+        "n_cal": 325,
+        "q_hat_half_width_mm": 11.1801,
+        "full_width_mm": 22.3602,
+        "cal_mae_mm": 4.6556,
+        "cal_median_abs_err_mm": 2.5155
+      },
+      "fixed_width_test": {
+        "method": "fixed_width",
+        "n": 317,
+        "n_covered": 290,
+        "coverage": 0.9148,
+        "coverage_pct": 91.4826,
+        "half_width_mm": 11.1801,
+        "mean_width_mm": 22.3602,
+        "median_width_mm": 22.3602,
+        "mae_mm": 4.1436,
+        "median_abs_err_mm": 2.8635,
+        "bias_pred_minus_true_mm": -0.8122,
+        "in_source_works_88_92": true
+      },
+      "disagreement_scaled_calibration": {
+        "method": "disagreement_scaled",
+        "alpha": 0.1,
+        "target_coverage": 0.9,
+        "n_cal": 325,
+        "gamma_mm": 1.0973,
+        "q_hat_scaled": 4.3943,
+        "cal_disagreement_median_mm": 1.0973,
+        "cal_disagreement_mean_mm": 2.0643,
+        "cal_mae_mm": 4.6556
+      },
+      "disagreement_scaled_test": {
+        "method": "disagreement_scaled",
+        "n": 317,
+        "n_covered": 297,
+        "coverage": 0.9369,
+        "coverage_pct": 93.6909,
+        "mean_width_mm": 26.9188,
+        "median_width_mm": 20.2668,
+        "min_width_mm": 9.6497,
+        "max_width_mm": 168.9191,
+        "mean_disagreement_mm": 1.9656,
+        "median_disagreement_mm": 1.2087,
+        "mae_mm": 4.1436,
+        "median_abs_err_mm": 2.8635,
+        "bias_pred_minus_true_mm": -0.8122,
+        "top_uncertain_10pct": {
+          "n": 32,
+          "fraction": 0.1009,
+          "mean_abs_err_mm": 8.5843,
+          "median_abs_err_mm": 6.0385,
+          "mean_width_mm": 76.8235,
+          "min_disagreement_mm": 4.425,
+          "coverage": 1.0,
+          "coverage_pct": 100.0
+        },
+        "rest_90pct": {
+          "n": 285,
+          "fraction": 0.8991,
+          "mean_abs_err_mm": 3.645,
+          "median_abs_err_mm": 2.5014,
+          "mean_width_mm": 21.3155,
+          "max_disagreement_mm": 4.3595,
+          "coverage": 0.9298,
+          "coverage_pct": 92.9825
+        },
+        "error_ratio_top10_vs_rest": 2.3551,
+        "in_source_works_88_92": false,
+        "warning_useful_ge_2x": true
+      }
+    },
+    "FL_mambaout_3seed_primary": {
+      "arm": "FL_mambaout_3seed_vs_hrnet_3seed",
+      "split": {
+        "seed": 42,
+        "cal_fraction_patients": 0.5,
+        "n_total_cases": 864,
+        "n_total_patients": 658,
+        "n_cal_cases": 426,
+        "n_cal_patients": 329,
+        "n_test_cases": 438,
+        "n_test_patients": 329,
+        "patient_overlap": 0
+      },
+      "fixed_width_calibration": {
+        "method": "fixed_width",
+        "alpha": 0.1,
+        "target_coverage": 0.9,
+        "n_cal": 426,
+        "q_hat_half_width_mm": 1.6739,
+        "full_width_mm": 3.3477,
+        "cal_mae_mm": 0.8852,
+        "cal_median_abs_err_mm": 0.4924
+      },
+      "fixed_width_test": {
+        "method": "fixed_width",
+        "n": 438,
+        "n_covered": 388,
+        "coverage": 0.8858,
+        "coverage_pct": 88.5845,
+        "half_width_mm": 1.6739,
+        "mean_width_mm": 3.3477,
+        "median_width_mm": 3.3477,
+        "mae_mm": 0.8796,
+        "median_abs_err_mm": 0.4739,
+        "bias_pred_minus_true_mm": 0.0975,
+        "in_source_works_88_92": true
+      },
+      "disagreement_scaled_calibration": {
+        "method": "disagreement_scaled",
+        "alpha": 0.1,
+        "target_coverage": 0.9,
+        "n_cal": 426,
+        "gamma_mm": 0.1794,
+        "q_hat_scaled": 3.9956,
+        "cal_disagreement_median_mm": 0.1794,
+        "cal_disagreement_mean_mm": 0.4051,
+        "cal_mae_mm": 0.8852
+      },
+      "disagreement_scaled_test": {
+        "method": "disagreement_scaled",
+        "n": 438,
+        "n_covered": 400,
+        "coverage": 0.9132,
+        "coverage_pct": 91.3242,
+        "mean_width_mm": 5.9261,
+        "median_width_mm": 3.1074,
+        "min_width_mm": 1.4347,
+        "max_width_mm": 242.483,
+        "mean_disagreement_mm": 0.5622,
+        "median_disagreement_mm": 0.2095,
+        "mae_mm": 0.8796,
+        "median_abs_err_mm": 0.4739,
+        "bias_pred_minus_true_mm": 0.0975,
+        "top_uncertain_10pct": {
+          "n": 44,
+          "fraction": 0.1005,
+          "mean_abs_err_mm": 2.8107,
+          "median_abs_err_mm": 1.6378,
+          "mean_width_mm": 30.2942,
+          "min_disagreement_mm": 0.7288,
+          "coverage": 0.9545,
+          "coverage_pct": 95.4545
+        },
+        "rest_90pct": {
+          "n": 394,
+          "fraction": 0.8995,
+          "mean_abs_err_mm": 0.6639,
+          "median_abs_err_mm": 0.4517,
+          "mean_width_mm": 3.2048,
+          "max_disagreement_mm": 0.696,
+          "coverage": 0.9086,
+          "coverage_pct": 90.8629
+        },
+        "error_ratio_top10_vs_rest": 4.2336,
+        "in_source_works_88_92": true,
+        "warning_useful_ge_2x": true
+      }
+    },
+    "FL_mambaout_vs_effb4_sensitivity": {
+      "arm": "FL_mambaout_3seed_vs_effb4_3seed_sensitivity",
+      "split": {
+        "seed": 42,
+        "cal_fraction_patients": 0.5,
+        "n_total_cases": 864,
+        "n_total_patients": 658,
+        "n_cal_cases": 426,
+        "n_cal_patients": 329,
+        "n_test_cases": 438,
+        "n_test_patients": 329,
+        "patient_overlap": 0
+      },
+      "fixed_width_calibration": {
+        "method": "fixed_width",
+        "alpha": 0.1,
+        "target_coverage": 0.9,
+        "n_cal": 426,
+        "q_hat_half_width_mm": 1.6739,
+        "full_width_mm": 3.3477,
+        "cal_mae_mm": 0.8852,
+        "cal_median_abs_err_mm": 0.4924
+      },
+      "fixed_width_test": {
+        "method": "fixed_width",
+        "n": 438,
+        "n_covered": 388,
+        "coverage": 0.8858,
+        "coverage_pct": 88.5845,
+        "half_width_mm": 1.6739,
+        "mean_width_mm": 3.3477,
+        "median_width_mm": 3.3477,
+        "mae_mm": 0.8796,
+        "median_abs_err_mm": 0.4739,
+        "bias_pred_minus_true_mm": 0.0975,
+        "in_source_works_88_92": true
+      },
+      "disagreement_scaled_calibration": {
+        "method": "disagreement_scaled",
+        "alpha": 0.1,
+        "target_coverage": 0.9,
+        "n_cal": 426,
+        "gamma_mm": 0.1858,
+        "q_hat_scaled": 4.1716,
+        "cal_disagreement_median_mm": 0.1858,
+        "cal_disagreement_mean_mm": 0.3605,
+        "cal_mae_mm": 0.8852
+      },
+      "disagreement_scaled_test": {
+        "method": "disagreement_scaled",
+        "n": 438,
+        "n_covered": 408,
+        "coverage": 0.9315,
+        "coverage_pct": 93.1507,
+        "mean_width_mm": 6.456,
+        "median_width_mm": 3.526,
+        "min_width_mm": 1.5745,
+        "max_width_mm": 192.4723,
+        "mean_disagreement_mm": 0.588,
+        "median_disagreement_mm": 0.2368,
+        "mae_mm": 0.8796,
+        "median_abs_err_mm": 0.4739,
+        "bias_pred_minus_true_mm": 0.0975,
+        "top_uncertain_10pct": {
+          "n": 44,
+          "fraction": 0.1005,
+          "mean_abs_err_mm": 2.43,
+          "median_abs_err_mm": 1.497,
+          "mean_width_mm": 30.3277,
+          "min_disagreement_mm": 0.9722,
+          "coverage": 0.9773,
+          "coverage_pct": 97.7273
+        },
+        "rest_90pct": {
+          "n": 394,
+          "fraction": 0.8995,
+          "mean_abs_err_mm": 0.7064,
+          "median_abs_err_mm": 0.4599,
+          "mean_width_mm": 3.7902,
+          "max_disagreement_mm": 0.9722,
+          "coverage": 0.9264,
+          "coverage_pct": 92.6396
+        },
+        "error_ratio_top10_vs_rest": 3.4398,
+        "in_source_works_88_92": false,
+        "warning_useful_ge_2x": true
+      }
+    }
+  },
+  "stage4_external_hc": {
+    "external_hadlock_effb4_raw_fixed_width": {
+      "source_file": "C:\\fetal-github-clone\\work\\docs\\results\\hadlock_demo\\head_predictions.csv",
+      "frozen_calibration_model": {
+        "method": "fixed_width",
+        "alpha": 0.1,
+        "target_coverage": 0.9,
+        "n_cal": 510,
+        "q_hat_half_width_mm": 4.1802,
+        "full_width_mm": 8.3604,
+        "cal_mae_mm": 1.9645,
+        "cal_median_abs_err_mm": 1.3537
+      },
+      "predictor_match": "HC EffNet-B4 (raw, grayscale, TTA, no measfix) calibrated on HC18 OOF vs official csv_hc; frozen and applied without retuning. Note: HC18 OOF uses 1-fold held-out model whereas external uses 5-fold ensemble average; no nnU-Net predictions exist for these 1,761 cases so disagreement-scaled intervals are not applicable.",
+      "cohorts": {
+        "FP_all": {
+          "method": "fixed_width",
+          "n": 1635,
+          "n_covered": 417,
+          "coverage": 0.255,
+          "coverage_pct": 25.5046,
+          "half_width_mm": 4.1802,
+          "mean_width_mm": 8.3604,
+          "median_width_mm": 8.3604,
+          "mae_mm": 6.9914,
+          "median_abs_err_mm": 5.7698,
+          "bias_pred_minus_true_mm": 6.9279,
+          "n_patients": 908,
+          "verdict": "intervals fail under source shift",
+          "fails_under_source_shift_lt_80pct": true
+        },
+        "UCL_all": {
+          "method": "fixed_width",
+          "n": 126,
+          "n_covered": 85,
+          "coverage": 0.6746,
+          "coverage_pct": 67.4603,
+          "half_width_mm": 4.1802,
+          "mean_width_mm": 8.3604,
+          "median_width_mm": 8.3604,
+          "mae_mm": 3.5883,
+          "median_abs_err_mm": 2.8478,
+          "bias_pred_minus_true_mm": 1.6624,
+          "n_patients": 31,
+          "verdict": "intervals fail under source shift",
+          "fails_under_source_shift_lt_80pct": true
+        },
+        "FP_test_split": {
+          "method": "fixed_width",
+          "n": 880,
+          "n_covered": 162,
+          "coverage": 0.1841,
+          "coverage_pct": 18.4091,
+          "half_width_mm": 4.1802,
+          "mean_width_mm": 8.3604,
+          "median_width_mm": 8.3604,
+          "mae_mm": 7.255,
+          "median_abs_err_mm": 6.2282,
+          "bias_pred_minus_true_mm": 7.2404,
+          "n_patients": 460,
+          "verdict": "intervals fail under source shift",
+          "fails_under_source_shift_lt_80pct": true
+        },
+        "UCL_test_split": {
+          "method": "fixed_width",
+          "n": 35,
+          "n_covered": 23,
+          "coverage": 0.6571,
+          "coverage_pct": 65.7143,
+          "half_width_mm": 4.1802,
+          "mean_width_mm": 8.3604,
+          "median_width_mm": 8.3604,
+          "mae_mm": 3.6641,
+          "median_abs_err_mm": 2.9822,
+          "bias_pred_minus_true_mm": 1.3165,
+          "n_patients": 5,
+          "verdict": "intervals fail under source shift",
+          "fails_under_source_shift_lt_80pct": true
+        }
+      }
+    },
+    "inspected_22_cases_examples_not_proof": {
+      "note": "Shown separately as examples, NOT as proof. All 22 cases retained (0 removed). No retuning on external data.",
+      "source_files": [
+        "C:\\fetal-github-clone\\work\\docs\\results\\hc22_error_audit\\hc22_error_audit.json",
+        "C:\\fetal-github-clone\\work\\docs\\results\\hc22_error_audit\\hc_infer_grayscale_fix.json"
+      ],
+      "frozen_cal_disagreement_p90_mm": 2.6095,
+      "pre_fix_w1": {
+        "label": "Pre-fix W1 (original RGB EffB4 bug on 5 UCL cases)",
+        "FP_17": {
+          "fixed_width": {
+            "method": "fixed_width",
+            "n": 17,
+            "n_covered": 5,
+            "coverage": 0.2941,
+            "coverage_pct": 29.4118,
+            "half_width_mm": 4.1761,
+            "mean_width_mm": 8.3521,
+            "median_width_mm": 8.3521,
+            "mae_mm": 6.1769,
+            "median_abs_err_mm": 4.7243,
+            "bias_pred_minus_true_mm": 5.8212,
+            "verdict": "intervals fail under source shift"
+          },
+          "disagreement_scaled": {
+            "method": "disagreement_scaled",
+            "n": 17,
+            "n_covered": 10,
+            "coverage": 0.5882,
+            "coverage_pct": 58.8235,
+            "mean_width_mm": 18.3224,
+            "median_width_mm": 15.5713,
+            "min_width_mm": 6.568,
+            "max_width_mm": 40.2422,
+            "mean_disagreement_mm": 3.2589,
+            "median_disagreement_mm": 2.6358,
+            "mae_mm": 6.1769,
+            "median_abs_err_mm": 4.7243,
+            "bias_pred_minus_true_mm": 5.8212,
+            "top_uncertain_10pct": {
+              "n": 2,
+              "fraction": 0.1176,
+              "mean_abs_err_mm": 5.5498,
+              "median_abs_err_mm": 5.5498,
+              "mean_width_mm": 37.9269,
+              "min_disagreement_mm": 7.1744,
+              "coverage": 1.0,
+              "coverage_pct": 100.0
+            },
+            "rest_90pct": {
+              "n": 15,
+              "fraction": 0.8824,
+              "mean_abs_err_mm": 6.2605,
+              "median_abs_err_mm": 4.7243,
+              "mean_width_mm": 15.7084,
+              "max_disagreement_mm": 6.1734,
+              "coverage": 0.5333,
+              "coverage_pct": 53.3333
+            },
+            "error_ratio_top10_vs_rest": 0.8865,
+            "verdict": "intervals fail under source shift",
+            "n_flagged_above_cal_p90_disagreement": 9
+          }
+        },
+        "UCL_5": {
+          "fixed_width": {
+            "method": "fixed_width",
+            "n": 5,
+            "n_covered": 1,
+            "coverage": 0.2,
+            "coverage_pct": 20.0,
+            "half_width_mm": 4.1761,
+            "mean_width_mm": 8.3521,
+            "median_width_mm": 8.3521,
+            "mae_mm": 13.0477,
+            "median_abs_err_mm": 7.3559,
+            "bias_pred_minus_true_mm": -11.4788,
+            "verdict": "intervals fail under source shift"
+          },
+          "disagreement_scaled": {
+            "method": "disagreement_scaled",
+            "n": 5,
+            "n_covered": 4,
+            "coverage": 0.8,
+            "coverage_pct": 80.0,
+            "mean_width_mm": 113.2105,
+            "median_width_mm": 61.6946,
+            "min_width_mm": 17.7521,
+            "max_width_mm": 346.0027,
+            "mean_disagreement_mm": 24.7485,
+            "median_disagreement_mm": 13.0815,
+            "mae_mm": 13.0477,
+            "median_abs_err_mm": 7.3559,
+            "bias_pred_minus_true_mm": -11.4788,
+            "top_uncertain_10pct": {
+              "n": 1,
+              "fraction": 0.2,
+              "mean_abs_err_mm": 39.8769,
+              "median_abs_err_mm": 39.8769,
+              "mean_width_mm": 346.0027,
+              "min_disagreement_mm": 77.4697,
+              "coverage": 1.0,
+              "coverage_pct": 100.0
+            },
+            "rest_90pct": {
+              "n": 4,
+              "fraction": 0.8,
+              "mean_abs_err_mm": 6.3404,
+              "median_abs_err_mm": 6.252,
+              "mean_width_mm": 55.0124,
+              "max_disagreement_mm": 18.0361,
+              "coverage": 0.75,
+              "coverage_pct": 75.0
+            },
+            "error_ratio_top10_vs_rest": 6.2893,
+            "verdict": "coverage >= 80% (outside 88-92% target band)",
+            "n_flagged_above_cal_p90_disagreement": 5
+          }
+        },
+        "ALL_22": {
+          "fixed_width": {
+            "method": "fixed_width",
+            "n": 22,
+            "n_covered": 6,
+            "coverage": 0.2727,
+            "coverage_pct": 27.2727,
+            "half_width_mm": 4.1761,
+            "mean_width_mm": 8.3521,
+            "median_width_mm": 8.3521,
+            "mae_mm": 7.7384,
+            "median_abs_err_mm": 4.9744,
+            "bias_pred_minus_true_mm": 1.8894,
+            "verdict": "intervals fail under source shift"
+          },
+          "disagreement_scaled": {
+            "method": "disagreement_scaled",
+            "n": 22,
+            "n_covered": 14,
+            "coverage": 0.6364,
+            "coverage_pct": 63.6364,
+            "mean_width_mm": 39.8879,
+            "median_width_mm": 20.5942,
+            "min_width_mm": 6.568,
+            "max_width_mm": 346.0027,
+            "mean_disagreement_mm": 8.1429,
+            "median_disagreement_mm": 3.7733,
+            "mae_mm": 7.7384,
+            "median_abs_err_mm": 4.9744,
+            "bias_pred_minus_true_mm": 1.8894,
+            "top_uncertain_10pct": {
+              "n": 3,
+              "fraction": 0.1364,
+              "mean_abs_err_mm": 17.4603,
+              "median_abs_err_mm": 7.3559,
+              "mean_width_mm": 163.7564,
+              "min_disagreement_mm": 13.0815,
+              "coverage": 1.0,
+              "coverage_pct": 100.0
+            },
+            "rest_90pct": {
+              "n": 19,
+              "fraction": 0.8636,
+              "mean_abs_err_mm": 6.2034,
+              "median_abs_err_mm": 4.7243,
+              "mean_width_mm": 20.3297,
+              "max_disagreement_mm": 12.0254,
+              "coverage": 0.5789,
+              "coverage_pct": 57.8947
+            },
+            "error_ratio_top10_vs_rest": 2.8146,
+            "verdict": "intervals fail under source shift",
+            "n_flagged_above_cal_p90_disagreement": 14
+          }
+        }
+      },
+      "post_fix_grayscale": {
+        "label": "Post-fix, found using these 22 cases (grayscale EffB4 fix in PR #150)",
+        "FP_17": {
+          "fixed_width": {
+            "method": "fixed_width",
+            "n": 17,
+            "n_covered": 5,
+            "coverage": 0.2941,
+            "coverage_pct": 29.4118,
+            "half_width_mm": 4.1761,
+            "mean_width_mm": 8.3521,
+            "median_width_mm": 8.3521,
+            "mae_mm": 6.1769,
+            "median_abs_err_mm": 4.7243,
+            "bias_pred_minus_true_mm": 5.8212,
+            "verdict": "intervals fail under source shift"
+          },
+          "disagreement_scaled": {
+            "method": "disagreement_scaled",
+            "n": 17,
+            "n_covered": 10,
+            "coverage": 0.5882,
+            "coverage_pct": 58.8235,
+            "mean_width_mm": 18.3224,
+            "median_width_mm": 15.5713,
+            "min_width_mm": 6.568,
+            "max_width_mm": 40.2422,
+            "mean_disagreement_mm": 3.2589,
+            "median_disagreement_mm": 2.6358,
+            "mae_mm": 6.1769,
+            "median_abs_err_mm": 4.7243,
+            "bias_pred_minus_true_mm": 5.8212,
+            "top_uncertain_10pct": {
+              "n": 2,
+              "fraction": 0.1176,
+              "mean_abs_err_mm": 5.5498,
+              "median_abs_err_mm": 5.5498,
+              "mean_width_mm": 37.9269,
+              "min_disagreement_mm": 7.1744,
+              "coverage": 1.0,
+              "coverage_pct": 100.0
+            },
+            "rest_90pct": {
+              "n": 15,
+              "fraction": 0.8824,
+              "mean_abs_err_mm": 6.2605,
+              "median_abs_err_mm": 4.7243,
+              "mean_width_mm": 15.7084,
+              "max_disagreement_mm": 6.1734,
+              "coverage": 0.5333,
+              "coverage_pct": 53.3333
+            },
+            "error_ratio_top10_vs_rest": 0.8865,
+            "verdict": "intervals fail under source shift",
+            "n_flagged_above_cal_p90_disagreement": 9
+          }
+        },
+        "UCL_5": {
+          "fixed_width": {
+            "method": "fixed_width",
+            "n": 5,
+            "n_covered": 3,
+            "coverage": 0.6,
+            "coverage_pct": 60.0,
+            "half_width_mm": 4.1761,
+            "mean_width_mm": 8.3521,
+            "median_width_mm": 8.3521,
+            "mae_mm": 4.4515,
+            "median_abs_err_mm": 2.8643,
+            "bias_pred_minus_true_mm": 1.1505,
+            "verdict": "intervals fail under source shift"
+          },
+          "disagreement_scaled": {
+            "method": "disagreement_scaled",
+            "n": 5,
+            "n_covered": 3,
+            "coverage": 0.6,
+            "coverage_pct": 60.0,
+            "mean_width_mm": 9.7744,
+            "median_width_mm": 10.4744,
+            "min_width_mm": 4.4419,
+            "max_width_mm": 14.4365,
+            "mean_disagreement_mm": 1.323,
+            "median_disagreement_mm": 1.4815,
+            "mae_mm": 4.4515,
+            "median_abs_err_mm": 2.8643,
+            "bias_pred_minus_true_mm": 1.1505,
+            "top_uncertain_10pct": {
+              "n": 1,
+              "fraction": 0.2,
+              "mean_abs_err_mm": 2.8643,
+              "median_abs_err_mm": 2.8643,
+              "mean_width_mm": 14.4365,
+              "min_disagreement_mm": 2.3788,
+              "coverage": 1.0,
+              "coverage_pct": 100.0
+            },
+            "rest_90pct": {
+              "n": 4,
+              "fraction": 0.8,
+              "mean_abs_err_mm": 4.8483,
+              "median_abs_err_mm": 4.1262,
+              "mean_width_mm": 8.6089,
+              "max_disagreement_mm": 2.0851,
+              "coverage": 0.5,
+              "coverage_pct": 50.0
+            },
+            "error_ratio_top10_vs_rest": 0.5908,
+            "verdict": "intervals fail under source shift",
+            "n_flagged_above_cal_p90_disagreement": 0
+          }
+        },
+        "ALL_22": {
+          "fixed_width": {
+            "method": "fixed_width",
+            "n": 22,
+            "n_covered": 8,
+            "coverage": 0.3636,
+            "coverage_pct": 36.3636,
+            "half_width_mm": 4.1761,
+            "mean_width_mm": 8.3521,
+            "median_width_mm": 8.3521,
+            "mae_mm": 5.7847,
+            "median_abs_err_mm": 4.5666,
+            "bias_pred_minus_true_mm": 4.7597,
+            "verdict": "intervals fail under source shift"
+          },
+          "disagreement_scaled": {
+            "method": "disagreement_scaled",
+            "n": 22,
+            "n_covered": 13,
+            "coverage": 0.5909,
+            "coverage_pct": 59.0909,
+            "mean_width_mm": 16.3796,
+            "median_width_mm": 12.8698,
+            "min_width_mm": 4.4419,
+            "max_width_mm": 40.2422,
+            "mean_disagreement_mm": 2.8189,
+            "median_disagreement_mm": 2.024,
+            "mae_mm": 5.7847,
+            "median_abs_err_mm": 4.5666,
+            "bias_pred_minus_true_mm": 4.7597,
+            "top_uncertain_10pct": {
+              "n": 3,
+              "fraction": 0.1364,
+              "mean_abs_err_mm": 5.4102,
+              "median_abs_err_mm": 5.1309,
+              "mean_width_mm": 35.6818,
+              "min_disagreement_mm": 6.1734,
+              "coverage": 1.0,
+              "coverage_pct": 100.0
+            },
+            "rest_90pct": {
+              "n": 19,
+              "fraction": 0.8636,
+              "mean_abs_err_mm": 5.8439,
+              "median_abs_err_mm": 4.4089,
+              "mean_width_mm": 13.3319,
+              "max_disagreement_mm": 5.3592,
+              "coverage": 0.5263,
+              "coverage_pct": 52.6316
+            },
+            "error_ratio_top10_vs_rest": 0.9258,
+            "verdict": "intervals fail under source shift",
+            "n_flagged_above_cal_p90_disagreement": 9
+          }
+        }
+      }
+    }
+  }
+}
