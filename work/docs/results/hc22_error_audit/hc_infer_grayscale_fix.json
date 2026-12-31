@@ -1,0 +1,347 @@
+{
+  "label": "post-fix, found using these 22 cases",
+  "decision": {
+    "keep_fix": true,
+    "reason": "Inference now matches EffB4 grayscale training loader (HC18_train 999/999 mode L -> RGB with R==G==B); pre-set rule keeps fix regardless of 22-case score.",
+    "cases_removed": 0,
+    "offsets_or_thresholds_tuned": false,
+    "hc18_official_resubmission": false
+  },
+  "stage1_training_loader": {
+    "train_dataset_file": "work/src/fetal/data/hc18_dataset.py:78",
+    "train_loader_code": "Image.open(img_path).convert(\"RGB\")",
+    "hc18_train_modes": {
+      "n_images": 999,
+      "modes": {
+        "L": 999
+      }
+    },
+    "fix_file": "work/src/fetal/pipeline/hc_infer.py:123",
+    "fix_before": "img_rgb = img.convert(\"RGB\")",
+    "fix_after": "img_rgb = img.convert(\"L\").convert(\"RGB\")",
+    "test_file": "work/tests/test_hc_infer.py"
+  },
+  "stage2_exposure_audit": {
+    "hc18_official_submissions_affected": 0,
+    "hc18_official_evidence": [
+      "None of the HC18 official submission scripts (12_hc18_test_inference.py, 52/66/71/77/80 nnU-Net & blend scripts, make_colab_nnunet_1000ep_kit.py) call hc_infer.py.",
+      "All 335/335 HC18 test PNGs are mode L (grayscale), where convert(\"RGB\") and convert(\"L\").convert(\"RGB\") are byte-for-byte identical.",
+      "All 999/999 HC18 train PNGs are mode L (OOF reports unaffected).",
+      "24_hadlock_demo_step1.py:312 (head external validation on FP+UCL, UCL All MAE 3.5883 mm / UCL Test MAE 3.6641 mm) already calls Image.open(img_path).convert(\"L\") before predict_native_prob.",
+      "generate_demo_examples.py uses 3 FP PNGs (all 1,637/1,637 FP head images are mode L).",
+      "run_gradcam_audit.py uses HC18 test PNGs (all 335/335 mode L)."
+    ],
+    "image_modes": {
+      "HC18_train": {
+        "n_images": 999,
+        "modes": {
+          "L": 999
+        }
+      },
+      "HC18_test": {
+        "n_images": 335,
+        "modes": {
+          "L": 335
+        }
+      },
+      "FP_head": {
+        "n_images": 1637,
+        "modes": {
+          "L": 1637
+        }
+      },
+      "UCL_head": {
+        "n_images": 159,
+        "modes": {
+          "RGB": 149,
+          "RGBA": 10
+        }
+      }
+    },
+    "reported_numbers_affected": [
+      "work/docs/results/heldout_validation/summary.json (triplet22:HC, triplet22:BPD, triplets EFW/percentiles on 5 UCL RGB cases out of 22)",
+      "work/docs/results/heldout_validation/per_case_measures.csv and per_case_efw.csv (5 UCL RGB cases)",
+      "work/docs/results/heldout_validation/demo_parity.json (4 of 10 parity cases are UCL RGB; parity held because both paths called hc_infer.py)",
+      "work/docs/HELDOUT_VALIDATION.md and work/docs/HC22_ERROR_AUDIT.md (audited the affected 7.7385 mm W1 result)",
+      "work/docs/report/REPORT_NUMBERS.json (w1_hc_mae, w1_hc_bias, w1_efw_abs_pct_error_mean, w1_efw_bias_pct \u2014 NOT edited per no-edits-to-supervisor-report rule)"
+    ]
+  },
+  "stage3_blend_before_after_22_cases": {
+    "label": "post-fix, found using these 22 cases",
+    "sources": {
+      "nnunet_and_gpu_effb4": "C:\\fetal-data\\heldout_validation\\hc22_audit\\kaggle_gpu_out\\hc22_ellipses_and_contours.json",
+      "cpu_effb4_diag": "C:\\fetal-data\\heldout_validation\\hc22_audit\\effb4_diag.json",
+      "w1_raw_cache_gpu": "C:\\fetal-data\\heldout_validation\\kaggle_gpu_out\\w1_outputs\\raw_cache_gpu.csv",
+      "w1_parity_max_abs_diff_mm": 4.8e-05
+    },
+    "gpu_nnunet_plus_gpu_effb4_w1_exact": {
+      "UCL": {
+        "before_rgb": {
+          "n": 5,
+          "mae_mm": 13.0477,
+          "median_abs_mm": 7.3559,
+          "signed_bias_mm": -11.4788,
+          "signed_median_mm": -7.3559
+        },
+        "after_grayscale_post_fix": {
+          "n": 5,
+          "mae_mm": 4.4515,
+          "median_abs_mm": 2.8643,
+          "signed_bias_mm": 1.1505,
+          "signed_median_mm": 1.4644
+        }
+      },
+      "FP": {
+        "before_rgb": {
+          "n": 17,
+          "mae_mm": 6.1769,
+          "median_abs_mm": 4.7243,
+          "signed_bias_mm": 5.8212,
+          "signed_median_mm": 4.7243
+        },
+        "after_grayscale_post_fix": {
+          "n": 17,
+          "mae_mm": 6.1769,
+          "median_abs_mm": 4.7243,
+          "signed_bias_mm": 5.8212,
+          "signed_median_mm": 4.7243
+        }
+      },
+      "ALL22": {
+        "before_rgb": {
+          "n": 22,
+          "mae_mm": 7.7385,
+          "median_abs_mm": 4.9745,
+          "signed_bias_mm": 1.8894,
+          "signed_median_mm": 4.203
+        },
+        "after_grayscale_post_fix": {
+          "n": 22,
+          "mae_mm": 5.7848,
+          "median_abs_mm": 4.5666,
+          "signed_bias_mm": 4.7597,
+          "signed_median_mm": 4.3172
+        }
+      }
+    },
+    "gpu_nnunet_plus_cpu_effb4_diag": {
+      "UCL": {
+        "before_rgb": {
+          "n": 5,
+          "mae_mm": 13.1108,
+          "median_abs_mm": 7.5719,
+          "signed_bias_mm": -11.5444,
+          "signed_median_mm": -7.5719
+        },
+        "after_grayscale_post_fix": {
+          "n": 5,
+          "mae_mm": 4.4542,
+          "median_abs_mm": 2.8025,
+          "signed_bias_mm": 1.1039,
+          "signed_median_mm": 1.4536
+        }
+      },
+      "FP": {
+        "before_rgb": {
+          "n": 17,
+          "mae_mm": 6.117,
+          "median_abs_mm": 4.6906,
+          "signed_bias_mm": 5.7474,
+          "signed_median_mm": 4.6906
+        },
+        "after_grayscale_post_fix": {
+          "n": 17,
+          "mae_mm": 6.117,
+          "median_abs_mm": 4.6906,
+          "signed_bias_mm": 5.7474,
+          "signed_median_mm": 4.6906
+        }
+      },
+      "ALL22": {
+        "before_rgb": {
+          "n": 22,
+          "mae_mm": 7.7065,
+          "median_abs_mm": 4.8921,
+          "signed_bias_mm": 1.8174,
+          "signed_median_mm": 4.1879
+        },
+        "after_grayscale_post_fix": {
+          "n": 22,
+          "mae_mm": 5.7391,
+          "median_abs_mm": 4.5382,
+          "signed_bias_mm": 4.692,
+          "signed_median_mm": 4.2957
+        }
+      }
+    },
+    "per_case_ucl": [
+      {
+        "image_name": "004_HC.jpeg",
+        "pid": "UCL_4",
+        "case_id": "a8e8bda582fd",
+        "source": "UCL",
+        "mode": "RGB",
+        "truth_hc_mm": 187.1003,
+        "nnunet_hc_mm": 188.5071,
+        "gpu_before_hc_mm": 181.9522,
+        "gpu_after_hc_mm": 188.5647,
+        "diag_before_hc_mm": 181.9581,
+        "diag_after_hc_mm": 188.554,
+        "gpu_before_err_mm": -5.1482,
+        "gpu_after_err_mm": 1.4644,
+        "diag_before_err_mm": -5.1423,
+        "diag_after_err_mm": 1.4536,
+        "w1_angle_error_deg": 45.0
+      },
+      {
+        "image_name": "005_10HC.jpeg",
+        "pid": "UCL_5",
+        "case_id": "b06d66d0fd05",
+        "source": "UCL",
+        "mode": "RGB",
+        "truth_hc_mm": 266.3838,
+        "nnunet_hc_mm": 259.0218,
+        "gpu_before_hc_mm": 257.4485,
+        "gpu_after_hc_mm": 259.7614,
+        "diag_before_hc_mm": 257.4203,
+        "diag_after_hc_mm": 259.7083,
+        "gpu_before_err_mm": -8.9353,
+        "gpu_after_err_mm": -6.6224,
+        "diag_before_err_mm": -8.9635,
+        "diag_after_err_mm": -6.6755,
+        "w1_angle_error_deg": 45.0
+      },
+      {
+        "image_name": "006_2HC.jpeg",
+        "pid": "UCL_6",
+        "case_id": "62c15fe16d3a",
+        "source": "UCL",
+        "mode": "RGB",
+        "truth_hc_mm": 225.1893,
+        "nnunet_hc_mm": 224.6019,
+        "gpu_before_hc_mm": 185.3124,
+        "gpu_after_hc_mm": 223.5593,
+        "diag_before_hc_mm": 185.229,
+        "diag_after_hc_mm": 223.4892,
+        "gpu_before_err_mm": -39.8769,
+        "gpu_after_err_mm": -1.63,
+        "diag_before_err_mm": -39.9603,
+        "diag_after_err_mm": -1.7001,
+        "w1_angle_error_deg": -45.0
+      },
+      {
+        "image_name": "007_10HC.jpeg",
+        "pid": "UCL_7",
+        "case_id": "f91c4a9f0b81",
+        "source": "UCL",
+        "mode": "RGB",
+        "truth_hc_mm": 297.4565,
+        "nnunet_hc_mm": 307.4099,
+        "gpu_before_hc_mm": 301.3789,
+        "gpu_after_hc_mm": 307.1328,
+        "diag_before_hc_mm": 301.3727,
+        "diag_after_hc_mm": 307.0957,
+        "gpu_before_err_mm": 3.9224,
+        "gpu_after_err_mm": 9.6762,
+        "diag_before_err_mm": 3.9162,
+        "diag_after_err_mm": 9.6392,
+        "w1_angle_error_deg": 45.0
+      },
+      {
+        "image_name": "009_2HC.jpeg",
+        "pid": "UCL_9",
+        "case_id": "c69e4215d524",
+        "source": "UCL",
+        "mode": "RGB",
+        "truth_hc_mm": 191.9705,
+        "nnunet_hc_mm": 193.646,
+        "gpu_before_hc_mm": 184.6146,
+        "gpu_after_hc_mm": 194.8348,
+        "diag_before_hc_mm": 184.3986,
+        "diag_after_hc_mm": 194.773,
+        "gpu_before_err_mm": -7.3559,
+        "gpu_after_err_mm": 2.8643,
+        "diag_before_err_mm": -7.5719,
+        "diag_after_err_mm": 2.8025,
+        "w1_angle_error_deg": -45.0
+      }
+    ]
+  },
+  "stage4_angle_rad_mismatch": {
+    "affected_lines": [
+      "work/src/fetal/pipeline/hc_infer.py:233",
+      "work/src/fetal/pipeline/hc_infer.py:277"
+    ],
+    "fixed": true,
+    "proven_by_test": "work/tests/test_hc_infer.py (13/13 angle tests failed before fix, 13/13 passed after fix)",
+    "w1_raw_cache_22_cases_angle_abs_error_deg": {
+      "min": 45.0,
+      "max": 45.0,
+      "n_cases_off_by_45_deg": 22
+    },
+    "what_it_affects": [
+      "_ellipse_from_mask_measfix()[\"angle_rad\"] (was 90 deg off and unwrapped [0, 2pi) instead of [-pi/2, pi/2))",
+      "predict_hc_blend()[\"angle_rad\"] (averaged two angles 90 deg out of phase -> shifted +/-45 deg on all 22 W1 cases in raw_cache_gpu.csv, or cancelled to arbitrary angle when models agreed)",
+      "Any future ellipse drawing or axis-endpoint computation consuming predict_hc_blend()[\"angle_rad\"]"
+    ],
+    "what_it_does_NOT_affect": [
+      "hc_mm, bpd_mm, semi_axes_a_mm, semi_axes_b_mm, nnunet_hc_mm, effb4_hc_mm (0.0000 mm change)",
+      "All HC18 official submissions (built via fit_submission_ellipse / nnU-Net scripts with corrected angle - pi/2, verified <= 0.5 rad diff in 80_process_nnunet_f01234_test.py)",
+      "All W1 reported metrics in summary.json / HELDOUT_VALIDATION.md (never read angle_rad)",
+      "All 22 Stage 3 overlay PNGs and Stage 4 NME in HC22_ERROR_AUDIT.md (used major_angle_rad directly)",
+      "run_pipeline.py and demo/app.py (only read hc_mm and bpd_mm)"
+    ]
+  },
+  "stage5_ucl_burned_in_cues_visible_to_model": {
+    "model_sees_full_unmasked_frame": true,
+    "inpainting_or_cropping_in_hc_infer": false,
+    "summary": {
+      "n_ucl_cases": 5,
+      "n_with_burned_in_calipers": 5,
+      "n_with_burned_in_hc_text": 4,
+      "n_with_other_biometry_text_only": 1
+    },
+    "cases": [
+      {
+        "image_name": "004_HC.jpeg",
+        "burned_in_calipers": true,
+        "caliper_details": "Yellow dotted BPD, OFD, and Vp lines + crosses + labels on head",
+        "burned_in_hc_text": true,
+        "text_details": "Bottom-right yellow box: BPD 53.0mm, OFD 6.59cm, HC* 18.76cm, CI 80%, Vp 7.2mm",
+        "visible_to_model": true
+      },
+      {
+        "image_name": "005_10HC.jpeg",
+        "burned_in_calipers": true,
+        "caliper_details": "Yellow dotted OFD line + crosses + OFD label across head (no BPD caliper)",
+        "burned_in_hc_text": false,
+        "text_details": "Bottom-right yellow box: B OFD 92.6mm, B GA 27w3d 32.7% (no HC text)",
+        "visible_to_model": true
+      },
+      {
+        "image_name": "006_2HC.jpeg",
+        "burned_in_calipers": true,
+        "caliper_details": "Yellow dotted BPD and OFD lines + crosses + labels across head",
+        "burned_in_hc_text": true,
+        "text_details": "Large bottom-right yellow box overlapping lower-right skull margin: BPD 62.1mm, EFW 723g, HC* 22.55cm, OFD 80.4mm, HC* 22.50cm, CI 77%",
+        "visible_to_model": true
+      },
+      {
+        "image_name": "007_10HC.jpeg",
+        "burned_in_calipers": true,
+        "caliper_details": "Yellow dotted BPD and OFD lines + crosses + labels across head",
+        "burned_in_hc_text": true,
+        "text_details": "Bottom-right yellow box: BPD 82.56mm, OFD 105.4mm, HC* 29.64cm, CI 78%",
+        "visible_to_model": true
+      },
+      {
+        "image_name": "009_2HC.jpeg",
+        "burned_in_calipers": true,
+        "caliper_details": "Yellow dotted BPD and OFD lines + crosses + labels across head",
+        "burned_in_hc_text": true,
+        "text_details": "Bottom-right yellow box: BPD 54.7mm, OFD 67.3mm, EFW 420g, HC* 19.22cm",
+        "visible_to_model": true
+      }
+    ]
+  }
+}

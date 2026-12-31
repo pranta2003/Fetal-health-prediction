@@ -120,7 +120,7 @@ def _predict_effb4_5fold_ellipse(
     """Run 5-fold EffB4 using exact original hc18_eval (predict_native_prob + fit_submission_ellipse) + measfix."""
     dev = torch.device(device)
     with Image.open(image_path) as img:
-        img_rgb = img.convert("RGB")
+        img_rgb = img.convert("L").convert("RGB")
         probs = []
         if models is not None:
             for model in models:
@@ -225,12 +225,15 @@ def _ellipse_from_mask_measfix(mask: np.ndarray, pixel_size_mm: float, delta_r_m
     b_mm = max(1e-3, semi_2 - delta_r_mm)
     if a_mm < b_mm:
         a_mm, b_mm = b_mm, a_mm
+    # cv2's angle belongs to the minor axis; wrap angle - pi/2 to [-pi/2, pi/2) to match fit_submission_ellipse
+    raw_angle_rad = math.radians(angle_deg) - math.pi / 2.0
+    angle_rad = float((raw_angle_rad + math.pi / 2.0) % math.pi - math.pi / 2.0)
     return {
         "center_x_mm": float(cx_px * pixel_size_mm),
         "center_y_mm": float(cy_px * pixel_size_mm),
         "semi_axes_a_mm": a_mm,
         "semi_axes_b_mm": b_mm,
-        "angle_rad": float(math.radians(angle_deg)),
+        "angle_rad": angle_rad,
         "hc_mm": ramanujan_hc(a_mm, b_mm),
     }
 
