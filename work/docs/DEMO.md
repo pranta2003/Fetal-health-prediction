@@ -4,20 +4,35 @@
 
 This local Gradio application runs the 3-plane ultrasound biometry + Hadlock 1991 + tabular stillbirth risk + illustrative Option 2 fusion pipeline on CPU.
 
-## 1. How to Start
+## 1. How to Start on Your Laptop (Exact Steps)
 
-From `work/`:
+Open **PowerShell** on Windows and run:
 
 ```powershell
+cd C:\fetal-github-clone\work
 $env:PYTHONPATH = "src"
 python -m fetal.demo.app
 ```
+
+Then open **`http://127.0.0.1:7860`** in your browser (opens automatically unless `--no-browser` is passed).
 
 Options:
 - `--port 7860`: Local port on `127.0.0.1` (default `7860`).
 - `--no-browser`: Start the server without automatically opening a browser tab.
 
-The app binds **strictly to `127.0.0.1`** (`share=False`, `analytics_enabled=False`) and makes **no network calls**.
+Prerequisites on disk:
+- Required frozen weights under `E:\fetal_backup\` (`hc18_nnunet`, `hc18_effb4`, `ac_final`, `femur_final`, `tabular_clean`) and `.venv-nnunet\Scripts\python.exe` in `C:\fetal-github-clone\`.
+- Optional secondary models for the **AC / FL disagreement warning** (auto-detected if present; skipped gracefully if absent):
+  - AC MambaOut-Tiny: `C:\fetal-data\kaggle_outputs\ac_mambaout_s{42,43,44}\ac-mambaout-s{42,43,44}\fold_{1..5}\best.pt`
+  - FL HRNet-W32: `C:\fetal-data\kaggle_outputs\fl_hrnet_s{42,43,44}\fl-hrnet-s{42,43,44}\fold_{1..5}_best.pt`
+
+The app binds **strictly to `127.0.0.1`** (`share=False`, `analytics_enabled=False`) and makes **no network calls** (including offline checkpoint loading with `encoder_weights=None`).
+
+## 1b. Saved 90% Ranges, Disagreement Warnings & Required Note
+
+- **Saved 90% conformal ranges** (loaded from `work/docs/results/conformal_uncertainty/conformal_uncertainty_study.json`): **HC `±4.18 mm`**, **AC `±11.18 mm`**, **FL `±1.67 mm`**.
+- **AC / FL disagreement warnings** (where secondary checkpoints exist on disk): flags **AC** when `|EffB4 - MambaOut| >= 4.425 mm` (`2.36x` top-10% error ratio) and **FL** when `|MambaOut - HRNet| >= 0.7288 mm` (`4.23x` top-10% error ratio).
+- **Displayed reliability & risk note**: *"Ranges are not reliable on images from a new source; risk is not validated for this patient."*
 
 ## 2. Models & Backup Files
 

@@ -48,3 +48,31 @@ def test_predict_ac_official_test_equivalence():
         assert abs(actual_ac - expected_ac) <= 1e-4, (
             f"Image {row['image_name']}: predict_ac ac_mm={actual_ac:.6f} differs from eval_ensemble={expected_ac:.6f} by > 1e-4"
         )
+
+
+def test_load_ensemble_models_offline_no_pretrained_weights(monkeypatch, tmp_path):
+    """load_ensemble_models must pass encoder_weights=None so local inference makes zero network calls."""
+    import torch
+    from fetal.eval import ensemble_evaluator
+
+    calls: list[dict] = []
+
+    class _DummyModel(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.w = torch.nn.Parameter(torch.zeros(1))
+
+    def _fake_build_model(*args, **kwargs):
+        calls.append({"args": args, "kwargs": kwargs})
+        return _DummyModel()
+
+    ckpt_path = tmp_path / "best.pt"
+    torch.save(_DummyModel().state_dict(), ckpt_path)
+
+    monkeypatch.setattr(ensemble_evaluator, "build_model", _fake_build_model)
+    models = ensemble_evaluator.load_ensemble_models([str(ckpt_path)], device="cpu")
+    assert len(models) == 1
+    assert len(calls) == 1
+    assert "encoder_weights" in calls[0]["kwargs"] and calls[0]["kwargs"]["encoder_weights"] is None, (
+        f"Expected explicit encoder_weights=None for offline checkpoint loading, got {calls[0]}"
+    )

@@ -29,6 +29,8 @@ import numpy as np
 import pandas as pd
 
 from fetal.clinical.shap_e4 import explain_case
+from fetal.eval.ac_evaluator import predict_batch as predict_ac_batch
+from fetal.eval.ac_geometry import ac_t, lengths_mm, match as match_ac_landmarks
 from fetal.fusion.growth_bridge import (
     assess_fetal_growth,
     check_biometry_plausibility,
@@ -37,13 +39,28 @@ from fetal.fusion.growth_bridge import (
 )
 from fetal.fusion.risk_update import compute_fusion_risk_update
 from fetal.infer.ac_infer import predict_ac
-from fetal.pipeline.fl_infer import predict_fl_ensemble
+from fetal.models.ac_landmark import build_model as build_ac_model
+from fetal.data.transforms import MEAN, STD, letterbox, read_rgb
+from fetal.pipeline.fl_infer import _predict_single_ckpt_fl_px, predict_fl_ensemble
 from fetal.pipeline.hc_infer import predict_hc_blend
 
 REPO_WORK = Path(__file__).resolve().parents[3]
 EXAMPLES_DIR = REPO_WORK / "docs" / "demo_examples"
+CONFORMAL_STUDY_PATH = (
+    REPO_WORK / "docs" / "results" / "conformal_uncertainty" / "conformal_uncertainty_study.json"
+)
 
 AC_BACKUP_CKPTS = [rf"E:\fetal_backup\ac_final\s{i}\best.pt" for i in range(1, 5)]
+AC_SECONDARY_CKPTS = [
+    Path(rf"C:\fetal-data\kaggle_outputs\ac_mambaout_s{s}\ac-mambaout-s{s}\fold_{f}\best.pt")
+    for s in (42, 43, 44)
+    for f in (1, 2, 3, 4, 5)
+]
+FL_SECONDARY_CKPTS = [
+    Path(rf"C:\fetal-data\kaggle_outputs\fl_hrnet_s{s}\fl-hrnet-s{s}\fold_{f}_best.pt")
+    for s in (42, 43, 44)
+    for f in (1, 2, 3, 4, 5)
+]
 E8C_PIPE_PATH = Path(r"E:\fetal_backup\tabular_clean\e8c_xgb_pipeline.joblib")
 E8C_META_PATH = Path(r"E:\fetal_backup\tabular_clean\e8c_metadata.json")
 E4C_PIPE_PATH = Path(r"E:\fetal_backup\tabular_clean\e4c_xgb_pipeline.joblib")
@@ -70,8 +87,13 @@ SYNTHETIC_EXAMPLE_LABEL = (
 
 PERMANENT_BANNER = "Research prototype. Not a medical device. Not for clinical decisions."
 
+RELIABILITY_AND_RISK_NOTE = (
+    "Ranges are not reliable on images from a new source; risk is not validated for this patient."
+)
+
 STANDING_WARNINGS_MD = """
 ### Standing Warnings & Caveats
+- **Ranges & risk scope**: Saved 90% ranges are **not reliable on images from a new source** (frozen HC18 ranges dropped to 25.5% coverage on external FP and 67.5% on UCL without local recalibration); **stillbirth risk is not validated for this patient**.
 - **BPD not validated**: Biparietal diameter (BPD) caliper measurement is not externally validated.
 - **GA error dominates the percentile**: A ±1 week error in gestational age shifts Hadlock percentiles far more than ultrasound measurement noise.
 - **Fusion illustrative, not validated**: The updated risk uses published delivery-weight odds ratios (Bukowski et al., *PLoS Med* 2014), not a linked ultrasound-to-stillbirth cohort, and overlaps with maternal risk factors.
@@ -241,6 +263,151 @@ def _biometry_ci90(val: float, res_arr: np.ndarray) -> list[float]:
     return [round(float(np.percentile(draws, 5.0)), 1), round(float(np.percentile(draws, 95.0)), 1)]
 
 
+_CONFORMAL_SPEC_CACHE: dict[str, float] | None = None
+
+
+def load_conformal_spec(study_path: Path = CONFORMAL_STUDY_PATH) -> dict[str, float]:
+    """Load frozen 90% split-conformal half-widths and AC/FL top-10% disagreement thresholds from JSON."""
+    global _CONFORMAL_SPEC_CACHE
+    if _CONFORMAL_SPEC_CACHE is not None and study_path == CONFORMAL_STUDY_PATH:
+        return dict(_CONFORMAL_SPEC_CACHE)
+    data = json.loads(Path(study_path).read_text(encoding="utf-8"))
+    s13 = data["stages_1_to_3_in_source"]
+    spec = {
+        "hc_half_width_mm": float(s13["HC_blend_primary"]["fixed_width_calibration"]["q_hat_half_width_mm"]),
+        "ac_half_width_mm": float(s13["AC_effb4_4seed_primary"]["fixed_width_calibration"]["q_hat_half_width_mm"]),
+        "fl_half_width_mm": float(s13["FL_mambaout_3seed_primary"]["fixed_width_calibration"]["q_hat_half_width_mm"]),
+        "ac_disagreement_threshold_mm": float(
+            s13["AC_effb4_4seed_primary"]["disagreement_scaled_test"]["top_uncertain_10pct"]["min_disagreement_mm"]
+        ),
+        "fl_disagreement_threshold_mm": float(
+            s13["FL_mambaout_3seed_primary"]["disagreement_scaled_test"]["top_uncertain_10pct"]["min_disagreement_mm"]
+        ),
+    }
+    if study_path == CONFORMAL_STUDY_PATH:
+        _CONFORMAL_SPEC_CACHE = dict(spec)
+    return spec
+
+
+def _compute_conformal_ci90(
+    hc_mm: float,
+    ac_mm: float,
+    fl_mm: float,
+    spec: dict[str, float] | None = None,
+) -> dict[str, list[float]]:
+    sp = spec if spec is not None else load_conformal_spec()
+    return {
+        "hc_mm": [round(float(hc_mm) - sp["hc_half_width_mm"], 1), round(float(hc_mm) + sp["hc_half_width_mm"], 1)],
+        "ac_mm": [round(float(ac_mm) - sp["ac_half_width_mm"], 1), round(float(ac_mm) + sp["ac_half_width_mm"], 1)],
+        "fl_mm": [round(float(fl_mm) - sp["fl_half_width_mm"], 1), round(float(fl_mm) + sp["fl_half_width_mm"], 1)],
+    }
+
+
+def predict_ac_secondary_mambaout(
+    image_path: str | Path,
+    mm_per_pixel: float,
+    ckpt_paths: list[str | Path] | None = None,
+    device: str = "cpu",
+    S: int = 384,
+) -> float | None:
+    """Run AC MambaOut-Tiny secondary model (one checkpoint at a time for 8 GB RAM) if all checkpoints exist."""
+    import torch
+
+    paths = [Path(p) for p in (ckpt_paths if ckpt_paths is not None else AC_SECONDARY_CKPTS)]
+    if not paths or not all(p.is_file() for p in paths):
+        return None
+    img = read_rgb(str(image_path), inpaint=True)
+    canvas, scale, _, _ = letterbox(img, S)
+    x = (canvas.astype(np.float32) / 255.0 - MEAN) / STD
+    tensor_x = torch.from_numpy(np.ascontiguousarray(x.transpose(2, 0, 1))).unsqueeze(0).float().to(device)
+    mmpp_tensor = torch.tensor([float(mm_per_pixel) / scale], dtype=torch.float32, device=device)
+
+    preds = []
+    for p in paths:
+        m = build_ac_model(encoder_weights=None, encoder_name="tu-mambaout_tiny").to(device)
+        ckpt = torch.load(str(p), map_location=device, weights_only=False)
+        state = ckpt["model_state_dict"] if isinstance(ckpt, dict) and "model_state_dict" in ckpt else ckpt
+        m.load_state_dict(state)
+        m.eval()
+        preds.append(predict_ac_batch(m, tensor_x, tta=True, device=device))
+        del m
+    if len(preds) == 1:
+        pred = preds[0]
+    else:
+        ref = preds[0]
+        stack = torch.stack([ref] + [match_ac_landmarks(pr, ref)[0] for pr in preds[1:]])
+        pred = stack.mean(0)
+    tp, ap = lengths_mm(pred, mmpp_tensor)
+    return float(ac_t(tp, ap)[0].item())
+
+
+def predict_fl_secondary_hrnet(
+    image_path: str | Path,
+    mm_per_pixel: float,
+    ckpt_paths: list[str | Path] | None = None,
+    device: str = "cpu",
+    img_size: int = 384,
+) -> float | None:
+    """Run FL HRNet-W32 secondary model (one checkpoint at a time for 8 GB RAM) if all checkpoints exist."""
+    import segmentation_models_pytorch as smp
+    import torch
+
+    paths = [Path(p) for p in (ckpt_paths if ckpt_paths is not None else FL_SECONDARY_CKPTS)]
+    if not paths or not all(p.is_file() for p in paths):
+        return None
+    rgb = read_rgb(str(image_path), inpaint=False)
+    lb_img, scale, pad_x, pad_y = letterbox(rgb, img_size)
+    normed = ((lb_img.astype(np.float32) / 255.0 - MEAN) / STD).transpose(2, 0, 1)
+    x = torch.from_numpy(normed[None, :, :, :].astype(np.float32)).to(device)
+
+    fl_px_preds: list[float] = []
+    for p in paths:
+        m = smp.Unet(encoder_name="tu-hrnet_w32", encoder_weights=None, in_channels=3, classes=1).to(device)
+        ckpt = torch.load(str(p), map_location=device, weights_only=False)
+        state = ckpt["model_state_dict"] if isinstance(ckpt, dict) and "model_state_dict" in ckpt else ckpt
+        m.load_state_dict(state)
+        m.eval()
+        fl_px_preds.append(
+            _predict_single_ckpt_fl_px(m, x, scale=scale, pad_x=pad_x, pad_y=pad_y, flip_tta=True, img_size=img_size)
+        )
+        del m
+    return float(np.mean(fl_px_preds) * float(mm_per_pixel))
+
+
+def build_disagreement_entry(
+    primary_mm: float,
+    secondary_mm: float | None,
+    threshold_mm: float,
+    secondary_model: str,
+) -> dict[str, Any]:
+    if secondary_mm is None:
+        return {
+            "available": False,
+            "secondary_model": secondary_model,
+            "secondary_mm": None,
+            "disagreement_mm": None,
+            "threshold_mm": round(float(threshold_mm), 4),
+            "warning": False,
+            "status": f"Not run ({secondary_model} checkpoints not found on disk)",
+        }
+    diff = abs(float(primary_mm) - float(secondary_mm))
+    warn = bool(diff >= float(threshold_mm))
+    status = (
+        f"HIGH DISAGREEMENT WARNING ({diff:.2f} mm >= {threshold_mm:.2f} mm top-10% threshold; review image)"
+        if warn
+        else f"OK ({diff:.2f} mm < {threshold_mm:.2f} mm top-10% threshold)"
+    )
+    return {
+        "available": True,
+        "secondary_model": secondary_model,
+        "secondary_mm": round(float(secondary_mm), 1),
+        "disagreement_mm": round(diff, 2),
+        "threshold_mm": round(float(threshold_mm), 4),
+        "warning": warn,
+        "status": status,
+    }
+
+
 def _make_shap_plot(expl: dict[str, Any]):
     top = expl.get("top_features", [])
     fig, ax = plt.subplots(figsize=(7.2, 3.2), dpi=120)
@@ -273,6 +440,9 @@ def evaluate_demo_case(
     ac_ckpt_paths: list[str | Path] | None = None,
     ac_models: list[Any] | None = None,
     fl_kwargs: dict[str, Any] | None = None,
+    check_disagreement: bool = True,
+    ac_secondary_ckpts: list[str | Path] | None = None,
+    fl_secondary_ckpts: list[str | Path] | None = None,
 ) -> dict[str, Any]:
     """Run privacy-preserving local inference in a temporary directory deleted right after the run."""
     def _step(frac: float, desc: str) -> None:
@@ -344,7 +514,46 @@ def evaluate_demo_case(
                 flip_tta=True,
             )
 
-        _step(0.80, "Step 5/6: Checking plausibility, Hadlock EFW, percentile, and uncertainty")
+        _step(0.80, "Step 5/6: Checking plausibility, conformal ranges, disagreement, Hadlock EFW, and uncertainty")
+        conformal_spec = load_conformal_spec()
+        conformal_ci90 = _compute_conformal_ci90(
+            hc_res["hc_mm"], ac_res["ac_mm"], fl_res["fl_mm"], spec=conformal_spec
+        )
+        ac_sec_mm = (
+            predict_ac_secondary_mambaout(
+                ac_tmp,
+                mm_per_pixel=validated["abdomen_mm_per_px"],
+                ckpt_paths=ac_secondary_ckpts,
+                device=device,
+            )
+            if check_disagreement
+            else None
+        )
+        fl_sec_mm = (
+            predict_fl_secondary_hrnet(
+                fl_tmp,
+                mm_per_pixel=validated["femur_mm_per_px"],
+                ckpt_paths=fl_secondary_ckpts,
+                device=device,
+            )
+            if check_disagreement
+            else None
+        )
+        disagreement_warnings = {
+            "ac": build_disagreement_entry(
+                primary_mm=ac_res["ac_mm"],
+                secondary_mm=ac_sec_mm,
+                threshold_mm=conformal_spec["ac_disagreement_threshold_mm"],
+                secondary_model="AC MambaOut-Tiny (3-seed x 5-fold)",
+            ),
+            "fl": build_disagreement_entry(
+                primary_mm=fl_res["fl_mm"],
+                secondary_mm=fl_sec_mm,
+                threshold_mm=conformal_spec["fl_disagreement_threshold_mm"],
+                secondary_model="FL HRNet-W32 (3-seed x 5-fold)",
+            ),
+        }
+
         residuals = load_empirical_residuals()
         plaus = check_biometry_plausibility(
             hc_mm=hc_res["hc_mm"],
@@ -374,6 +583,14 @@ def evaluate_demo_case(
                     "ac_mm": _biometry_ci90(ac_res["ac_mm"], residuals["ac_mm"]),
                     "fl_mm": _biometry_ci90(fl_res["fl_mm"], residuals["fl_mm"]),
                 },
+                "conformal_ci90_mm": conformal_ci90,
+                "conformal_half_widths_mm": {
+                    "hc_mm": round(conformal_spec["hc_half_width_mm"], 2),
+                    "ac_mm": round(conformal_spec["ac_half_width_mm"], 2),
+                    "fl_mm": round(conformal_spec["fl_half_width_mm"], 2),
+                },
+                "disagreement_warnings": disagreement_warnings,
+                "reliability_note": RELIABILITY_AND_RISK_NOTE,
             }
 
         growth = assess_fetal_growth(
@@ -440,6 +657,14 @@ def evaluate_demo_case(
             "ac_mm": _biometry_ci90(ac_res["ac_mm"], residuals["ac_mm"]),
             "fl_mm": _biometry_ci90(fl_res["fl_mm"], residuals["fl_mm"]),
         },
+        "conformal_ci90_mm": conformal_ci90,
+        "conformal_half_widths_mm": {
+            "hc_mm": round(conformal_spec["hc_half_width_mm"], 2),
+            "ac_mm": round(conformal_spec["ac_half_width_mm"], 2),
+            "fl_mm": round(conformal_spec["fl_half_width_mm"], 2),
+        },
+        "disagreement_warnings": disagreement_warnings,
+        "reliability_note": RELIABILITY_AND_RISK_NOTE,
         "efw_g": round(float(growth["efw_g"]), 1),
         "efw_ci90_g": [round(float(unc["efw_ci90_g"][0]), 1), round(float(unc["efw_ci90_g"][1]), 1)],
         "hadlock_percentile": round(pct, 1),
@@ -456,17 +681,42 @@ def evaluate_demo_case(
     }
 
 
-def format_result_cards(res: dict[str, Any]) -> tuple[str, str, str, str]:
-    """Format output cards markdown for Biometry, Growth/EFW, Risk, and SHAP Top-5."""
+def format_biometry_card(res: dict[str, Any]) -> str:
+    """Format Biometry card with saved 90% conformal ranges, AC/FL disagreement warning, and reliability note."""
     m = res["measurements_mm"]
     ci = res["measurements_ci90_mm"]
-    biometry_md = (
-        f"### Biometry Measurements (90% OOF Uncertainty)\n"
-        f"- **HC**: `{m['hc_mm']:.1f} mm` (90% CI: `{ci['hc_mm'][0]:.1f} – {ci['hc_mm'][1]:.1f} mm`)\n"
-        f"- **BPD** *(not validated)*: `{m['bpd_mm']:.1f} mm` (90% CI: `{ci['bpd_mm'][0]:.1f} – {ci['bpd_mm'][1]:.1f} mm`)\n"
-        f"- **AC**: `{m['ac_mm']:.1f} mm` (90% CI: `{ci['ac_mm'][0]:.1f} – {ci['ac_mm'][1]:.1f} mm`)\n"
-        f"- **FL**: `{m['fl_mm']:.1f} mm` (90% CI: `{ci['fl_mm'][0]:.1f} – {ci['fl_mm'][1]:.1f} mm`)\n"
-    )
+    spec = load_conformal_spec()
+    conf = res.get("conformal_ci90_mm") or _compute_conformal_ci90(m["hc_mm"], m["ac_mm"], m["fl_mm"], spec=spec)
+    hw = res.get("conformal_half_widths_mm") or {
+        "hc_mm": round(spec["hc_half_width_mm"], 2),
+        "ac_mm": round(spec["ac_half_width_mm"], 2),
+        "fl_mm": round(spec["fl_half_width_mm"], 2),
+    }
+    lines = [
+        "### Biometry Measurements (Saved 90% Conformal Ranges)",
+        f"- **HC**: `{m['hc_mm']:.1f} mm` (saved 90% range: `{conf['hc_mm'][0]:.1f} – {conf['hc_mm'][1]:.1f} mm`, `±{hw['hc_mm']:.2f} mm`)",
+        f"- **BPD** *(not validated)*: `{m['bpd_mm']:.1f} mm` (90% OOF CI: `{ci['bpd_mm'][0]:.1f} – {ci['bpd_mm'][1]:.1f} mm`)",
+        f"- **AC**: `{m['ac_mm']:.1f} mm` (saved 90% range: `{conf['ac_mm'][0]:.1f} – {conf['ac_mm'][1]:.1f} mm`, `±{hw['ac_mm']:.2f} mm`)",
+        f"- **FL**: `{m['fl_mm']:.1f} mm` (saved 90% range: `{conf['fl_mm'][0]:.1f} – {conf['fl_mm'][1]:.1f} mm`, `±{hw['fl_mm']:.2f} mm`)",
+    ]
+    dis = res.get("disagreement_warnings")
+    if isinstance(dis, dict):
+        lines.append("")
+        lines.append("**Model-Disagreement Warning (AC & FL, where secondary models exist)**")
+        for key, label in (("ac", "AC"), ("fl", "FL")):
+            entry = dis.get(key)
+            if not entry:
+                continue
+            prefix = "WARNING — " if entry.get("warning") else ""
+            lines.append(f"- **{label}**: {prefix}{entry['status']}")
+    lines.append("")
+    lines.append(f"> **Note:** {res.get('reliability_note', RELIABILITY_AND_RISK_NOTE)}")
+    return "\n".join(lines) + "\n"
+
+
+def format_result_cards(res: dict[str, Any]) -> tuple[str, str, str, str]:
+    """Format output cards markdown for Biometry, Growth/EFW, Risk, and SHAP Top-5."""
+    biometry_md = format_biometry_card(res)
     growth_md = (
         f"### Estimated Fetal Weight & Hadlock 1991 Growth\n"
         f"- **Gestational Age**: `{res['ga_weeks']}w + {res['ga_days']}d`\n"
@@ -481,6 +731,7 @@ def format_result_cards(res: dict[str, Any]) -> tuple[str, str, str, str]:
         f"- **Baseline Risk (US-calibrated)**: `{res['baseline_risk'] * 100:.3f}%`\n"
         f"- **Updated Risk (illustrative, not validated)**: `{res['updated_risk_median'] * 100:.3f}%` "
         f"(90% interval: `{res['updated_risk_ci90'][0] * 100:.3f}% – {res['updated_risk_ci90'][1] * 100:.3f}%`)\n"
+        f"\n> **Note:** {res.get('reliability_note', RELIABILITY_AND_RISK_NOTE)}\n"
     )
     top = res["clinical_explanation"].get("top_features", [])
     shap_lines = ["### Top-5 Clinical Feature Contributions (SHAP Log-Odds)\n", "| Feature | Value | SHAP Log-Odds |", "|---|---:|---:|"]
@@ -549,15 +800,7 @@ def run_demo_submission(
         )
         res = evaluate_demo_case(validated, progress_cb=progress)
         if not res.get("plausible", True):
-            m = res["measurements_mm"]
-            ci = res["measurements_ci90_mm"]
-            bio_md = (
-                f"### Biometry Measurements (90% OOF Uncertainty)\n"
-                f"- **HC**: `{m['hc_mm']:.1f} mm` (90% CI: `{ci['hc_mm'][0]:.1f} – {ci['hc_mm'][1]:.1f} mm`)\n"
-                f"- **BPD** *(not validated)*: `{m['bpd_mm']:.1f} mm` (90% CI: `{ci['bpd_mm'][0]:.1f} – {ci['bpd_mm'][1]:.1f} mm`)\n"
-                f"- **AC**: `{m['ac_mm']:.1f} mm` (90% CI: `{ci['ac_mm'][0]:.1f} – {ci['ac_mm'][1]:.1f} mm`)\n"
-                f"- **FL**: `{m['fl_mm']:.1f} mm` (90% CI: `{ci['fl_mm'][0]:.1f} – {ci['fl_mm'][1]:.1f} mm`)\n"
-            )
+            bio_md = format_biometry_card(res)
             return (
                 f"**Plausibility Check Failed:** {res['plausibility_message']}",
                 bio_md,
