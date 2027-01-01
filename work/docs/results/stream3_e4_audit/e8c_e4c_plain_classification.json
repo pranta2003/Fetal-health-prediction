@@ -1,0 +1,440 @@
+{
+  "task": "Plain classification results for saved stillbirth models E8c and E4c (CPU only, no new training/tuning)",
+  "target_stillbirth_rate": 0.005494,
+  "always_no_stillbirth_accuracy_at_real_rate": 0.994506,
+  "threshold_selection_data": "YEAR <= 2021 complete-case training/validation data only (zero test-set usage)",
+  "test_set": "YEAR >= 2022 complete-case temporal holdout (Prompt 41 sentinel-cleaned)",
+  "reweighting_method": {
+    "w_sb": 1.0,
+    "w_lb_formula": "(n_sb / n_lb) * ((1 - pi_true) / pi_true)",
+    "pi_true": 0.005494,
+    "source_csv": "C:/fetal-data/cdc/clinical_training_data.csv"
+  },
+  "models": {
+    "E8c": {
+      "n_features": 8,
+      "feature_order": [
+        "MAGER",
+        "BMI",
+        "PRIORDEAD",
+        "PRIORLIVE",
+        "RF_EHYPE",
+        "RF_CESAR",
+        "CIG_REC",
+        "DPLURAL"
+      ],
+      "checkpoint_path": "E:\\fetal_backup\\tabular_clean\\e8c_xgb_pipeline.joblib",
+      "checkpoint_sha256": "971d4ec866533c26e461f8b7cbe94a6a9aba1bd389c17aa5b3f29d113aca990f",
+      "metadata_path": "E:\\fetal_backup\\tabular_clean\\e8c_metadata.json",
+      "metadata_sha256": "643bcc31ef1042e079a5ff17fa9c371257a168231e59e0e23b93901ff35d493b",
+      "train_n": 321317,
+      "train_sb": 102783,
+      "train_lb": 218534,
+      "train_raw_rate": 0.31988,
+      "train_auc": 0.664617,
+      "test_n": 118493,
+      "test_sb": 31193,
+      "test_lb": 87300,
+      "test_raw_rate": 0.263248,
+      "test_auc": 0.654189,
+      "test_lb_weight": 64.678755,
+      "thresholds_from_train_only": {
+        "top_10pct_risk": {
+          "threshold_p_real": 0.007736,
+          "threshold_p_raw": 0.398952,
+          "train_lb_weight": 85.137526,
+          "train_flagged_rate_reweighted": 0.100007,
+          "train_sensitivity": 0.303669,
+          "train_specificity": 0.901118
+        },
+        "balanced_sens_spec": {
+          "threshold_p_real": 0.004695,
+          "threshold_p_raw": 0.286551,
+          "train_flagged_rate_reweighted": 0.388325,
+          "train_sensitivity": 0.612922,
+          "train_specificity": 0.612916,
+          "train_abs_sens_minus_spec": 6e-06
+        }
+      },
+      "evaluations": {
+        "always_no_stillbirth": {
+          "metrics_at_real_rate": {
+            "accuracy": 0.994506,
+            "sensitivity": 0.0,
+            "specificity": 1.0,
+            "precision": null,
+            "npv": 0.994506,
+            "flagged_rate": 0.0,
+            "ci95": {
+              "accuracy": [
+                0.994506,
+                0.994506
+              ],
+              "sensitivity": [
+                0.0,
+                0.0
+              ],
+              "specificity": [
+                1.0,
+                1.0
+              ],
+              "flagged_rate": [
+                0.0,
+                0.0
+              ],
+              "precision": null
+            }
+          },
+          "confusion_reweighted_counts": {
+            "tp": 0.0,
+            "fn": 31193.0,
+            "fp": 0.0,
+            "tn": 5646455.34,
+            "total": 5677648.34
+          },
+          "confusion_per_100k_births": {
+            "tp": 0.0,
+            "fn": 549.4,
+            "fp": 0.0,
+            "tn": 99450.6,
+            "total": 100000.0
+          },
+          "confusion_unweighted_test_sample": {
+            "tp": 0,
+            "fn": 31193,
+            "fp": 0,
+            "tn": 87300,
+            "total": 118493,
+            "unweighted_accuracy": 0.736752,
+            "unweighted_precision": null
+          }
+        },
+        "top_10pct_risk": {
+          "metrics_at_real_rate": {
+            "accuracy": 0.897066,
+            "sensitivity": 0.287116,
+            "specificity": 0.900435,
+            "precision": 0.015681,
+            "npv": 0.995645,
+            "flagged_rate": 0.100595,
+            "ci95": {
+              "accuracy": [
+                0.895121,
+                0.899087
+              ],
+              "sensitivity": [
+                0.28189,
+                0.291989
+              ],
+              "specificity": [
+                0.898488,
+                0.902463
+              ],
+              "flagged_rate": [
+                0.098584,
+                0.102531
+              ],
+              "precision": [
+                0.015261,
+                0.016111
+              ]
+            }
+          },
+          "confusion_reweighted_counts": {
+            "tp": 8956.0,
+            "fn": 22237.0,
+            "fp": 562187.74,
+            "tn": 5084267.6,
+            "total": 5677648.34
+          },
+          "confusion_per_100k_births": {
+            "tp": 157.74,
+            "fn": 391.66,
+            "fp": 9901.77,
+            "tn": 89548.83,
+            "total": 100000.0
+          },
+          "confusion_unweighted_test_sample": {
+            "tp": 8956,
+            "fn": 22237,
+            "fp": 8692,
+            "tn": 78608,
+            "total": 118493,
+            "unweighted_accuracy": 0.73898,
+            "unweighted_precision": 0.50748
+          }
+        },
+        "balanced_sens_spec": {
+          "metrics_at_real_rate": {
+            "accuracy": 0.605996,
+            "sensitivity": 0.604815,
+            "specificity": 0.606002,
+            "precision": 0.008409,
+            "npv": 0.99641,
+            "flagged_rate": 0.395156,
+            "ci95": {
+              "accuracy": [
+                0.602816,
+                0.609341
+              ],
+              "sensitivity": [
+                0.599558,
+                0.61049
+              ],
+              "specificity": [
+                0.602806,
+                0.60937
+              ],
+              "flagged_rate": [
+                0.391802,
+                0.398334
+              ],
+              "precision": [
+                0.008307,
+                0.008516
+              ]
+            }
+          },
+          "confusion_reweighted_counts": {
+            "tp": 18866.0,
+            "fn": 12327.0,
+            "fp": 2224690.47,
+            "tn": 3421764.87,
+            "total": 5677648.34
+          },
+          "confusion_per_100k_births": {
+            "tp": 332.29,
+            "fn": 217.11,
+            "fp": 39183.31,
+            "tn": 60267.29,
+            "total": 100000.0
+          },
+          "confusion_unweighted_test_sample": {
+            "tp": 18866,
+            "fn": 12327,
+            "fp": 34396,
+            "tn": 52904,
+            "total": 118493,
+            "unweighted_accuracy": 0.60569,
+            "unweighted_precision": 0.354211
+          }
+        }
+      }
+    },
+    "E4c": {
+      "n_features": 13,
+      "feature_order": [
+        "MAGER",
+        "BMI",
+        "PRIORDEAD",
+        "PRIORLIVE",
+        "RF_GDIAB",
+        "RF_GHYPE",
+        "RF_EHYPE",
+        "RF_CESAR",
+        "RF_ARTEC",
+        "RF_INFTR",
+        "RF_FEDRG",
+        "CIG_REC",
+        "DPLURAL"
+      ],
+      "checkpoint_path": "E:\\fetal_backup\\tabular_clean\\e4c_xgb_pipeline.joblib",
+      "checkpoint_sha256": "9f896bb285e04ba3572f6148c7477c3af1fc12775e18f34ed4410ee4f043eaed",
+      "metadata_path": "E:\\fetal_backup\\tabular_clean\\e4c_metadata.json",
+      "metadata_sha256": "3b9cbad28e7a9dadfb947acd45401510d2cc9d28ccc7e3dd6fee6007044b97cd",
+      "train_n": 320936,
+      "train_sb": 102636,
+      "train_lb": 218300,
+      "train_raw_rate": 0.319802,
+      "train_auc": 0.673232,
+      "test_n": 118402,
+      "test_sb": 31152,
+      "test_lb": 87250,
+      "test_raw_rate": 0.263104,
+      "test_auc": 0.664476,
+      "test_lb_weight": 64.630758,
+      "thresholds_from_train_only": {
+        "top_10pct_risk": {
+          "threshold_p_real": 0.008033,
+          "threshold_p_raw": 0.408018,
+          "train_lb_weight": 85.106893,
+          "train_flagged_rate_reweighted": 0.100001,
+          "train_sensitivity": 0.312483,
+          "train_specificity": 0.901173
+        },
+        "balanced_sens_spec": {
+          "threshold_p_real": 0.004626,
+          "threshold_p_raw": 0.283416,
+          "train_flagged_rate_reweighted": 0.382125,
+          "train_sensitivity": 0.619217,
+          "train_specificity": 0.619185,
+          "train_abs_sens_minus_spec": 3.3e-05
+        }
+      },
+      "evaluations": {
+        "always_no_stillbirth": {
+          "metrics_at_real_rate": {
+            "accuracy": 0.994506,
+            "sensitivity": 0.0,
+            "specificity": 1.0,
+            "precision": null,
+            "npv": 0.994506,
+            "flagged_rate": 0.0,
+            "ci95": {
+              "accuracy": [
+                0.994506,
+                0.994506
+              ],
+              "sensitivity": [
+                0.0,
+                0.0
+              ],
+              "specificity": [
+                1.0,
+                1.0
+              ],
+              "flagged_rate": [
+                0.0,
+                0.0
+              ],
+              "precision": null
+            }
+          },
+          "confusion_reweighted_counts": {
+            "tp": 0.0,
+            "fn": 31152.0,
+            "fp": 0.0,
+            "tn": 5639033.66,
+            "total": 5670185.66
+          },
+          "confusion_per_100k_births": {
+            "tp": 0.0,
+            "fn": 549.4,
+            "fp": 0.0,
+            "tn": 99450.6,
+            "total": 100000.0
+          },
+          "confusion_unweighted_test_sample": {
+            "tp": 0,
+            "fn": 31152,
+            "fp": 0,
+            "tn": 87250,
+            "total": 118402,
+            "unweighted_accuracy": 0.736896,
+            "unweighted_precision": null
+          }
+        },
+        "top_10pct_risk": {
+          "metrics_at_real_rate": {
+            "accuracy": 0.898431,
+            "sensitivity": 0.297027,
+            "specificity": 0.901754,
+            "precision": 0.016427,
+            "npv": 0.995712,
+            "flagged_rate": 0.099339,
+            "ci95": {
+              "accuracy": [
+                0.896489,
+                0.90041
+              ],
+              "sensitivity": [
+                0.291763,
+                0.301939
+              ],
+              "specificity": [
+                0.899816,
+                0.903759
+              ],
+              "flagged_rate": [
+                0.097346,
+                0.101265
+              ],
+              "precision": [
+                0.016002,
+                0.016877
+              ]
+            }
+          },
+          "confusion_reweighted_counts": {
+            "tp": 9253.0,
+            "fn": 21899.0,
+            "fp": 554014.86,
+            "tn": 5085018.8,
+            "total": 5670185.66
+          },
+          "confusion_per_100k_births": {
+            "tp": 163.19,
+            "fn": 386.21,
+            "fp": 9770.67,
+            "tn": 89679.93,
+            "total": 100000.0
+          },
+          "confusion_unweighted_test_sample": {
+            "tp": 9253,
+            "fn": 21899,
+            "fp": 8572,
+            "tn": 78678,
+            "total": 118402,
+            "unweighted_accuracy": 0.742648,
+            "unweighted_precision": 0.519102
+          }
+        },
+        "balanced_sens_spec": {
+          "metrics_at_real_rate": {
+            "accuracy": 0.618866,
+            "sensitivity": 0.606574,
+            "specificity": 0.618934,
+            "precision": 0.008717,
+            "npv": 0.996501,
+            "flagged_rate": 0.382305,
+            "ci95": {
+              "accuracy": [
+                0.615717,
+                0.622199
+              ],
+              "sensitivity": [
+                0.60131,
+                0.612257
+              ],
+              "specificity": [
+                0.615759,
+                0.622281
+              ],
+              "flagged_rate": [
+                0.378986,
+                0.385471
+              ],
+              "precision": [
+                0.008612,
+                0.00883
+              ]
+            }
+          },
+          "confusion_reweighted_counts": {
+            "tp": 18896.0,
+            "fn": 12256.0,
+            "fp": 2148843.45,
+            "tn": 3490190.21,
+            "total": 5670185.66
+          },
+          "confusion_per_100k_births": {
+            "tp": 333.25,
+            "fn": 216.15,
+            "fp": 37897.23,
+            "tn": 61553.37,
+            "total": 100000.0
+          },
+          "confusion_unweighted_test_sample": {
+            "tp": 18896,
+            "fn": 12256,
+            "fp": 33248,
+            "tn": 54002,
+            "total": 118402,
+            "unweighted_accuracy": 0.615682,
+            "unweighted_precision": 0.362381
+          }
+        }
+      }
+    }
+  }
+}
