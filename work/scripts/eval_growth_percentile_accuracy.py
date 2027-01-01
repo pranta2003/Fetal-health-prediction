@@ -325,8 +325,8 @@ def save_real_triplets_csv(rows: list[dict[str, Any]], csv_path: Path = OUT_REAL
         "pred_fl_oof_postfix_mm",
         "pred_fl_oof_prefix_mm",
     ]
-    with open(csv_path, "w", encoding="utf-8", newline="\n") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
+    with open(csv_path, "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
