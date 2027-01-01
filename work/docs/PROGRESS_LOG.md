@@ -383,3 +383,18 @@ Newest entries appear at the top. Every metric cites its source file path in the
   - **Always predict "no stillbirth"**: Accuracy **`99.4506%`**, Sens `0.00%`, Spec `100.00%`, Precision `N/A`.
   - **`E8c`**: Top 10% (`p_real >= 0.007736`, flagged `10.06%`) -> Acc `89.7066%`, Sens `28.71%`, Spec `90.04%`, Prec `1.57%`; Balanced Sens/Spec (`p_real >= 0.004695`, flagged `39.52%`) -> Acc `60.5996%`, Sens `60.48%`, Spec `60.60%`, Prec `0.84%`.
   - **`E4c`**: Top 10% (`p_real >= 0.008033`, flagged `9.93%`) -> Acc `89.8431%`, Sens `29.70%`, Spec `90.18%`, Prec `1.64%`; Balanced Sens/Spec (`p_real >= 0.004626`, flagged `38.23%`) -> Acc `61.8866%`, Sens `60.66%`, Spec `61.89%`, Prec `0.87%`.
+
+
+---
+
+## 2027-01-01 — CDC 80-Column Stillbirth Feature Expansion Audit (CPU Only)
+
+- **Script & Proof Files**: `work/scripts/audit_cdc_more_features.py` -> `work/docs/results/stream3_e4_audit/cdc_more_features_audit.json`, `work/docs/results/stream3_e4_audit/cdc_more_features_audit.md`, `work/docs/results/stream3_e4_audit/SHA256SUMS`, `work/tests/test_cdc_more_features_audit.py`.
+- **Stage 1–2 Audit (All `80` CDC Columns, Recording Checks Strictly on `YEAR <= 2021`)**:
+  - Audited all `80` columns present in both Natality and Fetal Death files (`clinical_training_data.csv`, `COMBGEST >= 20`).
+  - Rejected all delivery/post-delivery fields, CDC imputation/reporting flags, redundant recodes, protected/socioeconomic fields, and `4` severe recording-difference/leakage traps caught on `YEAR <= 2021`: `MHISPX` (file/year codebook mismatch: `2016-2017` LB `100%` NaN, `2021` LB `100%` code `6`, `uniAUC=0.9874`), `LBO_REC` (`min(PRIORLIVE,8)` in `87.35%` SB vs `min(PRIORLIVE+1,8)` in `98.65%` LB), `DLMP_YY` (equals delivery `YEAR` in `36.44%` SB vs `23.99%` LB), and **`ILLB_R`** (`Delivery_Date - Last_Live_Birth_Date`: singleton multiparous `<12m` `4.53%` SB vs `1.35%` LB, plural live co-twin code `3` `69.92%` LB vs `39.96%` SB; `2021` val gain `+0.00707` overall / `+0.02161` twins+ collapses to `+0.00006` at `20-27w` and `+0.00008` in `37+w` singletons).
+  - `7` new clinical columns passed all checks and were cleaned of CDC unknown codes: `M_Ht_In`, `PWgt_R`, `RF_CESARN`, `CIG_0`, `CIG_1`, `DLMP_MM`, `FAGECOMB`.
+- **Stage 3–4 Results (Chosen Strictly on `YEAR == 2021` Validation, Tested Once on `YEAR >= 2022`, `5,000`-Boot Paired 95% CI)**:
+  - Selected winner on `YEAR == 2021` validation (`n_sb=11,030`, `n_lb=36,712` common CC): `E4c_plus_6_fage_xgb` (`E4c` + `M_Ht_In, PWgt_R, RF_CESARN, CIG_0, CIG_1, FAGECOMB`, val AUC `0.668095`, `+0.002954` vs `E4c`), refit on all `YEAR <= 2021` (`n=264,536`).
+  - **Single paired `YEAR >= 2022` test (`n_sb=24,558`, `n_lb=78,292`)**: saved `E8c` **`0.655428`** `[0.651446, 0.659587]` (own CC `0.654189`), saved `E4c` **`0.666344`** `[0.662364, 0.670407]` (own CC `0.664476`), `E4c_plus_6_fage_xgb` **`0.670014`** `[0.666010, 0.674081]`; paired `New - E4c` **`+0.003670`** `[+0.002635, +0.004727]` (`< 0.005`), paired `New - E8c` **`+0.014586`** `[+0.012777, +0.016423]`.
+  - **Pre-set rule verdict**: **`REJECT NEW MODEL (KEEP E4c/E8c)`** (`+0.003670 < 0.005`). Zero edits to `work/docs/report/`.

@@ -1,0 +1,1581 @@
+{
+  "data_source": "C:/fetal-data/cdc/clinical_training_data.csv",
+  "cohort_filter": "COMBGEST >= 20, deduplicated",
+  "saved_models_sha256": {
+    "e8c_xgb_pipeline.joblib": "971d4ec866533c26e461f8b7cbe94a6a9aba1bd389c17aa5b3f29d113aca990f",
+    "e4c_xgb_pipeline.joblib": "9f896bb285e04ba3572f6148c7477c3af1fc12775e18f34ed4410ee4f043eaed"
+  },
+  "pre_set_decision_rule": {
+    "no_delivery_or_post_delivery_columns": true,
+    "min_auc_gain_vs_e4c": 0.005,
+    "ci_must_exclude_zero": true,
+    "recording_difference_check_applied": true
+  },
+  "stage1_80_columns": [
+    {
+      "column": "BFACIL",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "9=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Known only at delivery (birth facility)."
+    },
+    {
+      "column": "BFACIL3",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "3=Unknown",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Known only at delivery (birth facility 3-level recode)."
+    },
+    {
+      "column": "MAGE_IMPFLG",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "blank/NaN",
+      "raw_nan_sb_le2021": 0.9937,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC imputation flag (99.4% NaN in SB vs 0% in LB); file-processing artefact."
+    },
+    {
+      "column": "MAGE_REPFLG",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "blank/NaN",
+      "raw_nan_sb_le2021": 1.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC reporting flag (100% NaN in SB vs 0% in LB); file-processing artefact."
+    },
+    {
+      "column": "MAGER",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "99=Unknown (0 observed)",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "E8c + E4c",
+      "passed_all_checks": true,
+      "reason": "Already used in E8c and E4c (maternal age)."
+    },
+    {
+      "column": "MAGER14",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "None (recode of MAGER)",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Coarse 14-bin recode of MAGER; redundant with continuous MAGER."
+    },
+    {
+      "column": "MAGER9",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "None (recode of MAGER)",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Coarse 9-bin recode of MAGER; redundant with continuous MAGER."
+    },
+    {
+      "column": "MBSTATE_REC",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "3=Unknown",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Protected demographic (maternal nativity); excluded from clinical headline (32.9x SB unk)."
+    },
+    {
+      "column": "RESTATUS",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "None (1-4)",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Non-clinical administrative/demographic residence status; excluded from clinical headline."
+    },
+    {
+      "column": "MRACE6",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "NaN/9=Unknown",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Protected demographic (race); excluded from clinical headline (sensitivity-only)."
+    },
+    {
+      "column": "MRACE15",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "NaN/99=Unknown",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Protected demographic (15-level race recode); excluded from clinical headline."
+    },
+    {
+      "column": "MRACEIMP",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "blank/NaN",
+      "raw_nan_sb_le2021": 0.9223,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC race imputation flag (92.2% NaN in SB vs 0% in LB); file-processing artefact."
+    },
+    {
+      "column": "MHISPX",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "9=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.3334,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "SEVERE recording mismatch between SB/LB files & years (2016-17 LB NaN; 2021 LB 100% code 6; uniAUC=0.9874) + protected demographic."
+    },
+    {
+      "column": "MRACEHISP",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "8/9=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Protected demographic (race/Hispanic origin); excluded from clinical headline."
+    },
+    {
+      "column": "MEDUC",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "9=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Socioeconomic/protected demographic (education); 10.5x higher SB unknown rate."
+    },
+    {
+      "column": "FAGERPT_FLG",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "blank/NaN",
+      "raw_nan_sb_le2021": 0.9967,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC reporting flag (99.7% NaN in SB vs 0% in LB); file-processing artefact."
+    },
+    {
+      "column": "FAGECOMB",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "99=Unknown",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": true,
+      "reason": "Passes pre-delivery & coding checks (paternal age); tested in Stage 3 (note 27.3% SB vs 11.6% LB unknown)."
+    },
+    {
+      "column": "FAGEREC11",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "11=Unknown",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Coarse 11-bin recode of FAGECOMB; redundant with continuous FAGECOMB."
+    },
+    {
+      "column": "PRIORLIVE",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "99=Unknown",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "E8c + E4c",
+      "passed_all_checks": true,
+      "reason": "Already used in E8c and E4c (prior live births)."
+    },
+    {
+      "column": "PRIORDEAD",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "99=Unknown",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "E8c + E4c",
+      "passed_all_checks": true,
+      "reason": "Already used in E8c and E4c (prior births now dead)."
+    },
+    {
+      "column": "LBO_REC",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "9=Unknown",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Direct outcome/delivery leak: LB counts current live birth (PRIORLIVE+1), SB does not (PRIORLIVE)."
+    },
+    {
+      "column": "ILLB_R",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "999=Unknown; 888=First birth; 3=Plural",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Known only at delivery: equals Delivery_Date - Last_Live_Birth_Date (leaks delivery GA & co-twin live birth code 3; 20-27w/37+w singleton val gain ~0.0001)."
+    },
+    {
+      "column": "ILLB_R11",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "99=Unknown; 88=First birth",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Recode of ILLB_R; same delivery-date & plural-coding leak."
+    },
+    {
+      "column": "PRECARE",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Partial",
+      "unknown_coding": "99=Unknown; 00=No care; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Certificate/GA truncation artefact (early SB deliver before care starts; 6.1x SB unknown; Prompt 42)."
+    },
+    {
+      "column": "WIC",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Partial",
+      "unknown_coding": "U/9=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Enrollment-time truncation artefact (20-27w SB 23.6% vs LB 37.0% WIC=Y; 18.0x SB unk) + socioeconomic."
+    },
+    {
+      "column": "CIG_0",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "99=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": true,
+      "reason": "Passes all checks (cigarettes/day 3 mo pre-pregnancy; refines CIG_REC); tested in Stage 3."
+    },
+    {
+      "column": "CIG_1",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "99=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": true,
+      "reason": "Passes all checks (cigarettes/day 1st trimester; known before >=20w); tested in Stage 3."
+    },
+    {
+      "column": "CIG_2",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Partial",
+      "unknown_coding": "99=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "2nd-trimester smoking; not known at 1st-trimester booking (20.8x SB unknown)."
+    },
+    {
+      "column": "CIG_3",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "99=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "3rd-trimester smoking; not known before delivery for early stillbirths <28w (38.1% SB vs 0.7% LB unknown, 51.4x)."
+    },
+    {
+      "column": "CIG_REC",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "U=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "E8c + E4c",
+      "passed_all_checks": true,
+      "reason": "Already used in E8c and E4c (smoking recode)."
+    },
+    {
+      "column": "M_Ht_In",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "99=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": true,
+      "reason": "Passes all checks (pre-pregnancy maternal height in inches); tested in Stage 3."
+    },
+    {
+      "column": "BMI",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "99.9=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "E8c + E4c",
+      "passed_all_checks": true,
+      "reason": "Already used in E8c and E4c (pre-pregnancy BMI)."
+    },
+    {
+      "column": "BMI_R",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "9=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Coarse 6-bin recode of BMI; redundant with continuous BMI."
+    },
+    {
+      "column": "PWgt_R",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "999=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": true,
+      "reason": "Passes all checks (pre-pregnancy maternal weight in lbs); tested in Stage 3."
+    },
+    {
+      "column": "RF_GDIAB",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "U=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "E4c only",
+      "passed_all_checks": true,
+      "reason": "Already used in E4c (gestational diabetes)."
+    },
+    {
+      "column": "RF_GHYPE",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "U=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "E4c only",
+      "passed_all_checks": true,
+      "reason": "Already used in E4c (gestational hypertension)."
+    },
+    {
+      "column": "RF_EHYPE",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "U=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "E8c + E4c",
+      "passed_all_checks": true,
+      "reason": "Already used in E8c and E4c (eclampsia/hypertension risk factor)."
+    },
+    {
+      "column": "RF_INFTR",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "U=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "E4c only",
+      "passed_all_checks": true,
+      "reason": "Already used in E4c (infertility treatment)."
+    },
+    {
+      "column": "RF_FEDRG",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "U=Unknown; X=N/A; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "E4c only",
+      "passed_all_checks": true,
+      "reason": "Already used in E4c (fertility-enhancing drugs)."
+    },
+    {
+      "column": "RF_ARTEC",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "U=Unknown; X=N/A; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "E4c only",
+      "passed_all_checks": true,
+      "reason": "Already used in E4c (assisted reproductive technology)."
+    },
+    {
+      "column": "RF_CESAR",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "U=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.1667,
+      "used_now": "E8c + E4c",
+      "passed_all_checks": true,
+      "reason": "Already used in E8c and E4c (previous cesarean yes/no)."
+    },
+    {
+      "column": "RF_CESARN",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "99=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.1667,
+      "used_now": "No",
+      "passed_all_checks": true,
+      "reason": "Passes all checks (number of prior cesareans; refines RF_CESAR; same 2016 LB gap); tested in Stage 3."
+    },
+    {
+      "column": "ME_PRES",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "9=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Known only at delivery (fetal presentation at birth)."
+    },
+    {
+      "column": "ME_ROUT",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "9=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Known only at delivery (final route/method of delivery)."
+    },
+    {
+      "column": "ME_TRIAL",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "U/X=Unknown/N/A; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Known only at delivery (trial of labor attempted)."
+    },
+    {
+      "column": "RDMETH_REC",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "9=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Known only at delivery (delivery method recode)."
+    },
+    {
+      "column": "DMETH_REC",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "9=Unknown",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Known only at delivery (delivery method recode)."
+    },
+    {
+      "column": "MM_RUPT",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "U=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Known only at/after delivery (maternal ruptured uterus)."
+    },
+    {
+      "column": "MM_AICU",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "U=Unknown; NaN",
+      "raw_nan_sb_le2021": 0.0127,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Known only at/after delivery (maternal ICU admission)."
+    },
+    {
+      "column": "ATTEND",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "9=Unknown",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Known only at delivery (attendant at birth)."
+    },
+    {
+      "column": "DPLURAL",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "9=Unknown",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "E8c + E4c",
+      "passed_all_checks": true,
+      "reason": "Already used in E8c and E4c (plurality)."
+    },
+    {
+      "column": "IMP_PLUR",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "blank/NaN",
+      "raw_nan_sb_le2021": 0.9873,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC imputation flag (98.7% NaN in SB vs 0% in LB); file-processing artefact."
+    },
+    {
+      "column": "SEX",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Partial",
+      "unknown_coding": "U=Unknown",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Often unknown at early antenatal booking/early SB (1.52% SB vs 0.00% LB unknown); uniAUC=0.5047."
+    },
+    {
+      "column": "IMP_SEX",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "blank/NaN",
+      "raw_nan_sb_le2021": 0.9704,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC imputation flag (97.0% NaN in SB vs 0% in LB); file-processing artefact."
+    },
+    {
+      "column": "DLMP_MM",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "Yes",
+      "unknown_coding": "99=Unknown",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": true,
+      "reason": "Passes all checks (month of last normal menses, seasonality); tested in Stage 3."
+    },
+    {
+      "column": "DLMP_YY",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "9999=Unknown",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Delivery-timing leak: DLMP_YY == YEAR in 36.4% SB vs 24.0% LB because SB deliver earlier."
+    },
+    {
+      "column": "OBGEST_FLG",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "blank/NaN",
+      "raw_nan_sb_le2021": 0.8318,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC delivery-time gestation flag (83.2% NaN in SB vs 0% in LB)."
+    },
+    {
+      "column": "COMBGEST",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "99=Unknown",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Known only at delivery (gestational age at delivery; used only for >=20w cohort filter)."
+    },
+    {
+      "column": "OEGest_Comb",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "99=Unknown",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Known only at delivery (obstetric estimate of gestation at delivery)."
+    },
+    {
+      "column": "DBWT",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "9999=Unknown",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Known only at delivery (birth/delivery weight in grams)."
+    },
+    {
+      "column": "BWTR4",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "4=Unknown",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "Known only at delivery (birth weight 4-level recode)."
+    },
+    {
+      "column": "F_MEDUC",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "NaN (0=unreported, 1=reported)",
+      "raw_nan_sb_le2021": 0.0028,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC state reporting flag; administrative metadata, not a patient feature."
+    },
+    {
+      "column": "F_TOBACO",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "NaN (0/1 flag)",
+      "raw_nan_sb_le2021": 0.0028,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC state reporting flag; administrative metadata, not a patient feature."
+    },
+    {
+      "column": "F_M_HT",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "NaN (0/1 flag)",
+      "raw_nan_sb_le2021": 0.0028,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC state reporting flag; administrative metadata, not a patient feature."
+    },
+    {
+      "column": "F_PWGT",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "NaN (0/1 flag)",
+      "raw_nan_sb_le2021": 0.0028,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC state reporting flag; administrative metadata, not a patient feature."
+    },
+    {
+      "column": "F_WIC",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "NaN (0/1 flag)",
+      "raw_nan_sb_le2021": 0.0028,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC state reporting flag; administrative metadata, not a patient feature."
+    },
+    {
+      "column": "F_RF_PDIAB",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "NaN (0/1 flag)",
+      "raw_nan_sb_le2021": 0.0028,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC state reporting flag; administrative metadata, not a patient feature."
+    },
+    {
+      "column": "F_RF_GDIAB",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "NaN (0/1 flag)",
+      "raw_nan_sb_le2021": 0.0028,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC state reporting flag; administrative metadata, not a patient feature."
+    },
+    {
+      "column": "F_RF_PHYPER",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "NaN (0/1 flag)",
+      "raw_nan_sb_le2021": 0.0028,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC state reporting flag; administrative metadata, not a patient feature."
+    },
+    {
+      "column": "F_RF_GHYPER",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "NaN (0/1 flag)",
+      "raw_nan_sb_le2021": 0.0028,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC state reporting flag; administrative metadata, not a patient feature."
+    },
+    {
+      "column": "F_RF_CESAR",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "NaN (0/1 flag)",
+      "raw_nan_sb_le2021": 0.0028,
+      "raw_nan_lb_le2021": 0.1667,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC state reporting flag; administrative metadata, not a patient feature."
+    },
+    {
+      "column": "F_RF_NCESAR",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "NaN (0/1 flag)",
+      "raw_nan_sb_le2021": 0.0028,
+      "raw_nan_lb_le2021": 0.1667,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC state reporting flag; administrative metadata, not a patient feature."
+    },
+    {
+      "column": "F_MM_AICU",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "NaN (0/1 flag)",
+      "raw_nan_sb_le2021": 0.0028,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC state reporting flag; administrative metadata, not a patient feature."
+    },
+    {
+      "column": "F_MPCB",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "NaN (0/1 flag)",
+      "raw_nan_sb_le2021": 0.0028,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC state reporting flag; administrative metadata, not a patient feature."
+    },
+    {
+      "column": "F_CIGS_0",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "NaN (0/1 flag)",
+      "raw_nan_sb_le2021": 0.0028,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC state reporting flag; administrative metadata, not a patient feature."
+    },
+    {
+      "column": "F_CIGS_1",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "NaN (0/1 flag)",
+      "raw_nan_sb_le2021": 0.0028,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC state reporting flag; administrative metadata, not a patient feature."
+    },
+    {
+      "column": "F_CIGS_2",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "NaN (0/1 flag)",
+      "raw_nan_sb_le2021": 0.0028,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC state reporting flag; administrative metadata, not a patient feature."
+    },
+    {
+      "column": "F_CIGS_3",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "NaN (0/1 flag)",
+      "raw_nan_sb_le2021": 0.0028,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "No",
+      "passed_all_checks": false,
+      "reason": "CDC state reporting flag; administrative metadata, not a patient feature."
+    },
+    {
+      "column": "OUTCOME",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "None (0=LB, 1=SB)",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "Target",
+      "passed_all_checks": false,
+      "reason": "Outcome label (stillbirth=1 vs live birth=0)."
+    },
+    {
+      "column": "YEAR",
+      "in_birth_and_fetal_death": true,
+      "known_before_delivery": "No",
+      "unknown_coding": "None (2016-2023)",
+      "raw_nan_sb_le2021": 0.0,
+      "raw_nan_lb_le2021": 0.0,
+      "used_now": "Split",
+      "passed_all_checks": false,
+      "reason": "Calendar year used strictly for temporal train/val/test split."
+    }
+  ],
+  "stage2_recording_checks_le2021": {
+    "MHISPX": {
+      "lb_2016_2017_nan_rate": 1.0,
+      "lb_2021_code6_rate": 1.0,
+      "verdict": "REJECT (file/year codebook mismatch)"
+    },
+    "LBO_REC": {
+      "sb_eq_min_priorlive_8": 0.8706,
+      "lb_eq_min_priorlive_plus1_8": 0.9864,
+      "verdict": "REJECT (direct outcome leakage)"
+    },
+    "DLMP_YY": {
+      "same_year_as_delivery_sb": 0.3644,
+      "same_year_as_delivery_lb": 0.2399,
+      "verdict": "REJECT (delivery-timing/calendar leak)"
+    },
+    "ILLB_R": {
+      "singleton_multiparous_lt12m_sb": 0.0453,
+      "singleton_multiparous_lt12m_lb": 0.0135,
+      "plural_code3_share_sb": 0.2424,
+      "plural_code3_share_lb": 0.4284,
+      "val2021_ga_stratified": {
+        "all": {
+          "n_sb": 15480,
+          "n_lb": 42614,
+          "e4c_auc": 0.659392,
+          "e4c_plus_illb_auc": 0.666462,
+          "diff": 0.00707
+        },
+        "twins_plus": {
+          "n_sb": 1159,
+          "n_lb": 1177,
+          "e4c_auc": 0.733541,
+          "e4c_plus_illb_auc": 0.75515,
+          "diff": 0.021608
+        },
+        "ga_20_27w": {
+          "n_sb": 7185,
+          "n_lb": 251,
+          "e4c_auc": 0.511256,
+          "e4c_plus_illb_auc": 0.51132,
+          "diff": 6.4e-05
+        },
+        "ga_28_36w": {
+          "n_sb": 5272,
+          "n_lb": 4754,
+          "e4c_auc": 0.570302,
+          "e4c_plus_illb_auc": 0.573256,
+          "diff": 0.002954
+        },
+        "ga_37plus_singletons": {
+          "n_sb": 2890,
+          "n_lb": 37092,
+          "e4c_auc": 0.633403,
+          "e4c_plus_illb_auc": 0.633487,
+          "diff": 8.4e-05
+        }
+      },
+      "verdict": "REJECT (delivery-date & co-twin live-birth leak)"
+    }
+  },
+  "stage2_passing_new_columns": [
+    "M_Ht_In",
+    "PWgt_R",
+    "RF_CESARN",
+    "CIG_0",
+    "CIG_1",
+    "DLMP_MM",
+    "FAGECOMB"
+  ],
+  "stage2_cleaning_log": [
+    {
+      "column": "MAGER",
+      "type": "numeric",
+      "sentinels": [
+        99
+      ],
+      "bounds": [
+        12,
+        55
+      ],
+      "changed_sb": 0,
+      "changed_lb": 0,
+      "raw_min_max_sb": [
+        12.0,
+        50.0
+      ],
+      "clean_min_max_sb": [
+        12.0,
+        50.0
+      ],
+      "clean_min_max_lb": [
+        12.0,
+        50.0
+      ]
+    },
+    {
+      "column": "BMI",
+      "type": "numeric",
+      "sentinels": [
+        99.9
+      ],
+      "bounds": [
+        12.0,
+        70.0
+      ],
+      "changed_sb": 22836,
+      "changed_lb": 8189,
+      "raw_min_max_sb": [
+        13.0,
+        99.9
+      ],
+      "clean_min_max_sb": [
+        13.0,
+        69.5
+      ],
+      "clean_min_max_lb": [
+        13.0,
+        69.0
+      ]
+    },
+    {
+      "column": "PRIORDEAD",
+      "type": "numeric",
+      "sentinels": [
+        99
+      ],
+      "bounds": [
+        0,
+        30
+      ],
+      "changed_sb": 10042,
+      "changed_lb": 894,
+      "raw_min_max_sb": [
+        0.0,
+        99.0
+      ],
+      "clean_min_max_sb": [
+        0.0,
+        20.0
+      ],
+      "clean_min_max_lb": [
+        0.0,
+        12.0
+      ]
+    },
+    {
+      "column": "PRIORLIVE",
+      "type": "numeric",
+      "sentinels": [
+        99
+      ],
+      "bounds": [
+        0,
+        30
+      ],
+      "changed_sb": 7517,
+      "changed_lb": 521,
+      "raw_min_max_sb": [
+        0.0,
+        99.0
+      ],
+      "clean_min_max_sb": [
+        0.0,
+        18.0
+      ],
+      "clean_min_max_lb": [
+        0.0,
+        19.0
+      ]
+    },
+    {
+      "column": "DPLURAL",
+      "type": "numeric",
+      "sentinels": [
+        9
+      ],
+      "bounds": [
+        1,
+        5
+      ],
+      "changed_sb": 138,
+      "changed_lb": 0,
+      "raw_min_max_sb": [
+        1.0,
+        9.0
+      ],
+      "clean_min_max_sb": [
+        1.0,
+        5.0
+      ],
+      "clean_min_max_lb": [
+        1.0,
+        5.0
+      ]
+    },
+    {
+      "column": "M_Ht_In",
+      "type": "numeric",
+      "sentinels": [
+        99
+      ],
+      "bounds": [
+        30,
+        84
+      ],
+      "changed_sb": 11488,
+      "changed_lb": 1921,
+      "raw_min_max_sb": [
+        30.0,
+        99.0
+      ],
+      "clean_min_max_sb": [
+        30.0,
+        78.0
+      ],
+      "clean_min_max_lb": [
+        36.0,
+        78.0
+      ]
+    },
+    {
+      "column": "PWgt_R",
+      "type": "numeric",
+      "sentinels": [
+        999
+      ],
+      "bounds": [
+        75,
+        400
+      ],
+      "changed_sb": 20696,
+      "changed_lb": 7204,
+      "raw_min_max_sb": [
+        75.0,
+        999.0
+      ],
+      "clean_min_max_sb": [
+        75.0,
+        375.0
+      ],
+      "clean_min_max_lb": [
+        75.0,
+        375.0
+      ]
+    },
+    {
+      "column": "RF_CESARN",
+      "type": "numeric",
+      "sentinels": [
+        99
+      ],
+      "bounds": [
+        0,
+        30
+      ],
+      "changed_sb": 10596,
+      "changed_lb": 380,
+      "raw_min_max_sb": [
+        0.0,
+        99.0
+      ],
+      "clean_min_max_sb": [
+        0.0,
+        10.0
+      ],
+      "clean_min_max_lb": [
+        0.0,
+        8.0
+      ]
+    },
+    {
+      "column": "CIG_0",
+      "type": "numeric",
+      "sentinels": [
+        99
+      ],
+      "bounds": [
+        0,
+        98
+      ],
+      "changed_sb": 14200,
+      "changed_lb": 1591,
+      "raw_min_max_sb": [
+        0.0,
+        99.0
+      ],
+      "clean_min_max_sb": [
+        0.0,
+        98.0
+      ],
+      "clean_min_max_lb": [
+        0.0,
+        98.0
+      ]
+    },
+    {
+      "column": "CIG_1",
+      "type": "numeric",
+      "sentinels": [
+        99
+      ],
+      "bounds": [
+        0,
+        98
+      ],
+      "changed_sb": 14323,
+      "changed_lb": 1578,
+      "raw_min_max_sb": [
+        0.0,
+        99.0
+      ],
+      "clean_min_max_sb": [
+        0.0,
+        98.0
+      ],
+      "clean_min_max_lb": [
+        0.0,
+        98.0
+      ]
+    },
+    {
+      "column": "DLMP_MM",
+      "type": "numeric",
+      "sentinels": [
+        99
+      ],
+      "bounds": [
+        1,
+        12
+      ],
+      "changed_sb": 27926,
+      "changed_lb": 16147,
+      "raw_min_max_sb": [
+        1.0,
+        99.0
+      ],
+      "clean_min_max_sb": [
+        1.0,
+        12.0
+      ],
+      "clean_min_max_lb": [
+        1.0,
+        12.0
+      ]
+    },
+    {
+      "column": "FAGECOMB",
+      "type": "numeric",
+      "sentinels": [
+        99
+      ],
+      "bounds": [
+        12,
+        98
+      ],
+      "changed_sb": 46927,
+      "changed_lb": 40796,
+      "raw_min_max_sb": [
+        9.0,
+        99.0
+      ],
+      "clean_min_max_sb": [
+        12.0,
+        98.0
+      ],
+      "clean_min_max_lb": [
+        13.0,
+        85.0
+      ]
+    },
+    {
+      "column": "RF_GDIAB",
+      "type": "categorical",
+      "sentinels": [
+        "U",
+        "9",
+        "99",
+        "Unknown"
+      ],
+      "changed_sb": 9949,
+      "changed_lb": 357
+    },
+    {
+      "column": "RF_GHYPE",
+      "type": "categorical",
+      "sentinels": [
+        "U",
+        "9",
+        "99",
+        "Unknown"
+      ],
+      "changed_sb": 9949,
+      "changed_lb": 357
+    },
+    {
+      "column": "RF_EHYPE",
+      "type": "categorical",
+      "sentinels": [
+        "U",
+        "9",
+        "99",
+        "Unknown"
+      ],
+      "changed_sb": 9949,
+      "changed_lb": 357
+    },
+    {
+      "column": "RF_CESAR",
+      "type": "categorical",
+      "sentinels": [
+        "U",
+        "9",
+        "99",
+        "Unknown"
+      ],
+      "changed_sb": 9949,
+      "changed_lb": 314
+    },
+    {
+      "column": "RF_ARTEC",
+      "type": "categorical",
+      "sentinels": [
+        "U",
+        "9",
+        "99",
+        "Unknown"
+      ],
+      "changed_sb": 10157,
+      "changed_lb": 701
+    },
+    {
+      "column": "RF_INFTR",
+      "type": "categorical",
+      "sentinels": [
+        "U",
+        "9",
+        "99",
+        "Unknown"
+      ],
+      "changed_sb": 9949,
+      "changed_lb": 357
+    },
+    {
+      "column": "RF_FEDRG",
+      "type": "categorical",
+      "sentinels": [
+        "U",
+        "9",
+        "99",
+        "Unknown"
+      ],
+      "changed_sb": 10157,
+      "changed_lb": 701
+    },
+    {
+      "column": "CIG_REC",
+      "type": "categorical",
+      "sentinels": [
+        "U",
+        "9",
+        "99",
+        "Unknown"
+      ],
+      "changed_sb": 14286,
+      "changed_lb": 1562
+    }
+  ],
+  "stage3_validation_2021": {
+    "train_years": "2016-2020",
+    "val_year": 2021,
+    "common_val_n_sb": 11628,
+    "common_val_n_lb": 37607,
+    "baselines": {
+      "E8c": {
+        "val_own_n": 60387,
+        "val_own_auc": 0.65608,
+        "val_common_auc": 0.655352
+      },
+      "E4c": {
+        "val_own_n": 60323,
+        "val_own_auc": 0.665767,
+        "val_common_auc": 0.665141
+      }
+    },
+    "candidates": [
+      {
+        "name": "E4c_plus_5core_xgb",
+        "added_cols": [
+          "M_Ht_In",
+          "PWgt_R",
+          "RF_CESARN",
+          "CIG_0",
+          "CIG_1"
+        ],
+        "builder": "default",
+        "train_le2020_n": 260181,
+        "val_2021_own_n": 60255,
+        "val_2021_retention_vs_e4c": 0.9989,
+        "val_2021_own_auc": 0.666984,
+        "val_2021_common_auc": 0.666327,
+        "val_2021_common_gain_vs_e4c": 0.001186
+      },
+      {
+        "name": "E4c_plus_5core_xgb_reg",
+        "added_cols": [
+          "M_Ht_In",
+          "PWgt_R",
+          "RF_CESARN",
+          "CIG_0",
+          "CIG_1"
+        ],
+        "builder": "reg_d4",
+        "train_le2020_n": 260181,
+        "val_2021_own_n": 60255,
+        "val_2021_retention_vs_e4c": 0.9989,
+        "val_2021_own_auc": 0.6669,
+        "val_2021_common_auc": 0.666229,
+        "val_2021_common_gain_vs_e4c": 0.001088
+      },
+      {
+        "name": "E4c_plus_6_dlmp_xgb",
+        "added_cols": [
+          "M_Ht_In",
+          "PWgt_R",
+          "RF_CESARN",
+          "CIG_0",
+          "CIG_1",
+          "DLMP_MM"
+        ],
+        "builder": "default",
+        "train_le2020_n": 244417,
+        "val_2021_own_n": 56924,
+        "val_2021_retention_vs_e4c": 0.9437,
+        "val_2021_own_auc": 0.663222,
+        "val_2021_common_auc": 0.666427,
+        "val_2021_common_gain_vs_e4c": 0.001286
+      },
+      {
+        "name": "E4c_plus_6_fage_xgb",
+        "added_cols": [
+          "M_Ht_In",
+          "PWgt_R",
+          "RF_CESARN",
+          "CIG_0",
+          "CIG_1",
+          "FAGECOMB"
+        ],
+        "builder": "default",
+        "train_le2020_n": 220856,
+        "val_2021_own_n": 51812,
+        "val_2021_retention_vs_e4c": 0.8589,
+        "val_2021_own_auc": 0.671781,
+        "val_2021_common_auc": 0.668095,
+        "val_2021_common_gain_vs_e4c": 0.002954
+      },
+      {
+        "name": "E4c_plus_7all_xgb",
+        "added_cols": [
+          "M_Ht_In",
+          "PWgt_R",
+          "RF_CESARN",
+          "CIG_0",
+          "CIG_1",
+          "DLMP_MM",
+          "FAGECOMB"
+        ],
+        "builder": "default",
+        "train_le2020_n": 209032,
+        "val_2021_own_n": 49235,
+        "val_2021_retention_vs_e4c": 0.8162,
+        "val_2021_own_auc": 0.667508,
+        "val_2021_common_auc": 0.667508,
+        "val_2021_common_gain_vs_e4c": 0.002367
+      }
+    ],
+    "selected_winner": "E4c_plus_6_fage_xgb",
+    "winner_added_cols": [
+      "M_Ht_In",
+      "PWgt_R",
+      "RF_CESARN",
+      "CIG_0",
+      "CIG_1",
+      "FAGECOMB"
+    ],
+    "winner_refit_le2021_n": 272668,
+    "winner_refit_le2021_sb": 79350,
+    "winner_refit_le2021_lb": 193318
+  },
+  "stage4_test_ge2022": {
+    "test_years": "2022-2023",
+    "n_boot": 5000,
+    "seed": 42,
+    "own_complete_case": {
+      "E8c": {
+        "n_sb": 31193,
+        "n_lb": 87300,
+        "auc": 0.654189,
+        "ci95": [
+          0.650455,
+          0.657869
+        ]
+      },
+      "E4c": {
+        "n_sb": 31152,
+        "n_lb": 87250,
+        "auc": 0.664476,
+        "ci95": [
+          0.660844,
+          0.668081
+        ]
+      },
+      "New_model": {
+        "n_sb": 24558,
+        "n_lb": 78292,
+        "auc": 0.670014,
+        "ci95": [
+          0.66601,
+          0.674081
+        ]
+      }
+    },
+    "paired_identical_complete_case": {
+      "models": {
+        "E8c": {
+          "n_sb": 24558,
+          "n_lb": 78292,
+          "auc": 0.655428,
+          "ci95": [
+            0.651446,
+            0.659587
+          ]
+        },
+        "E4c": {
+          "n_sb": 24558,
+          "n_lb": 78292,
+          "auc": 0.666344,
+          "ci95": [
+            0.662364,
+            0.670407
+          ]
+        },
+        "New_model": {
+          "n_sb": 24558,
+          "n_lb": 78292,
+          "auc": 0.670014,
+          "ci95": [
+            0.66601,
+            0.674081
+          ]
+        }
+      },
+      "paired_diffs": {
+        "New_model_minus_E4c": {
+          "diff": 0.00367,
+          "ci95": [
+            0.002635,
+            0.004727
+          ],
+          "ci_excludes_zero": true,
+          "meets_keep_rule_ge_0005_and_ci_gt_0": false
+        },
+        "New_model_minus_E8c": {
+          "diff": 0.014586,
+          "ci95": [
+            0.012777,
+            0.016423
+          ],
+          "ci_excludes_zero": true,
+          "meets_keep_rule_ge_0005_and_ci_gt_0": true
+        },
+        "E4c_minus_E8c": {
+          "diff": 0.010916,
+          "ci95": [
+            0.009353,
+            0.012497
+          ],
+          "ci_excludes_zero": true,
+          "meets_keep_rule_ge_0005_and_ci_gt_0": true
+        }
+      }
+    },
+    "keep_new_model_vs_e4c": false,
+    "verdict": "REJECT NEW MODEL (KEEP E4c/E8c)"
+  }
+}
