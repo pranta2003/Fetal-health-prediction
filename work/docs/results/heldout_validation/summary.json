@@ -8,6 +8,62 @@
       "metrics_mm": {
         "n_images": 22,
         "n_patients": 22,
+        "mae": 5.78474090909091,
+        "sd_abs_error": 3.2364068555905408,
+        "median_abs": 4.566599999999994,
+        "p95_abs": 11.02320499999999,
+        "bias": 4.759659090909088,
+        "sd_signed": 4.668823222556719,
+        "ba_lower": -4.391234425302081,
+        "ba_upper": 13.910552607120259,
+        "mean_abs_pct": 2.278561546871526,
+        "bias_pct": 1.9034495384024916,
+        "ci95": {
+          "mae": [
+            4.487653977272722,
+            7.132962954545447
+          ],
+          "sd_abs_error": [
+            2.213776433953021,
+            3.835387812620041
+          ],
+          "median_abs": [
+            3.9307000000000016,
+            6.950550000000021
+          ],
+          "p95_abs": [
+            8.076100000000054,
+            12.614900000000034
+          ],
+          "bias": [
+            2.7250380681818203,
+            6.518656818181824
+          ],
+          "sd_signed": [
+            2.9999609765006836,
+            5.901390926677061
+          ],
+          "ba_lower": [
+            -7.97716630211752,
+            -0.24051266146131628
+          ],
+          "ba_upper": [
+            10.599453284122298,
+            16.33071427258577
+          ],
+          "mean_abs_pct": [
+            1.8745696614244143,
+            2.6611115900893125
+          ],
+          "bias_pct": [
+            1.1981181064451936,
+            2.469877394542802
+          ]
+        }
+      },
+      "pre_fix_metrics_mm": {
+        "n_images": 22,
+        "n_patients": 22,
         "mae": 7.738451845878289,
         "sd_abs_error": 7.728206987369472,
         "median_abs": 4.974488209216858,
@@ -60,7 +116,8 @@
             2.1475047873678323
           ]
         }
-      }
+      },
+      "post_fix_note": "post-fix (PR #150 hc_infer.py grayscale fix, found using these 22 cases); pre-fix RGB-bugged values preserved in pre_fix_metrics_mm"
     },
     "triplet22:BPD(2b of HC ellipse)": {
       "label": "different source, caliper-derived reference (FP/UCL never in HC training; triplet subset); BPD not validated",
@@ -68,6 +125,62 @@
       "n_failed": 0,
       "failed_case_ids": [],
       "metrics_mm": {
+        "n_images": 22,
+        "n_patients": 22,
+        "mae": 1.4813888490087423,
+        "sd_abs_error": 0.9732265899290152,
+        "median_abs": 1.3020750021051306,
+        "p95_abs": 2.8662785469213037,
+        "bias": 1.4110961713706134,
+        "sd_signed": 1.0771130125672623,
+        "ba_lower": -0.7000453332612206,
+        "ba_upper": 3.5222376760024474,
+        "mean_abs_pct": 2.101368054465224,
+        "bias_pct": 2.0069689629898333,
+        "ci95": {
+          "mae": [
+            1.116585702604023,
+            1.9746101011222423
+          ],
+          "sd_abs_error": [
+            0.4981716327026558,
+            1.402932081850576
+          ],
+          "median_abs": [
+            0.9500311947219657,
+            1.6836415186328253
+          ],
+          "p95_abs": [
+            1.9212914533660004,
+            4.69458098669061
+          ],
+          "bias": [
+            0.9838208271349349,
+            1.9148920655310604
+          ],
+          "sd_signed": [
+            0.5761301494439118,
+            1.5179715602484285
+          ],
+          "ba_lower": [
+            -1.4349926573140266,
+            0.23024961685082665
+          ],
+          "ba_upper": [
+            2.365387425412457,
+            4.705011084368251
+          ],
+          "mean_abs_pct": [
+            1.6538702896662825,
+            2.6098224585289684
+          ],
+          "bias_pct": [
+            1.4689397737344965,
+            2.5534366458500135
+          ]
+        }
+      },
+      "pre_fix_metrics_mm": {
         "n_images": 22,
         "n_patients": 22,
         "mae": 2.349542448585652,
@@ -122,7 +235,8 @@
             2.038827333756235
           ]
         }
-      }
+      },
+      "post_fix_note": "post-fix (PR #150 hc_infer.py grayscale fix, found using these 22 cases); pre-fix RGB-bugged values preserved in pre_fix_metrics_mm"
     },
     "ac_test147:AC": {
       "label": "internal, used to compare recipes (AC test, not in training)",
@@ -256,6 +370,62 @@
       "metrics_mm": {
         "n_images": 22,
         "n_patients": 22,
+        "mae": 0.7710774588454126,
+        "sd_abs_error": 0.6455053439710057,
+        "median_abs": 0.5217412979513565,
+        "p95_abs": 1.8591738746604285,
+        "bias": -0.11113029244494771,
+        "sd_signed": 1.0132186163548986,
+        "ba_lower": -2.097038780500549,
+        "ba_upper": 1.8747781956106535,
+        "mean_abs_pct": 1.6469741863803842,
+        "bias_pct": -0.22371617948646108,
+        "ci95": {
+          "mae": [
+            0.515248685303841,
+            1.057955685427846
+          ],
+          "sd_abs_error": [
+            0.43757883734489755,
+            0.7939473324991081
+          ],
+          "median_abs": [
+            0.30870137301618467,
+            1.0758863380591634
+          ],
+          "p95_abs": [
+            1.361993881303634,
+            2.2679356346659887
+          ],
+          "bias": [
+            -0.5267060142875498,
+            0.3087329819946696
+          ],
+          "sd_signed": [
+            0.68450387266328,
+            1.2798435323972963
+          ],
+          "ba_lower": [
+            -2.677914075320869,
+            -1.3489998181984237
+          ],
+          "ba_upper": [
+            1.030128782503554,
+            2.6265280562789735
+          ],
+          "mean_abs_pct": [
+            1.1149865660697267,
+            2.227961824548509
+          ],
+          "bias_pct": [
+            -1.124964778464515,
+            0.6650649433321729
+          ]
+        }
+      },
+      "pre_fix_metrics_mm": {
+        "n_images": 22,
+        "n_patients": 22,
         "mae": 1.0321537807589831,
         "sd_abs_error": 1.1038563241114865,
         "median_abs": 0.6788064149100634,
@@ -308,7 +478,8 @@
             0.06250606364001286
           ]
         }
-      }
+      },
+      "post_fix_note": "post-fix (PR #153 fl_infer.py FL-1/2/3 training-parity fixes, CPU); pre-fix values preserved in pre_fix_metrics_mm"
     },
     "fl_test348:FL_oof_fold": {
       "label": "internal cross-validated, selection-exposed (FL OOF fold)",
@@ -316,6 +487,62 @@
       "n_failed": 0,
       "failed_case_ids": [],
       "metrics_mm": {
+        "n_images": 348,
+        "n_patients": 266,
+        "mae": 0.8750869210686087,
+        "sd_abs_error": 1.3185117656400236,
+        "median_abs": 0.5198444617701163,
+        "p95_abs": 3.021375181497295,
+        "bias": 0.0428092687414625,
+        "sd_signed": 1.5825989167158128,
+        "ba_lower": -3.0590846080215304,
+        "ba_upper": 3.1447031455044554,
+        "mean_abs_pct": 2.0445859708641936,
+        "bias_pct": 0.1560964345715348,
+        "ci95": {
+          "mae": [
+            0.7503560623230039,
+            1.0100229786313215
+          ],
+          "sd_abs_error": [
+            0.9857773300273642,
+            1.6188144894209175
+          ],
+          "median_abs": [
+            0.4400875629617144,
+            0.5775657335923938
+          ],
+          "p95_abs": [
+            2.1929017927312278,
+            3.8938511920559336
+          ],
+          "bias": [
+            -0.13229892069177043,
+            0.20903576818375516
+          ],
+          "sd_signed": [
+            1.2490200971725254,
+            1.8908843606654346
+          ],
+          "ba_lower": [
+            -3.6725159195657073,
+            -2.4201528240847474
+          ],
+          "ba_upper": [
+            2.4328490130093634,
+            3.8147415932218864
+          ],
+          "mean_abs_pct": [
+            1.7228079564236902,
+            2.3727109293178303
+          ],
+          "bias_pct": [
+            -0.2908701972801246,
+            0.6069447600297548
+          ]
+        }
+      },
+      "pre_fix_metrics_mm": {
         "n_images": 348,
         "n_patients": 266,
         "mae": 0.988918556329721,
@@ -370,7 +597,8 @@
             0.3689876783805452
           ]
         }
-      }
+      },
+      "post_fix_note": "post-fix (PR #153 fl_infer.py FL-1/2/3 training-parity fixes; saved 3-seed OOF, CPU parity <= 0.0452 mm); pre-fix values preserved in pre_fix_metrics_mm"
     },
     "triplet22:FL_oof_fold": {
       "label": "internal cross-validated, selection-exposed (FL OOF triplet subset)",
@@ -378,6 +606,62 @@
       "n_failed": 0,
       "failed_case_ids": [],
       "metrics_mm": {
+        "n_images": 22,
+        "n_patients": 22,
+        "mae": 0.9571082596519566,
+        "sd_abs_error": 1.1945059885954827,
+        "median_abs": 0.5719149218335513,
+        "p95_abs": 2.1965728567431575,
+        "bias": 0.040237831447812795,
+        "sd_signed": 1.5442882891499015,
+        "ba_lower": -2.9865672152859943,
+        "ba_upper": 3.0670428781816197,
+        "mean_abs_pct": 1.9598827870082751,
+        "bias_pct": -0.020224792606855634,
+        "ci95": {
+          "mae": [
+            0.5424566826503131,
+            1.5160245025180814
+          ],
+          "sd_abs_error": [
+            0.5031845668560255,
+            1.8054038194222932
+          ],
+          "median_abs": [
+            0.23814500313325496,
+            1.1096472807279838
+          ],
+          "p95_abs": [
+            1.4166427222677669,
+            5.444633152645807
+          ],
+          "bias": [
+            -0.5352705405173445,
+            0.7560169299576623
+          ],
+          "sd_signed": [
+            0.7577936456899498,
+            2.2740875740987105
+          ],
+          "ba_lower": [
+            -4.0449405295650065,
+            -1.4758352228138747
+          ],
+          "ba_upper": [
+            1.2515065095535531,
+            4.993416327308305
+          ],
+          "mean_abs_pct": [
+            1.1883724978547185,
+            2.9063109418826416
+          ],
+          "bias_pct": [
+            -1.1581888857423344,
+            1.2550600737399547
+          ]
+        }
+      },
+      "pre_fix_metrics_mm": {
         "n_images": 22,
         "n_patients": 22,
         "mae": 1.3805439112420161,
@@ -432,7 +716,8 @@
             0.7735440774392962
           ]
         }
-      }
+      },
+      "post_fix_note": "post-fix (PR #153 fl_infer.py FL-1/2/3 training-parity fixes, CPU); pre-fix values preserved in pre_fix_metrics_mm"
     }
   },
   "triplets": {
@@ -448,14 +733,14 @@
     "ga_source": "GA is NOT in the data; pipeline takes GA as a user input. Here GA = Hadlock 1984 HC->GA from the ANNOTATED HC, used identically for reference and predicted EFW. GA is therefore derived from HC, so the percentile comparison is NOT independent.",
     "gated_primary": {
       "n": 20,
-      "abs_pct_error_mean": 4.491061391202253,
-      "abs_pct_error_median": 2.482430285786811,
-      "abs_pct_error_p95": 13.694237404123832,
-      "bias_pct": -1.6744244253779512,
-      "bias_g": -17.933327978907087,
-      "percentile_diff_mean": -4.168633429622345,
-      "percentile_diff_mean_abs": 9.239762183686484,
-      "percentile_diff_max_abs": 44.15500398695701,
+      "abs_pct_error_mean": 3.050143545324304,
+      "abs_pct_error_median": 2.006264391993933,
+      "abs_pct_error_p95": 9.677049956047005,
+      "bias_pct": -0.10094535435636336,
+      "bias_g": -4.313031258901461,
+      "percentile_diff_mean": -0.6797953602174042,
+      "percentile_diff_mean_abs": 5.978214633147806,
+      "percentile_diff_max_abs": 30.635562601246505,
       "flags": {
         "lt3": {
           "ref_pos_pred_pos": 1,
@@ -481,36 +766,169 @@
       },
       "ci95": {
         "abs_pct_error_mean": [
-          2.5642661576539436,
-          6.519978361073915
+          1.7365383994188115,
+          4.518392314579013
         ],
         "abs_pct_error_median": [
-          1.1031195316400102,
-          5.360777921888996
+          0.9869685697730497,
+          3.6364000651292168
         ],
         "abs_pct_error_p95": [
-          6.609728538032725,
-          13.790243008428693
+          4.196647227052944,
+          13.182629802038301
         ],
         "bias_pct": [
-          -4.388947940640155,
-          0.9247720910827536
+          -2.0572603455131224,
+          1.6950634538511786
         ],
         "bias_g": [
-          -54.01748113898757,
-          16.552982149494113
+          -33.138837038534824,
+          23.850644333504082
         ],
         "percentile_diff_mean": [
-          -10.855484602253307,
-          1.5566814759312335
+          -4.812585347461611,
+          3.039198881929225
         ],
         "percentile_diff_mean_abs": [
-          4.549687128291183,
-          14.707685469062241
+          3.185352857964017,
+          9.241414358915662
         ]
       }
     },
     "ungated_all_usable": {
+      "n": 20,
+      "abs_pct_error_mean": 3.050143545324304,
+      "abs_pct_error_median": 2.006264391993933,
+      "abs_pct_error_p95": 9.677049956047005,
+      "bias_pct": -0.10094535435636336,
+      "bias_g": -4.313031258901461,
+      "percentile_diff_mean": -0.6797953602174042,
+      "percentile_diff_mean_abs": 5.978214633147806,
+      "percentile_diff_max_abs": 30.635562601246505,
+      "flags": {
+        "lt3": {
+          "ref_pos_pred_pos": 1,
+          "ref_neg_pred_pos": 0,
+          "ref_pos_pred_neg": 0,
+          "ref_neg_pred_neg": 19,
+          "agreement": 1.0
+        },
+        "lt10": {
+          "ref_pos_pred_pos": 2,
+          "ref_neg_pred_pos": 1,
+          "ref_pos_pred_neg": 1,
+          "ref_neg_pred_neg": 16,
+          "agreement": 0.9
+        },
+        "gt90": {
+          "ref_pos_pred_pos": 2,
+          "ref_neg_pred_pos": 1,
+          "ref_pos_pred_neg": 0,
+          "ref_neg_pred_neg": 17,
+          "agreement": 0.95
+        }
+      },
+      "ci95": {
+        "abs_pct_error_mean": [
+          1.7365383994188115,
+          4.518392314579013
+        ],
+        "abs_pct_error_median": [
+          0.9869685697730497,
+          3.6364000651292168
+        ],
+        "abs_pct_error_p95": [
+          4.196647227052944,
+          13.182629802038301
+        ],
+        "bias_pct": [
+          -2.0572603455131224,
+          1.6950634538511786
+        ],
+        "bias_g": [
+          -33.138837038534824,
+          23.850644333504082
+        ],
+        "percentile_diff_mean": [
+          -4.812585347461611,
+          3.039198881929225
+        ],
+        "percentile_diff_mean_abs": [
+          3.185352857964017,
+          9.241414358915662
+        ]
+      }
+    },
+    "gated_with_FL_oof_fold": {
+      "n": 20,
+      "abs_pct_error_mean": 3.2558841800910967,
+      "abs_pct_error_median": 2.2099313443596156,
+      "abs_pct_error_p95": 10.16772705033924,
+      "bias_pct": 0.09563164463218636,
+      "bias_g": 1.4590735341288052,
+      "percentile_diff_mean": -0.6821498651830868,
+      "percentile_diff_mean_abs": 6.086075789049223,
+      "percentile_diff_max_abs": 32.326086104899524,
+      "flags": {
+        "lt3": {
+          "ref_pos_pred_pos": 1,
+          "ref_neg_pred_pos": 0,
+          "ref_pos_pred_neg": 0,
+          "ref_neg_pred_neg": 19,
+          "agreement": 1.0
+        },
+        "lt10": {
+          "ref_pos_pred_pos": 2,
+          "ref_neg_pred_pos": 1,
+          "ref_pos_pred_neg": 1,
+          "ref_neg_pred_neg": 16,
+          "agreement": 0.9
+        },
+        "gt90": {
+          "ref_pos_pred_pos": 2,
+          "ref_neg_pred_pos": 1,
+          "ref_pos_pred_neg": 0,
+          "ref_neg_pred_neg": 17,
+          "agreement": 0.95
+        }
+      },
+      "ci95": {
+        "abs_pct_error_mean": [
+          1.8589835834345867,
+          4.777252068338381
+        ],
+        "abs_pct_error_median": [
+          1.2117148915737035,
+          3.350722642479984
+        ],
+        "abs_pct_error_p95": [
+          3.9978530411362816,
+          13.298844666342493
+        ],
+        "bias_pct": [
+          -1.9709158658673156,
+          2.1113920584315173
+        ],
+        "bias_g": [
+          -31.8741342626393,
+          36.541035170700155
+        ],
+        "percentile_diff_mean": [
+          -4.964227446937068,
+          3.1141520158048372
+        ],
+        "percentile_diff_mean_abs": [
+          3.171448625534106,
+          9.531061540281888
+        ]
+      }
+    },
+    "n_flags_ref": {
+      "lt3": 1,
+      "lt10": 3,
+      "gt90": 2
+    },
+    "pre_fix_gated_primary": {
       "n": 20,
       "abs_pct_error_mean": 4.491061391202253,
       "abs_pct_error_median": 2.482430285786811,
@@ -574,7 +992,73 @@
         ]
       }
     },
-    "gated_with_FL_oof_fold": {
+    "gated_primary_post_fix_note": "post-fix (HC PR #150 grayscale fix [found using these 22 cases] + FL PR #153 parity fix); pre-fix preserved in pre_fix_gated_primary",
+    "pre_fix_ungated_all_usable": {
+      "n": 20,
+      "abs_pct_error_mean": 4.491061391202253,
+      "abs_pct_error_median": 2.482430285786811,
+      "abs_pct_error_p95": 13.694237404123832,
+      "bias_pct": -1.6744244253779512,
+      "bias_g": -17.933327978907087,
+      "percentile_diff_mean": -4.168633429622345,
+      "percentile_diff_mean_abs": 9.239762183686484,
+      "percentile_diff_max_abs": 44.15500398695701,
+      "flags": {
+        "lt3": {
+          "ref_pos_pred_pos": 1,
+          "ref_neg_pred_pos": 0,
+          "ref_pos_pred_neg": 0,
+          "ref_neg_pred_neg": 19,
+          "agreement": 1.0
+        },
+        "lt10": {
+          "ref_pos_pred_pos": 2,
+          "ref_neg_pred_pos": 1,
+          "ref_pos_pred_neg": 1,
+          "ref_neg_pred_neg": 16,
+          "agreement": 0.9
+        },
+        "gt90": {
+          "ref_pos_pred_pos": 2,
+          "ref_neg_pred_pos": 1,
+          "ref_pos_pred_neg": 0,
+          "ref_neg_pred_neg": 17,
+          "agreement": 0.95
+        }
+      },
+      "ci95": {
+        "abs_pct_error_mean": [
+          2.5642661576539436,
+          6.519978361073915
+        ],
+        "abs_pct_error_median": [
+          1.1031195316400102,
+          5.360777921888996
+        ],
+        "abs_pct_error_p95": [
+          6.609728538032725,
+          13.790243008428693
+        ],
+        "bias_pct": [
+          -4.388947940640155,
+          0.9247720910827536
+        ],
+        "bias_g": [
+          -54.01748113898757,
+          16.552982149494113
+        ],
+        "percentile_diff_mean": [
+          -10.855484602253307,
+          1.5566814759312335
+        ],
+        "percentile_diff_mean_abs": [
+          4.549687128291183,
+          14.707685469062241
+        ]
+      }
+    },
+    "ungated_all_usable_post_fix_note": "post-fix (0 plausibility gate suppressions -> identical to gated_primary; HC bug found using these 22 cases); pre-fix preserved in pre_fix_ungated_all_usable",
+    "pre_fix_gated_with_FL_oof_fold": {
       "n": 20,
       "abs_pct_error_mean": 4.580814406969259,
       "abs_pct_error_median": 2.831139667919996,
@@ -638,11 +1122,8 @@
         ]
       }
     },
-    "n_flags_ref": {
-      "lt3": 1,
-      "lt10": 3,
-      "gt90": 2
-    }
+    "gated_with_FL_oof_fold_post_fix_note": "post-fix (HC PR #150 grayscale fix [found using these 22 cases] + FL PR #153 saved OOF on exact W1 n=20 cohort); pre-fix preserved in pre_fix_gated_with_FL_oof_fold"
   },
-  "headline_note": "Internal held-out validation; not external validation. FL (demo code) and AC are not clean held-out."
+  "headline_note": "Internal held-out validation; not external validation. FL (demo code) and AC are not clean held-out.",
+  "post_fix_update_note": "Updated with PR #150 (hc_infer.py grayscale fix, found using these 22 cases) and PR #153 (fl_infer.py FL-1/2/3 training-parity fixes). All original pre-fix W1 v1 values are preserved under pre_fix_metrics_mm / pre_fix_* keys. Historical raw v1 CSVs (per_case_measures.csv, per_case_efw.csv) and demo_parity.json retain the pre-fix v1 GPU run."
 }

@@ -23,6 +23,396 @@
   },
   "femur": {
     "checkpoint": "E:\\fetal_backup\\femur_final\\s42\\fold_1_best.pt",
+    "checkpoint_sha256": "16c7da0ea4358079f5efdb8ef31862a7b0358984213b11b52b9b6ce083fa0b9d",
+    "inference_path": "fixed (inpaint=False, raw logits -> decode_femur_peaks with spatial softmax)",
+    "n_images": 30,
+    "top_frac": 0.2,
+    "patch_size": 32,
+    "stride": 16,
+    "top_shift_mean_mm": 75.69560139973959,
+    "top_shift_ci95_mm": [
+      64.04644713083904,
+      88.02801941871643
+    ],
+    "random_shift_mean_mm": 34.78829266826312,
+    "random_shift_ci95_mm": [
+      22.310045762360097,
+      47.30659186472495
+    ],
+    "per_image": [
+      {
+        "index": 0,
+        "source": "UCL",
+        "image_name": "004_2FL.jpeg",
+        "mm_per_input_px": 0.5288461595773695,
+        "top_shift_mm": 126.96894073486328,
+        "random_shift_mm": 2.586754322052002,
+        "elapsed_sec": 264.5
+      },
+      {
+        "index": 1,
+        "source": "UCL",
+        "image_name": "004_FL.jpeg",
+        "mm_per_input_px": 0.3305288404226302,
+        "top_shift_mm": 71.46037292480469,
+        "random_shift_mm": 20.843036651611328,
+        "elapsed_sec": 257.0
+      },
+      {
+        "index": 2,
+        "source": "UCL",
+        "image_name": "005_10FL.jpeg",
+        "mm_per_input_px": 0.5281690135598183,
+        "top_shift_mm": 138.623779296875,
+        "random_shift_mm": 74.006591796875,
+        "elapsed_sec": 257.3
+      },
+      {
+        "index": 3,
+        "source": "UCL",
+        "image_name": "005_11FL.jpeg",
+        "mm_per_input_px": 0.27140672722210485,
+        "top_shift_mm": 53.16513442993164,
+        "random_shift_mm": 36.1374626159668,
+        "elapsed_sec": 258.6
+      },
+      {
+        "index": 4,
+        "source": "UCL",
+        "image_name": "005_12FL.jpeg",
+        "mm_per_input_px": 0.27140672722210485,
+        "top_shift_mm": 53.27726745605469,
+        "random_shift_mm": 0.7306364178657532,
+        "elapsed_sec": 258.3
+      },
+      {
+        "index": 5,
+        "source": "UCL",
+        "image_name": "005_13FL.jpeg",
+        "mm_per_input_px": 0.36785558083405095,
+        "top_shift_mm": 61.662757873535156,
+        "random_shift_mm": 62.18574523925781,
+        "elapsed_sec": 257.2
+      },
+      {
+        "index": 6,
+        "source": "UCL",
+        "image_name": "005_14FL.jpeg",
+        "mm_per_input_px": 0.37870230339467525,
+        "top_shift_mm": 88.78764343261719,
+        "random_shift_mm": 24.02876853942871,
+        "elapsed_sec": 255.5
+      },
+      {
+        "index": 7,
+        "source": "UCL",
+        "image_name": "005_15FL.jpeg",
+        "mm_per_input_px": 0.39339538725713863,
+        "top_shift_mm": 91.67815399169922,
+        "random_shift_mm": 91.67535400390625,
+        "elapsed_sec": 253.6
+      },
+      {
+        "index": 8,
+        "source": "UCL",
+        "image_name": "005_16FL.jpeg",
+        "mm_per_input_px": 0.5281690135598183,
+        "top_shift_mm": 132.334228515625,
+        "random_shift_mm": 79.0539779663086,
+        "elapsed_sec": 251.9
+      },
+      {
+        "index": 9,
+        "source": "UCL",
+        "image_name": "005_2FL.jpeg",
+        "mm_per_input_px": 0.2976190485060215,
+        "top_shift_mm": 69.53355407714844,
+        "random_shift_mm": 36.19223403930664,
+        "elapsed_sec": 254.2
+      },
+      {
+        "index": 10,
+        "source": "UCL",
+        "image_name": "005_3FL.jpeg",
+        "mm_per_input_px": 0.607638880610466,
+        "top_shift_mm": 141.62908935546875,
+        "random_shift_mm": 141.599853515625,
+        "elapsed_sec": 252.4
+      },
+      {
+        "index": 11,
+        "source": "UCL",
+        "image_name": "005_4FL.jpeg",
+        "mm_per_input_px": 0.24509804323315598,
+        "top_shift_mm": 46.674983978271484,
+        "random_shift_mm": 21.88243865966797,
+        "elapsed_sec": 252.0
+      },
+      {
+        "index": 12,
+        "source": "UCL",
+        "image_name": "005_5FL.jpeg",
+        "mm_per_input_px": 0.24671053513884522,
+        "top_shift_mm": 62.502662658691406,
+        "random_shift_mm": 0.3150343894958496,
+        "elapsed_sec": 254.9
+      },
+      {
+        "index": 13,
+        "source": "UCL",
+        "image_name": "005_6FL.jpeg",
+        "mm_per_input_px": 0.17458099871873847,
+        "top_shift_mm": 37.330909729003906,
+        "random_shift_mm": 1.2453067302703857,
+        "elapsed_sec": 253.5
+      },
+      {
+        "index": 14,
+        "source": "UCL",
+        "image_name": "005_7FL.jpeg",
+        "mm_per_input_px": 0.1744186133146285,
+        "top_shift_mm": 36.515132904052734,
+        "random_shift_mm": 19.951763153076172,
+        "elapsed_sec": 251.7
+      },
+      {
+        "index": 15,
+        "source": "UCL",
+        "image_name": "005_8FL.jpeg",
+        "mm_per_input_px": 0.6178707256913185,
+        "top_shift_mm": 139.55856323242188,
+        "random_shift_mm": 90.25926971435547,
+        "elapsed_sec": 338.1
+      },
+      {
+        "index": 16,
+        "source": "UCL",
+        "image_name": "005_9FL.jpeg",
+        "mm_per_input_px": 0.5281690135598183,
+        "top_shift_mm": 104.02527618408203,
+        "random_shift_mm": 71.72664642333984,
+        "elapsed_sec": 326.8
+      },
+      {
+        "index": 17,
+        "source": "UCL",
+        "image_name": "005_FL.jpeg",
+        "mm_per_input_px": 0.20718231797218298,
+        "top_shift_mm": 47.389251708984375,
+        "random_shift_mm": 7.4869256019592285,
+        "elapsed_sec": 328.8
+      },
+      {
+        "index": 18,
+        "source": "UCL",
+        "image_name": "006_2FL.jpeg",
+        "mm_per_input_px": 0.2044989727437495,
+        "top_shift_mm": 35.71480941772461,
+        "random_shift_mm": 37.470882415771484,
+        "elapsed_sec": 328.2
+      },
+      {
+        "index": 19,
+        "source": "UCL",
+        "image_name": "006_3FL.jpeg",
+        "mm_per_input_px": 0.2464157715439795,
+        "top_shift_mm": 40.615394592285156,
+        "random_shift_mm": 5.1488142013549805,
+        "elapsed_sec": 326.6
+      },
+      {
+        "index": 20,
+        "source": "UCL",
+        "image_name": "006_4FL.jpeg",
+        "mm_per_input_px": 0.273109246045351,
+        "top_shift_mm": 61.20053482055664,
+        "random_shift_mm": 2.4636945724487305,
+        "elapsed_sec": 326.8
+      },
+      {
+        "index": 21,
+        "source": "UCL",
+        "image_name": "006_FL.jpeg",
+        "mm_per_input_px": 0.2049180306494235,
+        "top_shift_mm": 35.295196533203125,
+        "random_shift_mm": 22.14154815673828,
+        "elapsed_sec": 326.7
+      },
+      {
+        "index": 22,
+        "source": "UCL",
+        "image_name": "007_FL.jpeg",
+        "mm_per_input_px": 0.43250485447545844,
+        "top_shift_mm": 90.8504409790039,
+        "random_shift_mm": 15.502918243408203,
+        "elapsed_sec": 327.3
+      },
+      {
+        "index": 23,
+        "source": "UCL",
+        "image_name": "009_2FL.jpeg",
+        "mm_per_input_px": 0.5281690135598183,
+        "top_shift_mm": 128.86744689941406,
+        "random_shift_mm": 8.083086013793945,
+        "elapsed_sec": 326.5
+      },
+      {
+        "index": 24,
+        "source": "UCL",
+        "image_name": "009_FL.jpeg",
+        "mm_per_input_px": 0.32843895256519295,
+        "top_shift_mm": 61.29957580566406,
+        "random_shift_mm": 0.9491444826126099,
+        "elapsed_sec": 326.1
+      },
+      {
+        "index": 25,
+        "source": "FP",
+        "image_name": "Patient00627_Plane5_1_of_1.png",
+        "mm_per_input_px": 0.331201069697272,
+        "top_shift_mm": 70.0999755859375,
+        "random_shift_mm": 28.00374412536621,
+        "elapsed_sec": 326.4
+      },
+      {
+        "index": 26,
+        "source": "FP",
+        "image_name": "Patient00629_Plane5_1_of_1.png",
+        "mm_per_input_px": 0.3324405944440512,
+        "top_shift_mm": 50.979061126708984,
+        "random_shift_mm": 33.230857849121094,
+        "elapsed_sec": 325.3
+      },
+      {
+        "index": 27,
+        "source": "FP",
+        "image_name": "Patient00631_Plane5_1_of_1.png",
+        "mm_per_input_px": 0.2969421649468131,
+        "top_shift_mm": 61.946044921875,
+        "random_shift_mm": 4.900485038757324,
+        "elapsed_sec": 325.2
+      },
+      {
+        "index": 28,
+        "source": "FP",
+        "image_name": "Patient00642_Plane5_1_of_1.png",
+        "mm_per_input_px": 0.4138944916194304,
+        "top_shift_mm": 88.0115966796875,
+        "random_shift_mm": 88.01017761230469,
+        "elapsed_sec": 325.9
+      },
+      {
+        "index": 29,
+        "source": "FP",
+        "image_name": "Patient00646_Plane5_1_of_1.png",
+        "mm_per_input_px": 0.3096037292270919,
+        "top_shift_mm": 42.870262145996094,
+        "random_shift_mm": 15.835627555847168,
+        "elapsed_sec": 325.6
+      }
+    ]
+  },
+  "femur_figure_stats": [
+    {
+      "kind": "Failure",
+      "image_name": "Patient00896_Plane5_1_of_3.png",
+      "nme": 1.4044988114010029,
+      "fl_true_mm": 30.49847221374512,
+      "max_shift_mm": 22.375486373901367,
+      "mean_shift_mm": 0.48029178380966187
+    },
+    {
+      "kind": "Failure",
+      "image_name": "Patient01050_Plane5_2_of_2.png",
+      "nme": 1.1815979417652895,
+      "fl_true_mm": 15.984054565429688,
+      "max_shift_mm": 10.374506950378418,
+      "mean_shift_mm": 0.6214878559112549
+    },
+    {
+      "kind": "Failure",
+      "image_name": "Patient01324_Plane5_1_of_3.png",
+      "nme": 0.7029937327528242,
+      "fl_true_mm": 35.33352279663086,
+      "max_shift_mm": 24.562551498413086,
+      "mean_shift_mm": 0.40084561705589294
+    },
+    {
+      "kind": "Failure",
+      "image_name": "Patient01221_Plane5_2_of_2.png",
+      "nme": 1.012750507022354,
+      "fl_true_mm": 16.16075325012207,
+      "max_shift_mm": 15.937276840209961,
+      "mean_shift_mm": 0.7226556539535522
+    },
+    {
+      "kind": "Failure",
+      "image_name": "Patient01035_Plane5_2_of_4.png",
+      "nme": 0.899944193825217,
+      "fl_true_mm": 20.340591430664062,
+      "max_shift_mm": 17.36516761779785,
+      "mean_shift_mm": 0.1969909369945526
+    },
+    {
+      "kind": "Failure",
+      "image_name": "Patient01652_Plane5_1_of_1.png",
+      "nme": 0.5065384582330005,
+      "fl_true_mm": 35.33872604370117,
+      "max_shift_mm": 15.401507377624512,
+      "mean_shift_mm": 0.3341299295425415
+    },
+    {
+      "kind": "Control",
+      "image_name": "Patient00737_Plane5_2_of_2.png",
+      "nme": 0.0181266798059848,
+      "fl_true_mm": 30.49625396728516,
+      "max_shift_mm": 1.7935901880264282,
+      "mean_shift_mm": 0.04507635906338692
+    },
+    {
+      "kind": "Control",
+      "image_name": "Patient01365_Plane5_1_of_2.png",
+      "nme": 0.0088269179036788,
+      "fl_true_mm": 15.615047454833984,
+      "max_shift_mm": 6.825135707855225,
+      "mean_shift_mm": 0.08069024235010147
+    },
+    {
+      "kind": "Control",
+      "image_name": "Patient01546_Plane5_1_of_1.png",
+      "nme": 0.0140682958890032,
+      "fl_true_mm": 35.309226989746094,
+      "max_shift_mm": 15.27522087097168,
+      "mean_shift_mm": 0.2030237764120102
+    },
+    {
+      "kind": "Control",
+      "image_name": "Patient00789_Plane5_1_of_2.png",
+      "nme": 0.0210721340612539,
+      "fl_true_mm": 16.75186538696289,
+      "max_shift_mm": 6.0892181396484375,
+      "mean_shift_mm": 0.08063718676567078
+    },
+    {
+      "kind": "Control",
+      "image_name": "Patient01614_Plane5_1_of_1.png",
+      "nme": 0.0260311495235869,
+      "fl_true_mm": 19.29088020324707,
+      "max_shift_mm": 2.094604730606079,
+      "mean_shift_mm": 0.04118892922997475
+    },
+    {
+      "kind": "Control",
+      "image_name": "Patient01467_Plane5_1_of_1.png",
+      "nme": 0.0120206266881514,
+      "fl_true_mm": 35.30173110961914,
+      "max_shift_mm": 17.514223098754883,
+      "mean_shift_mm": 0.18951012194156647
+    }
+  ],
+  "total_seconds": 104736.7,
+  "femur_pre_fix": {
+    "checkpoint": "E:\\fetal_backup\\femur_final\\s42\\fold_1_best.pt",
     "n_images": 30,
     "top_frac": 0.2,
     "patch_size": 32,
@@ -38,7 +428,7 @@
       49.396103172004224
     ]
   },
-  "femur_figure_stats": [
+  "femur_figure_stats_pre_fix": [
     {
       "kind": "Failure",
       "image_name": "Patient00896_Plane5_1_of_3.png",
@@ -136,5 +526,9 @@
       "mean_shift_mm": 0.18359078466892242
     }
   ],
-  "total_seconds": 104736.7
+  "femur_rerun_cpu_seconds": {
+    "part1": 5353.1,
+    "part2": 6862.5,
+    "sum": 12215.6
+  }
 }

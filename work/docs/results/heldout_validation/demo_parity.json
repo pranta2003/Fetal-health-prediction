@@ -297,5 +297,6 @@
       "within_0_1_mm": true,
       "identical_at_demo_precision": true
     }
-  ]
+  ],
+  "run_status": "pre-fix historical W1 GPU v1 parity check (both evaluate_demo_case and 89_heldout_validation called pre-fix hc_infer.py / fl_infer.py; 4/10 cases are UCL RGB). Post-fix parity verified in work/docs/results/hc22_error_audit/hc_infer_grayscale_fix.json and work/docs/results/ac_fl_efw_infer_audit/ac_fl_efw_infer_audit.json."
 }

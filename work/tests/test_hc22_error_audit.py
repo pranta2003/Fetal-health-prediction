@@ -70,7 +70,8 @@ def test_committed_hc22_audit_json_matches_w1_summary():
     if not audit_json.is_file():
         return
     aud = json.loads(audit_json.read_text(encoding="utf-8"))
-    w1 = json.loads(summary_json.read_text(encoding="utf-8"))["sets"]["triplet22:HC"]["metrics_mm"]
+    hc_set = json.loads(summary_json.read_text(encoding="utf-8"))["sets"]["triplet22:HC"]
+    w1 = hc_set.get("pre_fix_metrics_mm", hc_set["metrics_mm"])
     assert aud["stage1_summary"]["ALL"]["n_cases"] == 22
     assert aud["stage1_summary"]["FP"]["n_cases"] == 17
     assert aud["stage1_summary"]["UCL"]["n_cases"] == 5

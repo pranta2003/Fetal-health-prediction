@@ -4590,7 +4590,7 @@
     "id": "w1_hc_mae",
     "field": "HC",
     "system": 1,
-    "approach": "W1 internal held-out validation (frozen demo inference)",
+    "approach": "W1 internal held-out validation (frozen demo inference) [PRE-FIX \u2014 superseded by PR #150 hc_infer.py grayscale fix]",
     "protocol": "n=22 images (22 patients); different source, caliper-derived reference (FP/UCL never in HC training; triplet subset)",
     "metric": "hc MAE (mm)",
     "value": 7.7385,
@@ -4602,13 +4602,13 @@
     "script": "scripts/89_heldout_validation.py",
     "notebook": null,
     "pr_commit": "heldout-validation-w1",
-    "source_sha256": "01150caabbbec6c47edbc33f1f6a9a6afe77d99cd63cde368e8354bde9873a4d"
+    "source_sha256": "f67bff0f49e86b228966cd3af6ac8b5719e5401bef9615cf2b72723c49c4cafb"
   },
   {
     "id": "w1_hc_bias",
     "field": "HC",
     "system": 1,
-    "approach": "W1 internal held-out validation (frozen demo inference)",
+    "approach": "W1 internal held-out validation (frozen demo inference) [PRE-FIX \u2014 superseded by PR #150 hc_infer.py grayscale fix]",
     "protocol": "n=22 images (22 patients); different source, caliper-derived reference (FP/UCL never in HC training; triplet subset)",
     "metric": "hc signed bias (mm)",
     "value": 1.8894,
@@ -4620,7 +4620,7 @@
     "script": "scripts/89_heldout_validation.py",
     "notebook": null,
     "pr_commit": "heldout-validation-w1",
-    "source_sha256": "01150caabbbec6c47edbc33f1f6a9a6afe77d99cd63cde368e8354bde9873a4d"
+    "source_sha256": "f67bff0f49e86b228966cd3af6ac8b5719e5401bef9615cf2b72723c49c4cafb"
   },
   {
     "id": "w1_ac_test147_mae",
@@ -4638,7 +4638,7 @@
     "script": "scripts/89_heldout_validation.py",
     "notebook": null,
     "pr_commit": "heldout-validation-w1",
-    "source_sha256": "01150caabbbec6c47edbc33f1f6a9a6afe77d99cd63cde368e8354bde9873a4d"
+    "source_sha256": "f67bff0f49e86b228966cd3af6ac8b5719e5401bef9615cf2b72723c49c4cafb"
   },
   {
     "id": "w1_ac_test147_bias",
@@ -4656,13 +4656,13 @@
     "script": "scripts/89_heldout_validation.py",
     "notebook": null,
     "pr_commit": "heldout-validation-w1",
-    "source_sha256": "01150caabbbec6c47edbc33f1f6a9a6afe77d99cd63cde368e8354bde9873a4d"
+    "source_sha256": "f67bff0f49e86b228966cd3af6ac8b5719e5401bef9615cf2b72723c49c4cafb"
   },
   {
     "id": "w1_fl_demo_mae",
     "field": "FL_DEMO",
     "system": 1,
-    "approach": "W1 internal held-out validation (frozen demo inference)",
+    "approach": "W1 internal held-out validation (frozen demo inference) [PRE-FIX \u2014 superseded by PR #153 fl_infer.py parity fixes]",
     "protocol": "n=22 images (22 patients); not held-out (deployed FL ensemble trained on all 864)",
     "metric": "fl_demo MAE (mm)",
     "value": 1.0322,
@@ -4674,13 +4674,13 @@
     "script": "scripts/89_heldout_validation.py",
     "notebook": null,
     "pr_commit": "heldout-validation-w1",
-    "source_sha256": "01150caabbbec6c47edbc33f1f6a9a6afe77d99cd63cde368e8354bde9873a4d"
+    "source_sha256": "f67bff0f49e86b228966cd3af6ac8b5719e5401bef9615cf2b72723c49c4cafb"
   },
   {
     "id": "w1_fl_demo_bias",
     "field": "FL_DEMO",
     "system": 1,
-    "approach": "W1 internal held-out validation (frozen demo inference)",
+    "approach": "W1 internal held-out validation (frozen demo inference) [PRE-FIX \u2014 superseded by PR #153 fl_infer.py parity fixes]",
     "protocol": "n=22 images (22 patients); not held-out (deployed FL ensemble trained on all 864)",
     "metric": "fl_demo signed bias (mm)",
     "value": -0.4832,
@@ -4692,13 +4692,13 @@
     "script": "scripts/89_heldout_validation.py",
     "notebook": null,
     "pr_commit": "heldout-validation-w1",
-    "source_sha256": "01150caabbbec6c47edbc33f1f6a9a6afe77d99cd63cde368e8354bde9873a4d"
+    "source_sha256": "f67bff0f49e86b228966cd3af6ac8b5719e5401bef9615cf2b72723c49c4cafb"
   },
   {
     "id": "w1_fl_oof348_mae",
     "field": "FL_OOF348",
     "system": 1,
-    "approach": "W1 internal held-out validation (frozen demo inference)",
+    "approach": "W1 internal held-out validation (frozen demo inference) [PRE-FIX \u2014 superseded by PR #153 fl_infer.py parity fixes]",
     "protocol": "n=348 images (266 patients); internal cross-validated, selection-exposed (FL OOF fold)",
     "metric": "fl_oof348 MAE (mm)",
     "value": 0.9889,
@@ -4710,13 +4710,13 @@
     "script": "scripts/89_heldout_validation.py",
     "notebook": null,
     "pr_commit": "heldout-validation-w1",
-    "source_sha256": "01150caabbbec6c47edbc33f1f6a9a6afe77d99cd63cde368e8354bde9873a4d"
+    "source_sha256": "f67bff0f49e86b228966cd3af6ac8b5719e5401bef9615cf2b72723c49c4cafb"
   },
   {
     "id": "w1_fl_oof348_bias",
     "field": "FL_OOF348",
     "system": 1,
-    "approach": "W1 internal held-out validation (frozen demo inference)",
+    "approach": "W1 internal held-out validation (frozen demo inference) [PRE-FIX \u2014 superseded by PR #153 fl_infer.py parity fixes]",
     "protocol": "n=348 images (266 patients); internal cross-validated, selection-exposed (FL OOF fold)",
     "metric": "fl_oof348 signed bias (mm)",
     "value": -0.0279,
@@ -4728,13 +4728,13 @@
     "script": "scripts/89_heldout_validation.py",
     "notebook": null,
     "pr_commit": "heldout-validation-w1",
-    "source_sha256": "01150caabbbec6c47edbc33f1f6a9a6afe77d99cd63cde368e8354bde9873a4d"
+    "source_sha256": "f67bff0f49e86b228966cd3af6ac8b5719e5401bef9615cf2b72723c49c4cafb"
   },
   {
     "id": "w1_efw_abs_pct_error_mean",
     "field": "fusion",
     "system": 1,
-    "approach": "W1 EFW error propagation only (pred vs annotated biometry)",
+    "approach": "W1 EFW error propagation only (pred vs annotated biometry) [PRE-FIX \u2014 superseded by PR #150 HC + PR #153 FL fixes]",
     "protocol": "n=20 patients (same patient, visit unverified; GA from annotated HC; error propagation only; percentile not independent)",
     "metric": "EFW mean abs % error",
     "value": 4.4911,
@@ -4746,13 +4746,13 @@
     "script": "scripts/89_heldout_validation.py",
     "notebook": null,
     "pr_commit": "heldout-validation-w1",
-    "source_sha256": "01150caabbbec6c47edbc33f1f6a9a6afe77d99cd63cde368e8354bde9873a4d"
+    "source_sha256": "f67bff0f49e86b228966cd3af6ac8b5719e5401bef9615cf2b72723c49c4cafb"
   },
   {
     "id": "w1_efw_bias_pct",
     "field": "fusion",
     "system": 1,
-    "approach": "W1 EFW error propagation only (pred vs annotated biometry)",
+    "approach": "W1 EFW error propagation only (pred vs annotated biometry) [PRE-FIX \u2014 superseded by PR #150 HC + PR #153 FL fixes]",
     "protocol": "n=20 patients (same patient, visit unverified; GA from annotated HC; error propagation only; percentile not independent)",
     "metric": "EFW bias %",
     "value": -1.6744,
@@ -4764,6 +4764,150 @@
     "script": "scripts/89_heldout_validation.py",
     "notebook": null,
     "pr_commit": "heldout-validation-w1",
-    "source_sha256": "01150caabbbec6c47edbc33f1f6a9a6afe77d99cd63cde368e8354bde9873a4d"
+    "source_sha256": "f67bff0f49e86b228966cd3af6ac8b5719e5401bef9615cf2b72723c49c4cafb"
+  },
+  {
+    "id": "w1_hc_mae_postfix",
+    "field": "HC",
+    "system": 1,
+    "approach": "W1 internal held-out validation (post-fix, PR #150 hc_infer.py grayscale fix, found using these 22 cases)",
+    "protocol": "n=22 images (22 patients); different source, caliper-derived reference (FP/UCL never in HC training; triplet subset; post-fix, found using these 22 cases)",
+    "metric": "hc MAE (mm)",
+    "value": 5.7847,
+    "ci": [
+      4.4877,
+      7.133
+    ],
+    "source_file": "docs/results/heldout_validation/summary.json",
+    "script": "scripts/update_w1_outdated_numbers.py",
+    "notebook": null,
+    "pr_commit": "fix/femur-explainability-and-w1-numbers",
+    "source_sha256": "f67bff0f49e86b228966cd3af6ac8b5719e5401bef9615cf2b72723c49c4cafb"
+  },
+  {
+    "id": "w1_hc_bias_postfix",
+    "field": "HC",
+    "system": 1,
+    "approach": "W1 internal held-out validation (post-fix, PR #150 hc_infer.py grayscale fix, found using these 22 cases)",
+    "protocol": "n=22 images (22 patients); different source, caliper-derived reference (FP/UCL never in HC training; triplet subset; post-fix, found using these 22 cases)",
+    "metric": "hc signed bias (mm)",
+    "value": 4.7597,
+    "ci": [
+      2.725,
+      6.5187
+    ],
+    "source_file": "docs/results/heldout_validation/summary.json",
+    "script": "scripts/update_w1_outdated_numbers.py",
+    "notebook": null,
+    "pr_commit": "fix/femur-explainability-and-w1-numbers",
+    "source_sha256": "f67bff0f49e86b228966cd3af6ac8b5719e5401bef9615cf2b72723c49c4cafb"
+  },
+  {
+    "id": "w1_fl_demo_mae_postfix",
+    "field": "FL_DEMO",
+    "system": 1,
+    "approach": "W1 internal held-out validation (post-fix, PR #153 fl_infer.py FL-1/2/3 parity fixes)",
+    "protocol": "n=22 images (22 patients); not held-out (deployed FL ensemble trained on all 864)",
+    "metric": "fl_demo MAE (mm)",
+    "value": 0.7711,
+    "ci": [
+      0.5152,
+      1.058
+    ],
+    "source_file": "docs/results/heldout_validation/summary.json",
+    "script": "scripts/update_w1_outdated_numbers.py",
+    "notebook": null,
+    "pr_commit": "fix/femur-explainability-and-w1-numbers",
+    "source_sha256": "f67bff0f49e86b228966cd3af6ac8b5719e5401bef9615cf2b72723c49c4cafb"
+  },
+  {
+    "id": "w1_fl_demo_bias_postfix",
+    "field": "FL_DEMO",
+    "system": 1,
+    "approach": "W1 internal held-out validation (post-fix, PR #153 fl_infer.py FL-1/2/3 parity fixes)",
+    "protocol": "n=22 images (22 patients); not held-out (deployed FL ensemble trained on all 864)",
+    "metric": "fl_demo signed bias (mm)",
+    "value": -0.1111,
+    "ci": [
+      -0.5267,
+      0.3087
+    ],
+    "source_file": "docs/results/heldout_validation/summary.json",
+    "script": "scripts/update_w1_outdated_numbers.py",
+    "notebook": null,
+    "pr_commit": "fix/femur-explainability-and-w1-numbers",
+    "source_sha256": "f67bff0f49e86b228966cd3af6ac8b5719e5401bef9615cf2b72723c49c4cafb"
+  },
+  {
+    "id": "w1_fl_oof348_mae_postfix",
+    "field": "FL_OOF348",
+    "system": 1,
+    "approach": "W1 internal held-out validation (post-fix, PR #153 fl_infer.py FL-1/2/3 parity fixes; saved 3-seed OOF)",
+    "protocol": "n=348 images (266 patients); internal cross-validated, selection-exposed (FL OOF fold)",
+    "metric": "fl_oof348 MAE (mm)",
+    "value": 0.8751,
+    "ci": [
+      0.7504,
+      1.01
+    ],
+    "source_file": "docs/results/heldout_validation/summary.json",
+    "script": "scripts/update_w1_outdated_numbers.py",
+    "notebook": null,
+    "pr_commit": "fix/femur-explainability-and-w1-numbers",
+    "source_sha256": "f67bff0f49e86b228966cd3af6ac8b5719e5401bef9615cf2b72723c49c4cafb"
+  },
+  {
+    "id": "w1_fl_oof348_bias_postfix",
+    "field": "FL_OOF348",
+    "system": 1,
+    "approach": "W1 internal held-out validation (post-fix, PR #153 fl_infer.py FL-1/2/3 parity fixes; saved 3-seed OOF)",
+    "protocol": "n=348 images (266 patients); internal cross-validated, selection-exposed (FL OOF fold)",
+    "metric": "fl_oof348 signed bias (mm)",
+    "value": 0.0428,
+    "ci": [
+      -0.1323,
+      0.209
+    ],
+    "source_file": "docs/results/heldout_validation/summary.json",
+    "script": "scripts/update_w1_outdated_numbers.py",
+    "notebook": null,
+    "pr_commit": "fix/femur-explainability-and-w1-numbers",
+    "source_sha256": "f67bff0f49e86b228966cd3af6ac8b5719e5401bef9615cf2b72723c49c4cafb"
+  },
+  {
+    "id": "w1_efw_abs_pct_error_mean_postfix",
+    "field": "fusion",
+    "system": 1,
+    "approach": "W1 EFW error propagation only (post-fix, HC PR #150 [found using these 22 cases] + FL PR #153 fixes)",
+    "protocol": "n=20 patients (same patient, visit unverified; GA from annotated HC; error propagation only; percentile not independent; HC fix found using these 22 cases)",
+    "metric": "EFW mean abs % error",
+    "value": 3.0501,
+    "ci": [
+      1.7365,
+      4.5184
+    ],
+    "source_file": "docs/results/heldout_validation/summary.json",
+    "script": "scripts/update_w1_outdated_numbers.py",
+    "notebook": null,
+    "pr_commit": "fix/femur-explainability-and-w1-numbers",
+    "source_sha256": "f67bff0f49e86b228966cd3af6ac8b5719e5401bef9615cf2b72723c49c4cafb"
+  },
+  {
+    "id": "w1_efw_bias_pct_postfix",
+    "field": "fusion",
+    "system": 1,
+    "approach": "W1 EFW error propagation only (post-fix, HC PR #150 [found using these 22 cases] + FL PR #153 fixes)",
+    "protocol": "n=20 patients (same patient, visit unverified; GA from annotated HC; error propagation only; percentile not independent; HC fix found using these 22 cases)",
+    "metric": "EFW bias %",
+    "value": -0.1009,
+    "ci": [
+      -2.0573,
+      1.6951
+    ],
+    "source_file": "docs/results/heldout_validation/summary.json",
+    "script": "scripts/update_w1_outdated_numbers.py",
+    "notebook": null,
+    "pr_commit": "fix/femur-explainability-and-w1-numbers",
+    "source_sha256": "f67bff0f49e86b228966cd3af6ac8b5719e5401bef9615cf2b72723c49c4cafb"
   }
 ]
