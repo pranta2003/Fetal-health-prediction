@@ -105,6 +105,8 @@ def test_evaluate_demo_case_mocked_and_temp_cleanup(monkeypatch, tmp_path):
     monkeypatch.setattr(app_mod, "predict_hc_blend", _fake_hc)
     monkeypatch.setattr(app_mod, "predict_ac", lambda *a, **kw: {"ac_mm": 250.0})
     monkeypatch.setattr(app_mod, "predict_fl_ensemble", lambda *a, **kw: {"fl_mm": 55.0})
+    monkeypatch.setattr(app_mod, "predict_ac_secondary_mambaout", lambda *a, **kw: 251.5)
+    monkeypatch.setattr(app_mod, "predict_fl_secondary_hrnet", lambda *a, **kw: 56.2)
     monkeypatch.setattr(app_mod.joblib, "load", lambda *a, **kw: _DummyPipe())
     monkeypatch.setattr(
         app_mod,
@@ -144,6 +146,20 @@ def test_evaluate_demo_case_mocked_and_temp_cleanup(monkeypatch, tmp_path):
     assert res["growth_category"] in ("SGA (<10th)", "AGA (10th-90th)", "LGA (>90th)")
     assert res["updated_risk_ci90"][0] <= res["updated_risk_median"] <= res["updated_risk_ci90"][1]
     assert len(res["measurements_ci90_mm"]) == 4
+    assert res["conformal_ci90_mm"]["hc_mm"] == [275.8, 284.2]
+    assert res["conformal_ci90_mm"]["ac_mm"] == [238.8, 261.2]
+    assert res["conformal_ci90_mm"]["fl_mm"] == [53.3, 56.7]
+    assert res["disagreement_warnings"]["ac"]["available"] is True
+    assert res["disagreement_warnings"]["ac"]["warning"] is False
+    assert res["disagreement_warnings"]["fl"]["available"] is True
+    assert res["disagreement_warnings"]["fl"]["warning"] is True
+    assert "not reliable on images from a new source" in res["reliability_note"]
+    assert "risk is not validated for this patient" in res["reliability_note"]
+    bio_md, _, risk_md, _ = app_mod.format_result_cards(res)
+    assert "saved 90% range" in bio_md
+    assert "HIGH DISAGREEMENT WARNING" in bio_md
+    assert "not reliable on images from a new source" in bio_md
+    assert "risk is not validated for this patient" in risk_md
 
 
 def test_run_demo_submission_error_includes_standing_warnings():
@@ -181,6 +197,8 @@ def test_run_demo_submission_suppresses_implausible_biometry(monkeypatch, tmp_pa
     monkeypatch.setattr(app_mod, "predict_hc_blend", lambda *a, **kw: {"hc_mm": 492.8, "bpd_mm": 140.9})
     monkeypatch.setattr(app_mod, "predict_ac", lambda *a, **kw: {"ac_mm": 624.4})
     monkeypatch.setattr(app_mod, "predict_fl_ensemble", lambda *a, **kw: {"fl_mm": 166.1})
+    monkeypatch.setattr(app_mod, "predict_ac_secondary_mambaout", lambda *a, **kw: None)
+    monkeypatch.setattr(app_mod, "predict_fl_secondary_hrnet", lambda *a, **kw: None)
 
     kw = _valid_kwargs(tmp_path)
     status, bio, growth, risk, shap_md, fig, warnings = app_mod.run_demo_submission(
@@ -199,6 +217,30 @@ def test_run_demo_submission_suppresses_implausible_biometry(monkeypatch, tmp_pa
     assert shap_md == ""
     assert fig is None
     assert "BPD not validated" in warnings
+    assert "saved 90% range" in bio
+    assert "Not run" in bio
+    assert "not reliable on images from a new source" in bio
+
+
+def test_conformal_spec_and_disagreement_helpers(tmp_path):
+    spec = app_mod.load_conformal_spec()
+    assert abs(spec["hc_half_width_mm"] - 4.1761) < 1e-4
+    assert abs(spec["ac_half_width_mm"] - 11.1801) < 1e-4
+    assert abs(spec["fl_half_width_mm"] - 1.6739) < 1e-4
+    assert abs(spec["ac_disagreement_threshold_mm"] - 4.425) < 1e-4
+    assert abs(spec["fl_disagreement_threshold_mm"] - 0.7288) < 1e-4
+
+    # Missing secondary checkpoints gracefully return None
+    missing = [tmp_path / "does_not_exist.pt"]
+    assert app_mod.predict_ac_secondary_mambaout(tmp_path / "a.png", 0.2, ckpt_paths=missing) is None
+    assert app_mod.predict_fl_secondary_hrnet(tmp_path / "f.png", 0.2, ckpt_paths=missing) is None
+
+    e_missing = app_mod.build_disagreement_entry(250.0, None, 4.425, "AC MambaOut")
+    assert e_missing["available"] is False and e_missing["warning"] is False
+    e_ok = app_mod.build_disagreement_entry(250.0, 252.0, 4.425, "AC MambaOut")
+    assert e_ok["available"] is True and e_ok["warning"] is False
+    e_warn = app_mod.build_disagreement_entry(250.0, 256.0, 4.425, "AC MambaOut")
+    assert e_warn["available"] is True and e_warn["warning"] is True and "HIGH DISAGREEMENT WARNING" in e_warn["status"]
 
 
 @pytest.mark.slow

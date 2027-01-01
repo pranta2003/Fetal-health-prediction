@@ -57,14 +57,16 @@ def summarize_ensemble(r):
     return s
 
 
-def load_ensemble_models(checkpoint_paths_or_dirs, device=None):
+def load_ensemble_models(checkpoint_paths_or_dirs, device=None, encoder_name="efficientnet-b4"):
     if device is None:
         device = config.DEVICE
     models = []
     for p in checkpoint_paths_or_dirs:
-        ckpt_file = p if p.endswith(".pt") else os.path.join(p, "best.pt")
-        m = build_model().to(device)
-        m.load_state_dict(torch.load(ckpt_file, map_location=device))
+        ckpt_file = p if str(p).endswith(".pt") else os.path.join(str(p), "best.pt")
+        m = build_model(encoder_weights=None, encoder_name=encoder_name).to(device)
+        ckpt = torch.load(ckpt_file, map_location=device, weights_only=False)
+        state = ckpt["model_state_dict"] if isinstance(ckpt, dict) and "model_state_dict" in ckpt else ckpt
+        m.load_state_dict(state)
         models.append(m.eval())
     return models
 
