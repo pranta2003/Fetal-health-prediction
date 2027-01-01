@@ -61,8 +61,10 @@ PERSISTENT_FEMUR_FAILURES = [
 ]
 
 
-def _prep_us_tensor(img_path: Path, img_size: int = IMG_SIZE) -> tuple[torch.Tensor, np.ndarray, float, float, float]:
-    rgb = read_rgb(str(img_path), inpaint=True)
+def _prep_us_tensor(
+    img_path: Path, img_size: int = IMG_SIZE, inpaint: bool = True
+) -> tuple[torch.Tensor, np.ndarray, float, float, float]:
+    rgb = read_rgb(str(img_path), inpaint=inpaint)
     lb_img, scale, pad_x, pad_y = letterbox(rgb, img_size)
     normed = ((lb_img.astype(np.float32) / 255.0 - MEAN) / STD).transpose(2, 0, 1)
     x = torch.from_numpy(normed[None, :, :, :].astype(np.float32))
@@ -75,7 +77,7 @@ def _decode_ac_fn(logits: torch.Tensor) -> np.ndarray:
 
 
 def _decode_fl_fn(logits: torch.Tensor) -> np.ndarray:
-    return decode_femur_peaks(torch.sigmoid(logits)).detach().cpu().numpy()
+    return decode_femur_peaks(logits).detach().cpu().numpy()
 
 
 def _load_ac_model() -> torch.nn.Module:
@@ -153,7 +155,7 @@ def main() -> None:
     fl_inputs, fl_mmpps = [], []
     for _, r in fl_test.iterrows():
         img_path = DATA_ROOT / str(r["source"]) / "images" / "Femur" / str(r["image_name"])
-        x, _, scale, _, _ = _prep_us_tensor(img_path)
+        x, _, scale, _, _ = _prep_us_tensor(img_path, inpaint=False)
         fl_inputs.append(x)
         fl_mmpps.append(float(r["px_to_mm_rate"]) / scale)
 
@@ -180,7 +182,7 @@ def main() -> None:
     fig_stats = []
     for i, (kind, r) in enumerate(rows):
         img_path = DATA_ROOT / str(r["source"]) / "images" / "Femur" / str(r["image_name"])
-        x, lb_img, scale, pad_x, pad_y = _prep_us_tensor(img_path)
+        x, lb_img, scale, pad_x, pad_y = _prep_us_tensor(img_path, inpaint=False)
         mm_px = float(r["px_to_mm_rate"]) / scale
         occ = occlusion_sensitivity(
             [fl_model],

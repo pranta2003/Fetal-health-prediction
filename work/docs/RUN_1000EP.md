@@ -1,24 +1,28 @@
 # Running the 1000-Epoch HC18 nnU-Net v2 Reproduction Kit
 
 **Notebook:** `work/notebooks/colab_nnunet_hc18_1000ep.ipynb`  
-**Status:** Ready to run on external GPU (NOT run locally; do NOT submit CSVs automatically).
+**Status:** Ready for GPU (verified end-to-end on Colab CPU High-RAM + Google Drive across fresh runtimes with `nnunetv2==2.9.2` / Python 3.13; do NOT submit CSVs automatically).
 
 ---
 
 ## 1. What This Kit Runs
 
-- **Framework & plans:** `nnU-Net v2`, `Dataset501_HC18`, `2d` default plans (`nnUNetPlans__2d`, `patch_size [640, 896]`, `batch_size 6`).
-- **Labels:** Solid filled-ellipse binary masks (`{0, 1}`) built from the 999 public HC18 training annotations downloaded from Zenodo (`https://zenodo.org/records/1322001`).
+- **Framework, pinned packages & plans:** `nnU-Net v2` (`nnunetv2==2.9.2`, `blosc2==4.17.0`, `dynamic-network-architectures==0.4.5`, `acvl-utils==0.2.8`, `batchgenerators==0.25.6`, `batchgeneratorsv2==0.3.10`, `opencv-python-headless==5.1.0.95`, `pandas==3.1.2`, `scipy==1.18.1`, `scikit-image==0.26.0` pinned in Cell 2; Colab's CUDA PyTorch untouched), `Dataset501_HC18`, `2d` default plans (`nnUNetPlans__2d`, `patch_size [640, 896]`, `batch_size 6`). Cell 5 verifies all `999/999` exact case IDs across both `nnunetv2 >= 2.9` (`.b2nd` + `_seg.b2nd` + `_properties.json`) and `<= 2.8` (`.pkl`).
+- **Labels:** Solid filled-ellipse binary masks (`{0, 1}`) built from the 999 public HC18 training annotations downloaded from Zenodo record `1327317` (`https://zenodo.org/records/1327317`, official zero-padded `000_HC.png` HC18 v2 release; stale `1322001` files are replaced automatically via MD5 verification).
 - **Split:** Exact patient-grouped Fold 0 (`793` train / `206` val, zero patient overlap), verified by SHA-256 (`36f5c12e4af4a0251f9b4b5ab50909c39aeabac0d8574a9d52e19a0e90c5e44e`) against `work/docs/results/hc18/oof_predictions.csv`.
-- **Trainer:** `nnUNetTrainer_1000epochs_SaveEvery10` — inherits 100% of default `nnUNetTrainer` (`1000` epochs, identical optimizer/LR/augmentations/loss) and adds:
-  - `save_every = 10` (saves `checkpoint_latest.pth` and `checkpoint_best.pth` to Drive/local output every 10 epochs)
-  - automatic resume (`--c`) if interrupted
+- **Trainer:** `nnUNetTrainer_1000epochs_SaveEvery10` — inherits 100% of default `nnUNetTrainer` (`1000` epochs, explicit `__init__` signature matching `nnUNetTrainer`, identical optimizer/LR/augmentations/loss) and adds:
+  - `save_every = 10` (atomically syncs `checkpoint_latest.safetensors`, `checkpoint_best.safetensors`, `progress.png`, `dataset.json`, and `plans.json` — plus legacy `.pth` if present — to Drive/local persistent storage every 10 epochs, and syncs `checkpoint_final.safetensors` on `on_train_end`)
+  - automatic resume (`--c`) if interrupted (and `--val` mask recovery if disconnected after epoch 1000 before Cell 8 finishes)
+  - live stdout/stderr streaming in Cell 7 (plus Cells 5 and 8) so nnU-Net's own error output is always printed if training fails
   - per-epoch CSV logging (`epoch_metrics.csv`: `epoch, epoch_time_s, train_loss, val_loss, pseudo_dice, lr`)
+  - automatic 80-unit Colab compute-budget stop check after epoch 10 (`MAX_COLAB_UNITS = 80.0`)
+  - off-by-default test-only CPU smoke switch (`SMOKE_TEST = False` by default; `HC18_SMOKE_TEST=1` cuts epochs/iterations/val/test cases to verify end-to-end execution without touching the default GPU recipe)
 - **Final outputs (saved to persistent folder; NO auto-submission):**
   - `fold0_eval_1000ep.json` (held-out Fold 0 metrics for both post-processing variants vs our 250-epoch Fold 0 reference `1.8686 mm` / `1.8825 mm`)
-  - `submission_nnunet_f0_1000ep_ours_measfix.csv` (`cv2.fitEllipseAMS` + `measfix`, `delta_r = 0.113422 mm`)
-  - `submission_nnunet_f0_1000ep_plain_fitellipse.csv` (`largest blob + cv2.fitEllipse`, no offset correction)
-  - `epoch_metrics.csv`, `progress.png`, `validation_fold0_masks_1000ep.zip`, `test_predicted_masks_f0_1000ep.zip`
+  - `submission_nnunet_f0_1000ep_ours_measfix.csv` (**PRIMARY single-submission platform CSV**: `cv2.fitEllipseAMS` + `measfix`, `delta_r = 0.113422 mm`, 335 rows, LF)
+  - `submission_nnunet_f0_1000ep_plain_fitellipse.csv` (diagnostic reference only — do NOT submit if submitting primary)
+  - `SHA256SUMS.txt` and `run_manifest.json` (SHA-256 of `checkpoint_final.pth`, `checkpoint_best.pth`, `dataset.json`, `plans.json`, `splits_final.json`, `fold0_eval_1000ep.json`, and both CSVs)
+  - `fold_0_checkpoints/epoch_metrics.csv`, `progress.png`, `validation_fold0_masks_1000ep.zip`, `test_predicted_masks_f0_1000ep.zip`
 - **No secrets** anywhere in the notebook. HC18 is public data.
 
 ---
@@ -36,11 +40,12 @@
    - Click **Runtime → Run all**.
    - Approve the Google Drive mount popup when prompted.
    - Wait for Cell 7 to stop after epoch 10 (~5–8 minutes on A100) and read the printed `epoch_time_s`, estimated total hours, and estimated Colab units.
-5. **If the 10-epoch check fits your budget, run all 1000 epochs:**
-   - In **Cell 1**, set `STOP_AFTER_10_EPOCHS = False`.
+5. **If the 10-epoch check fits your budget (`<= 80` units), run all 1000 epochs:**
+   - In **Cell 1**, set `STOP_AFTER_10_EPOCHS = False` (and optionally `AUTO_STOP_RUNTIME = True` so Cell 8 waits 30 s for Drive sync and calls `google.colab.runtime.unassign()` automatically after writing `SHA256SUMS.txt` and both CSVs).
    - Click **Runtime → Run all** (Cells 3–5 skip cached downloads/preprocessing; Cell 7 detects `checkpoint_latest.pth` in `MyDrive/hc18_nnunet_1000ep/fold_0_checkpoints/` and resumes automatically with `--c`).
-   - If Colab disconnects mid-run, reconnect to an A100 runtime and click **Runtime → Run all** again — at most 10 epochs are lost since the last checkpoint.
-6. When Cell 8 finishes, download `fold0_eval_1000ep.json`, `epoch_metrics.csv`, and both CSVs from `Google Drive / MyDrive / hc18_nnunet_1000ep/`. **Do not submit to Grand Challenge until you review the held-out Fold 0 score.**
+   - **Colab Pro session limit note:** Standard Colab Pro (non-Pro+) has a **12-hour max runtime cap** and does not carry Pro+'s 24-hour background-execution SLA; keep the browser tab open when possible. If Colab disconnects mid-run (or hits the 12-hour cap on L4), reconnect to a GPU runtime and click **Runtime → Run all** again — at most 10 epochs are lost since the last checkpoint.
+   - **Optional WSL CLI status check** (if `google-colab-cli` is signed in under WSL Ubuntu): `colab sessions` and `colab usage` show live assignments and unit burn rate without disturbing the browser runtime.
+6. When Cell 8 finishes, download `fold0_eval_1000ep.json`, `SHA256SUMS.txt`, `run_manifest.json`, `fold_0_checkpoints/epoch_metrics.csv`, and `submission_nnunet_f0_1000ep_ours_measfix.csv` from `Google Drive / MyDrive / hc18_nnunet_1000ep/`. Follow the pre-set decision rules in Section 5 before submitting.
 
 ---
 
@@ -113,7 +118,10 @@ $$\text{Expected Colab Pro A100 compute units} \approx \text{Total hours} \times
 
 ---
 
-## 5. Post-Run Decision & Submission Policy
+## 5. Pre-Set Decision & Submission Rules (Logged Before Run in `work/docs/PROGRESS_LOG.md`)
 
-- **Do NOT submit any CSV to the HC18 Grand Challenge platform automatically.**
-- Compare `fold0_eval_1000ep.json` against our existing 250-epoch Fold 0 baseline (`1.8686 mm` measfix / `1.8825 mm` plain) on the identical 206 held-out images first.
+- **Compute budget cap:** Colab balance is `200` units (earlier estimate `38–46` units). If compute use is on course to exceed **`80` units**, stop and report (`MAX_COLAB_UNITS = 80.0` is also checked automatically after epoch 10).
+- **Single platform submission:** Exactly **one** platform submission of this run's test CSV (`submission_nnunet_f0_1000ep_ours_measfix.csv`). **No post-processing changes after seeing the score.**
+- **Keep/close threshold:**
+  - Platform HC difference **`< 1.2 mm`**: keep the model and plan the next step.
+  - **Otherwise (`>= 1.2 mm`)**: close HC, record the negative result, and keep the current **`1.7226 mm`** headline (`work/docs/results/hc18_official/metrics_blend_nnunetf01234_ens5_measfix.json`).

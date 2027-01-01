@@ -65,6 +65,27 @@ def test_cascading_randomisation_and_deletion_helpers():
     assert len(res_rand) == 2
     assert all("spearman_r" in r and "ssim" in r for r in res_rand)
 
+
+def test_cascading_randomisation_preserves_trained_weights():
+    """Ensure cascading_randomisation restores original weights instead of clobbering the model."""
+    torch.manual_seed(7)
+    m = build_segmentation_model(encoder_name="efficientnet-b4", encoder_weights=None, classes=1)
+    m.eval()
+    x = torch.randn(1, 3, 96, 96)
+    with torch.no_grad():
+        out_before = m(x).clone()
+    cascading_randomisation(
+        m,
+        x,
+        target_layer=m.encoder._blocks[-1],
+        target_fn=lambda logits: segmentation_mask_target(logits),
+        layer_groups=[("seg_head", m.segmentation_head), ("decoder", m.decoder)],
+        seed=42,
+    )
+    with torch.no_grad():
+        out_after = m(x)
+    assert torch.allclose(out_before, out_after, atol=1e-6)
+
     res_del = deletion_evaluation(
         m,
         [torch.randn(1, 3, 96, 96) for _ in range(3)],

@@ -268,6 +268,11 @@ def evaluate_demo_case(
     n_draws: int = 10000,
     seed: int = 42,
     progress_cb: Any | None = None,
+    device: str = "cpu",
+    hc_kwargs: dict[str, Any] | None = None,
+    ac_ckpt_paths: list[str | Path] | None = None,
+    ac_models: list[Any] | None = None,
+    fl_kwargs: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run privacy-preserving local inference in a temporary directory deleted right after the run."""
     def _step(frac: float, desc: str) -> None:
@@ -299,25 +304,45 @@ def evaluate_demo_case(
         shutil.copy2(validated["abdomen_image"], ac_tmp)
         shutil.copy2(validated["femur_image"], fl_tmp)
 
-        _step(0.20, "Step 2/6: Running Head Circumference (HC & BPD) model on CPU")
-        hc_res = predict_hc_blend(hc_tmp, mm_per_pixel=validated["head_mm_per_px"])
+        _step(0.20, f"Step 2/6: Running Head Circumference (HC & BPD) model on {device.upper()}")
+        hc_kw = dict(hc_kwargs or {})
+        if device != "cpu":
+            hc_kw.setdefault("device", device)
+        if hc_kw:
+            hc_res = predict_hc_blend(hc_tmp, mm_per_pixel=validated["head_mm_per_px"], **hc_kw)
+        else:
+            hc_res = predict_hc_blend(hc_tmp, mm_per_pixel=validated["head_mm_per_px"])
 
-        _step(0.45, "Step 3/6: Running Abdominal Circumference (AC) ensemble on CPU")
-        ac_res = predict_ac(
-            ac_tmp,
-            ckpt_paths=AC_BACKUP_CKPTS,
-            flip_tta=True,
-            mm_per_pixel=validated["abdomen_mm_per_px"],
-            device="cpu",
-        )
+        _step(0.45, f"Step 3/6: Running Abdominal Circumference (AC) ensemble on {device.upper()}")
+        ac_kw: dict[str, Any] = {
+            "ckpt_paths": ac_ckpt_paths if ac_ckpt_paths is not None else AC_BACKUP_CKPTS,
+            "flip_tta": True,
+            "mm_per_pixel": validated["abdomen_mm_per_px"],
+            "device": device,
+        }
+        if ac_models is not None:
+            ac_kw["models"] = ac_models
+        ac_res = predict_ac(ac_tmp, **ac_kw)
 
-        _step(0.65, "Step 4/6: Running Femur Length (FL) ensemble on CPU")
-        fl_res = predict_fl_ensemble(
-            fl_tmp,
-            mm_per_pixel=validated["femur_mm_per_px"],
-            fold=None,
-            flip_tta=True,
-        )
+        _step(0.65, f"Step 4/6: Running Femur Length (FL) ensemble on {device.upper()}")
+        fl_kw = dict(fl_kwargs or {})
+        if device != "cpu":
+            fl_kw.setdefault("device", device)
+        if fl_kw:
+            fl_res = predict_fl_ensemble(
+                fl_tmp,
+                mm_per_pixel=validated["femur_mm_per_px"],
+                fold=None,
+                flip_tta=True,
+                **fl_kw,
+            )
+        else:
+            fl_res = predict_fl_ensemble(
+                fl_tmp,
+                mm_per_pixel=validated["femur_mm_per_px"],
+                fold=None,
+                flip_tta=True,
+            )
 
         _step(0.80, "Step 5/6: Checking plausibility, Hadlock EFW, percentile, and uncertainty")
         residuals = load_empirical_residuals()

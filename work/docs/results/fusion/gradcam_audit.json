@@ -5,6 +5,8 @@
   "models": {
     "ac": {
       "checkpoint": "E:\\fetal_backup\\ac_final\\s1\\best.pt",
+      "checkpoint_sha256": "33fe2e6a386c2f68bc59ebcb7d94715c9c195fb05b573bbd1f6b815f3bdcfced",
+      "inference_path": "trained weights preserved after fixed cascading_randomisation (inpaint=True, letterbox 384)",
       "main_layer": "encoder._blocks[-1]",
       "comparison_layer": "decoder.blocks[-1]",
       "enc_vs_dec": {
@@ -31,19 +33,171 @@
       "deletion": {
         "n_images": 30,
         "frac": 0.15,
-        "gradcam_drop_mean": 0.0001009653943280379,
+        "gradcam_drop_mean": 2.9220287958780924,
         "gradcam_drop_ci95": [
-          1.2191850692033773e-06,
-          0.00024055684062962733
+          2.409499112764994,
+          3.5195666035016377
         ],
-        "random_drop_mean": -9.794107948740323e-05,
+        "random_drop_mean": 1.4787961006164552,
         "random_drop_ci95": [
-          -0.00027218269805113474,
-          0.00011397011500472823
+          1.207926283677419,
+          1.77066219886144
         ]
-      }
+      },
+      "elapsed_seconds": 297.1
     },
     "femur": {
+      "checkpoint": "E:\\fetal_backup\\femur_final\\s42\\fold_1_best.pt",
+      "checkpoint_sha256": "16c7da0ea4358079f5efdb8ef31862a7b0358984213b11b52b9b6ce083fa0b9d",
+      "inference_path": "fixed (inpaint=False, raw logits -> decode_femur_peaks with spatial softmax; trained weights preserved after cascading_randomisation)",
+      "main_layer": "encoder.model.stages_3",
+      "comparison_layer": "decoder.blocks[-1]",
+      "enc_vs_dec": {
+        "spearman_enc_vs_dec": -0.0049051677523429815,
+        "ssim_enc_vs_dec": 0.04108202101936324
+      },
+      "cascading_randomisation": [
+        {
+          "step": "segmentation_head",
+          "spearman_r": 0.852717553457209,
+          "ssim": 0.811357340015181
+        },
+        {
+          "step": "decoder",
+          "spearman_r": 0.01612921396005488,
+          "ssim": 0.04102528311213084
+        },
+        {
+          "step": "encoder",
+          "spearman_r": 0.08583280637919673,
+          "ssim": 0.04102529139806028
+        }
+      ],
+      "deletion": {
+        "n_images": 30,
+        "frac": 0.15,
+        "gradcam_drop_mean": 1.967241750160853,
+        "gradcam_drop_ci95": [
+          1.1953276667495567,
+          2.841883991807699
+        ],
+        "random_drop_mean": 0.7726202607154846,
+        "random_drop_ci95": [
+          0.3860482215881348,
+          1.2654265999794005
+        ]
+      },
+      "figure_matching": "Same source (FP), NME < 0.03, closest fl_true_mm",
+      "figure_failures": [
+        {
+          "image_name": "Patient00896_Plane5_1_of_3.png",
+          "fl_true_mm": 30.49847221374512,
+          "nme": 1.4044988114010029
+        },
+        {
+          "image_name": "Patient01050_Plane5_2_of_2.png",
+          "fl_true_mm": 15.984054565429688,
+          "nme": 1.1815979417652895
+        },
+        {
+          "image_name": "Patient01324_Plane5_1_of_3.png",
+          "fl_true_mm": 35.33352279663086,
+          "nme": 0.7029937327528242
+        },
+        {
+          "image_name": "Patient01221_Plane5_2_of_2.png",
+          "fl_true_mm": 16.16075325012207,
+          "nme": 1.012750507022354
+        },
+        {
+          "image_name": "Patient01035_Plane5_2_of_4.png",
+          "fl_true_mm": 20.340591430664062,
+          "nme": 0.899944193825217
+        },
+        {
+          "image_name": "Patient01652_Plane5_1_of_1.png",
+          "fl_true_mm": 35.33872604370117,
+          "nme": 0.5065384582330005
+        }
+      ],
+      "figure_controls": [
+        {
+          "image_name": "Patient00737_Plane5_2_of_2.png",
+          "fl_true_mm": 30.49625396728516,
+          "nme": 0.0181266798059848
+        },
+        {
+          "image_name": "Patient01365_Plane5_1_of_2.png",
+          "fl_true_mm": 15.615047454833984,
+          "nme": 0.0088269179036788
+        },
+        {
+          "image_name": "Patient01546_Plane5_1_of_1.png",
+          "fl_true_mm": 35.309226989746094,
+          "nme": 0.0140682958890032
+        },
+        {
+          "image_name": "Patient00789_Plane5_1_of_2.png",
+          "fl_true_mm": 16.75186538696289,
+          "nme": 0.0210721340612539
+        },
+        {
+          "image_name": "Patient01614_Plane5_1_of_1.png",
+          "fl_true_mm": 19.29088020324707,
+          "nme": 0.0260311495235869
+        },
+        {
+          "image_name": "Patient01467_Plane5_1_of_1.png",
+          "fl_true_mm": 35.30173110961914,
+          "nme": 0.0120206266881514
+        }
+      ],
+      "elapsed_seconds": 633.5
+    },
+    "hc18": {
+      "checkpoint": "E:\\fetal_backup\\hc18_effb4\\hc18_seg_fold1_eff_b4_384.pt",
+      "checkpoint_sha256": "1e16fccf91b16132bbb093fe072e2271b8b29152de583c9a5e365bc44551088e",
+      "inference_path": "trained weights preserved after fixed cascading_randomisation (_prep_hc18_tensor, 384 letterbox)",
+      "main_layer": "encoder._blocks[-1]",
+      "comparison_layer": "decoder.blocks[-1]",
+      "enc_vs_dec": {
+        "spearman_enc_vs_dec": 0.7174184028042975,
+        "ssim_enc_vs_dec": 0.6898129315154301
+      },
+      "cascading_randomisation": [
+        {
+          "step": "segmentation_head",
+          "spearman_r": -0.6241352461425477,
+          "ssim": 0.07169822588791966
+        },
+        {
+          "step": "decoder",
+          "spearman_r": -0.4424196025401723,
+          "ssim": 0.2494132083637549
+        },
+        {
+          "step": "encoder",
+          "spearman_r": 0.08202584828765869,
+          "ssim": 0.6039714359760378
+        }
+      ],
+      "deletion": {
+        "n_images": 30,
+        "frac": 0.15,
+        "gradcam_drop_mean": 162737.56571757,
+        "gradcam_drop_ci95": [
+          122084.63432866415,
+          234484.39777956644
+        ],
+        "random_drop_mean": 25043.533723958335,
+        "random_drop_ci95": [
+          17900.347161458332,
+          33235.71828776041
+        ]
+      },
+      "elapsed_seconds": 415.3
+    },
+    "femur_pre_fix": {
       "checkpoint": "E:\\fetal_backup\\femur_final\\s42\\fold_1_best.pt",
       "main_layer": "encoder.model.stages_3",
       "comparison_layer": "decoder.blocks[-1]",
@@ -148,7 +302,47 @@
         }
       ]
     },
-    "hc18": {
+    "ac_pre_fix": {
+      "checkpoint": "E:\\fetal_backup\\ac_final\\s1\\best.pt",
+      "main_layer": "encoder._blocks[-1]",
+      "comparison_layer": "decoder.blocks[-1]",
+      "enc_vs_dec": {
+        "spearman_enc_vs_dec": 0.14728082323756278,
+        "ssim_enc_vs_dec": 0.5234104433997241
+      },
+      "cascading_randomisation": [
+        {
+          "step": "segmentation_head",
+          "spearman_r": 0.6560846176901103,
+          "ssim": 0.6790588613675653
+        },
+        {
+          "step": "decoder",
+          "spearman_r": -0.2283542805074935,
+          "ssim": 0.29941435951090317
+        },
+        {
+          "step": "encoder",
+          "spearman_r": 0.41111433889964255,
+          "ssim": 0.5556105032212101
+        }
+      ],
+      "deletion": {
+        "n_images": 30,
+        "frac": 0.15,
+        "gradcam_drop_mean": 0.0001009653943280379,
+        "gradcam_drop_ci95": [
+          1.2191850692033773e-06,
+          0.00024055684062962733
+        ],
+        "random_drop_mean": -9.794107948740323e-05,
+        "random_drop_ci95": [
+          -0.00027218269805113474,
+          0.00011397011500472823
+        ]
+      }
+    },
+    "hc18_pre_fix": {
       "checkpoint": "E:\\fetal_backup\\hc18_effb4\\hc18_seg_fold1_eff_b4_384.pt",
       "main_layer": "encoder._blocks[-1]",
       "comparison_layer": "decoder.blocks[-1]",

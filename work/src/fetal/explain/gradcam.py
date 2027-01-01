@@ -122,21 +122,29 @@ def cascading_randomisation(
     layer_groups: list[tuple[str, nn.Module]],
     seed: int = 42,
 ) -> list[dict[str, float | str]]:
-    """Cascade weight randomisation from top layer down; report Spearman r and SSIM."""
-    with GradCAM(model, target_layer) as gc:
-        base_cam = gc.generate(x, target_fn)
+    """Cascade weight randomisation from top layer down; report Spearman r and SSIM.
 
-    results: list[dict[str, float | str]] = []
-    for idx, (name, mod) in enumerate(layer_groups):
-        _reinit_module(mod, seed=seed + idx)
+    Restores the model's original state_dict on exit so downstream evaluations
+    (e.g. deletion_evaluation or figure generation) run on the trained weights.
+    """
+    orig_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
+    try:
         with GradCAM(model, target_layer) as gc:
-            rand_cam = gc.generate(x, target_fn)
-        rho = float(spearmanr(base_cam.ravel(), rand_cam.ravel()).statistic)
-        if np.isnan(rho):
-            rho = 0.0
-        ssim_val = float(ssim(base_cam, rand_cam, data_range=1.0))
-        results.append({"step": name, "spearman_r": rho, "ssim": ssim_val})
-    return results
+            base_cam = gc.generate(x, target_fn)
+
+        results: list[dict[str, float | str]] = []
+        for idx, (name, mod) in enumerate(layer_groups):
+            _reinit_module(mod, seed=seed + idx)
+            with GradCAM(model, target_layer) as gc:
+                rand_cam = gc.generate(x, target_fn)
+            rho = float(spearmanr(base_cam.ravel(), rand_cam.ravel()).statistic)
+            if np.isnan(rho):
+                rho = 0.0
+            ssim_val = float(ssim(base_cam, rand_cam, data_range=1.0))
+            results.append({"step": name, "spearman_r": rho, "ssim": ssim_val})
+        return results
+    finally:
+        model.load_state_dict(orig_state)
 
 
 def _bootstrap_mean_ci(vals: np.ndarray, n_boot: int = 1000, seed: int = 42) -> tuple[float, float, float]:

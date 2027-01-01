@@ -1,0 +1,25 @@
+{
+  "id": "prantakumerpandit390/w1-heldout-validation-gpu",
+  "title": "w1-heldout-validation-gpu",
+  "code_file": "w1-heldout-validation-gpu.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "accelerator": "gpu",
+  "machine_shape": "NvidiaTeslaP100",
+  "dataset_sources": [
+    "prantakumerpandit390/fetal-code-snapshot",
+    "prantakumerpandit390/w1-heldout-eval-bundle",
+    "prantakumerpandit390/hc18-fmb"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [
+    "prantakumerpandit390/hc18-nnunet-test-f01234",
+    "prantakumerpandit390/fl-mambaout-s42",
+    "prantakumerpandit390/fl-mambaout-s43",
+    "prantakumerpandit390/fl-mambaout-s44"
+  ],
+  "model_sources": []
+}

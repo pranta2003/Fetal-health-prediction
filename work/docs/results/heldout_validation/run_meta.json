@@ -1,0 +1,36 @@
+{
+  "gpu": "Tesla T4",
+  "device": "cuda",
+  "versions": {
+    "torch": "2.11.0+cu130",
+    "cuda": "13.0",
+    "sklearn": "1.6.1",
+    "xgboost": "3.4.1",
+    "joblib": "1.6.0",
+    "shap": "0.54.1",
+    "timm": "1.0.30",
+    "smp": "0.6.0",
+    "nnunetv2": "2.9.2"
+  },
+  "sha256_verified_files": 33,
+  "timings_sec": {
+    "predict_ac_sec": 120.0,
+    "predict_flo_sec": 190.3,
+    "predict_fl_sec": 35.9,
+    "predict_hc_sec": 121.7,
+    "summarize_sec": 7.6,
+    "parity_sec": 85.8
+  },
+  "total_gpu_hours": 0.1559,
+  "cache_stage_counts": {
+    "flo": 348,
+    "ac": 147,
+    "fl": 22,
+    "hc": 22
+  },
+  "cache_error_count": 0,
+  "parity_n_cases": 10,
+  "parity_all_identical": true,
+  "parity_all_within_0_1_mm": true,
+  "parity_max_biometry_abs_diff_mm": 0.0
+}

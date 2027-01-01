@@ -1,0 +1,11 @@
+k_patients,method,offset_patients,cal_patients,coverage_mean_pct,coverage_p5_pct,coverage_p95_pct,width_mean_mm,width_median_mm,width_p5_mm,width_p95_mm,mae_mean_mm,offset_mean_mm,width_reduction_vs_a_pct,k_is_enough,method_b_is_better
+10,a_range_only,0,10,91.2497,78.5268,98.6267,30.5517,25.1151,17.9741,39.66,6.8912,0.0,0.0,False,False
+10,b_offset_then_range,5,5,87.5556,67.1348,99.3945,25.029,13.3571,5.9043,37.6661,3.2804,6.0252,18.0764,False,False
+25,a_range_only,0,25,90.6898,79.5256,96.3795,24.2929,24.3382,18.2754,28.8065,6.8912,0.0,0.0,False,False
+25,b_offset_then_range,12,13,90.8939,79.2697,97.6342,14.4409,13.7791,8.4876,23.274,3.087,5.7859,40.555,False,False
+50,a_range_only,0,50,90.8845,85.7678,95.8864,24.0511,24.0378,20.9471,27.9674,6.8912,0.0,0.0,True,False
+50,b_offset_then_range,25,25,90.8252,82.1286,97.01,13.642,12.8871,9.2934,20.1536,3.0106,5.7242,43.2788,True,True
+100,a_range_only,0,100,90.9064,87.3845,94.2572,23.9035,24.0362,21.6467,26.5422,6.8912,0.0,0.0,True,False
+100,b_offset_then_range,50,50,90.671,85.0,95.6305,13.1251,13.0751,10.0159,16.6023,2.9795,5.6433,45.0911,True,True
+200,a_range_only,0,200,90.7004,88.8889,92.1411,23.6667,23.8219,22.3955,24.8028,6.8912,0.0,0.0,True,False
+200,b_offset_then_range,100,100,90.3127,86.5169,93.8826,12.7632,12.7455,10.4215,15.5456,2.9648,5.6405,46.0712,True,True
