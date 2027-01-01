@@ -206,6 +206,7 @@ Fetal Abdominal Structures Segmentation Dataset (artery, liver, stomach, vein). 
 | `scripts/run_hc_recalibration_sample_size.py`, `tests/test_hc_recalibration_sample_size.py` | HC external-source local recalibration sample-size study on FP (Stage 1 UCL 126 colour-input check, Stage 2 patient-level removal of 17 inspected FP patients + fixed 50/50 split, Stages 3–5 k=10..200 x 200 repeats comparing range-only vs disjoint median-offset + recalibration, `docs/HC_RECALIBRATION_SAMPLE_SIZE.md`, `docs/results/hc_recalibration_sample_size/`) |
 | `scripts/audit_ac_fl_efw_infer_parity.py`, `tests/test_fl_infer.py` | AC, FL, and EFW input-path training-vs-inference parity audit, FL bug TDD unit tests, and before/after CPU recomputation (`docs/AC_FL_EFW_INFER_AUDIT.md`, `docs/results/ac_fl_efw_infer_audit/`) |
 | `scripts/rerun_femur_explainability.py`, `scripts/make_femur_occlusion_cpu_kernels.py`, `scripts/update_w1_outdated_numbers.py` | Fixed-FL femur Grad-CAM and CPU-only Kaggle occlusion re-runs, old-vs-new verdict comparison, and W1 post-fix number-file updater |
+| `scripts/rerun_ac_gradcam.py`, `tests/test_ci_syntax_and_ac_gradcam.py` | Fixed-`cascading_randomisation` AC Grad-CAM re-run (`docs/results/fusion/ac_gradcam_comparison.json`, `docs/CI_SYNTAX_AND_AC_GRADCAM_AUDIT.md`) and Python 3.11 CI syntax + AC Grad-CAM regression tests |
 
 ## How the whole system fits (the flow)
 Head image -> HC18 model -> HC and BPD.

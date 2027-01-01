@@ -60,8 +60,13 @@ def load_frames():
     h = build_head_data(DATA_DIR)
     a = build_ac_data(DATA_DIR)
     f = build_femur_data(DATA_DIR)
+    def _norm_pid(p: str) -> str:
+        prefix, rest = p.split("_", 1)
+        num = int(re.sub(r"\D", "", rest))
+        return f"{prefix}_{num}"
+
     for d in (h, a, f):
-        d["pid"] = d["patient"].map(lambda p: f"{p.split('_', 1)[0]}_{int(re.sub(r'\D', '', p.split('_', 1)[1]))}")
+        d["pid"] = d["patient"].map(_norm_pid)
     h["ref_flagged"] = is_flagged_head_outlier(h)
     rate = a["px_to_mm_rate"]
     tad = np.hypot(a["tad_1_x"] - a["tad_2_x"], a["tad_1_y"] - a["tad_2_y"]) * rate

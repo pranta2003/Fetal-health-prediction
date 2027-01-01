@@ -273,10 +273,14 @@ def load_22_head_cases(data_dir: Path) -> pd.DataFrame:
     fp_h["pid"] = fp_h["SubjectID"].map(lambda x: f"FP_{int(x)}")
     fp_h["image_path"] = fp_h["image_name"].map(lambda f: str(data_dir / "FP" / "images" / "Head" / f))
 
+    def _ucl_pid(fname: str) -> str:
+        num = int(re.match(r"^(\d+)_", fname).group(1))
+        return f"UCL_{num}"
+
     ucl_h = pd.read_csv(data_dir / "UCL" / "annotations" / "px_to_mm" / "Head.csv")
     ucl_h = ucl_h[ucl_h["px_to_mm_rate"].notna() & (ucl_h["px_to_mm_rate"] > 0)].copy()
     ucl_h["source"] = "UCL"
-    ucl_h["pid"] = ucl_h["image_name"].map(lambda f: f"UCL_{int(re.match(r'^(\d+)_', f).group(1))}")
+    ucl_h["pid"] = ucl_h["image_name"].map(_ucl_pid)
     ucl_h["image_path"] = ucl_h["image_name"].map(lambda f: str(data_dir / "UCL" / "images" / "Head" / f))
 
     h = pd.concat([fp_h, ucl_h], ignore_index=True)
@@ -287,7 +291,7 @@ def load_22_head_cases(data_dir: Path) -> pd.DataFrame:
     ucl_a = pd.read_csv(data_dir / "UCL" / "annotations" / "px_to_mm" / "Abdomen.csv")
     ucl_a = ucl_a[ucl_a["px_to_mm_rate"].notna() & (ucl_a["px_to_mm_rate"] > 0)]
     a_test = set(fp_a[fp_a["Split"].str.lower() == "test"]["SubjectID"].map(lambda x: f"FP_{int(x)}")) | set(
-        ucl_a[ucl_a["Split"].str.lower() == "test"]["image_name"].map(lambda f: f"UCL_{int(re.match(r'^(\d+)_', f).group(1))}")
+        ucl_a[ucl_a["Split"].str.lower() == "test"]["image_name"].map(_ucl_pid)
     )
 
     fp_f = pd.read_csv(data_dir / "FP" / "annotations" / "Femur.csv")
@@ -295,7 +299,7 @@ def load_22_head_cases(data_dir: Path) -> pd.DataFrame:
     ucl_f = pd.read_csv(data_dir / "UCL" / "annotations" / "px_to_mm" / "Femur.csv")
     ucl_f = ucl_f[ucl_f["px_to_mm_rate"].notna() & (ucl_f["px_to_mm_rate"] > 0)]
     f_test = set(fp_f[fp_f["Split"].str.lower() == "test"]["Patient"].map(lambda x: f"FP_{int(x)}")) | set(
-        ucl_f[ucl_f["Split"].str.lower() == "test"]["image_name"].map(lambda f: f"UCL_{int(re.match(r'^(\d+)_', f).group(1))}")
+        ucl_f[ucl_f["Split"].str.lower() == "test"]["image_name"].map(_ucl_pid)
     )
 
     ht = h[h["official_split"] == "test"].copy()

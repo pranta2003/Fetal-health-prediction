@@ -5,6 +5,8 @@
   "models": {
     "ac": {
       "checkpoint": "E:\\fetal_backup\\ac_final\\s1\\best.pt",
+      "checkpoint_sha256": "33fe2e6a386c2f68bc59ebcb7d94715c9c195fb05b573bbd1f6b815f3bdcfced",
+      "inference_path": "trained weights preserved after fixed cascading_randomisation (inpaint=True, letterbox 384)",
       "main_layer": "encoder._blocks[-1]",
       "comparison_layer": "decoder.blocks[-1]",
       "enc_vs_dec": {
@@ -31,17 +33,18 @@
       "deletion": {
         "n_images": 30,
         "frac": 0.15,
-        "gradcam_drop_mean": 0.0001009653943280379,
+        "gradcam_drop_mean": 2.9220287958780924,
         "gradcam_drop_ci95": [
-          1.2191850692033773e-06,
-          0.00024055684062962733
+          2.409499112764994,
+          3.5195666035016377
         ],
-        "random_drop_mean": -9.794107948740323e-05,
+        "random_drop_mean": 1.4787961006164552,
         "random_drop_ci95": [
-          -0.00027218269805113474,
-          0.00011397011500472823
+          1.207926283677419,
+          1.77066219886144
         ]
-      }
+      },
+      "elapsed_seconds": 297.1
     },
     "femur": {
       "checkpoint": "E:\\fetal_backup\\femur_final\\s42\\fold_1_best.pt",
@@ -295,6 +298,46 @@
           "nme": 0.0120206266881514
         }
       ]
+    },
+    "ac_pre_fix": {
+      "checkpoint": "E:\\fetal_backup\\ac_final\\s1\\best.pt",
+      "main_layer": "encoder._blocks[-1]",
+      "comparison_layer": "decoder.blocks[-1]",
+      "enc_vs_dec": {
+        "spearman_enc_vs_dec": 0.14728082323756278,
+        "ssim_enc_vs_dec": 0.5234104433997241
+      },
+      "cascading_randomisation": [
+        {
+          "step": "segmentation_head",
+          "spearman_r": 0.6560846176901103,
+          "ssim": 0.6790588613675653
+        },
+        {
+          "step": "decoder",
+          "spearman_r": -0.2283542805074935,
+          "ssim": 0.29941435951090317
+        },
+        {
+          "step": "encoder",
+          "spearman_r": 0.41111433889964255,
+          "ssim": 0.5556105032212101
+        }
+      ],
+      "deletion": {
+        "n_images": 30,
+        "frac": 0.15,
+        "gradcam_drop_mean": 0.0001009653943280379,
+        "gradcam_drop_ci95": [
+          1.2191850692033773e-06,
+          0.00024055684062962733
+        ],
+        "random_drop_mean": -9.794107948740323e-05,
+        "random_drop_ci95": [
+          -0.00027218269805113474,
+          0.00011397011500472823
+        ]
+      }
     }
   }
 }
