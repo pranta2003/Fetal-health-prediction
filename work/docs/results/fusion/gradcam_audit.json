@@ -156,6 +156,8 @@
     },
     "hc18": {
       "checkpoint": "E:\\fetal_backup\\hc18_effb4\\hc18_seg_fold1_eff_b4_384.pt",
+      "checkpoint_sha256": "1e16fccf91b16132bbb093fe072e2271b8b29152de583c9a5e365bc44551088e",
+      "inference_path": "trained weights preserved after fixed cascading_randomisation (_prep_hc18_tensor, 384 letterbox)",
       "main_layer": "encoder._blocks[-1]",
       "comparison_layer": "decoder.blocks[-1]",
       "enc_vs_dec": {
@@ -182,17 +184,18 @@
       "deletion": {
         "n_images": 30,
         "frac": 0.15,
-        "gradcam_drop_mean": -29.202596028645832,
+        "gradcam_drop_mean": 162737.56571757,
         "gradcam_drop_ci95": [
-          -32.72540751139323,
-          -25.28807505289714
+          122084.63432866415,
+          234484.39777956644
         ],
-        "random_drop_mean": 11.22484130859375,
+        "random_drop_mean": 25043.533723958335,
         "random_drop_ci95": [
-          8.942390238444009,
-          13.881534932454427
+          17900.347161458332,
+          33235.71828776041
         ]
-      }
+      },
+      "elapsed_seconds": 415.3
     },
     "femur_pre_fix": {
       "checkpoint": "E:\\fetal_backup\\femur_final\\s42\\fold_1_best.pt",
@@ -336,6 +339,46 @@
         "random_drop_ci95": [
           -0.00027218269805113474,
           0.00011397011500472823
+        ]
+      }
+    },
+    "hc18_pre_fix": {
+      "checkpoint": "E:\\fetal_backup\\hc18_effb4\\hc18_seg_fold1_eff_b4_384.pt",
+      "main_layer": "encoder._blocks[-1]",
+      "comparison_layer": "decoder.blocks[-1]",
+      "enc_vs_dec": {
+        "spearman_enc_vs_dec": 0.7174184028042975,
+        "ssim_enc_vs_dec": 0.6898129315154301
+      },
+      "cascading_randomisation": [
+        {
+          "step": "segmentation_head",
+          "spearman_r": -0.6241352461425477,
+          "ssim": 0.07169822588791966
+        },
+        {
+          "step": "decoder",
+          "spearman_r": -0.4424196025401723,
+          "ssim": 0.2494132083637549
+        },
+        {
+          "step": "encoder",
+          "spearman_r": 0.08202584828765869,
+          "ssim": 0.6039714359760378
+        }
+      ],
+      "deletion": {
+        "n_images": 30,
+        "frac": 0.15,
+        "gradcam_drop_mean": -29.202596028645832,
+        "gradcam_drop_ci95": [
+          -32.72540751139323,
+          -25.28807505289714
+        ],
+        "random_drop_mean": 11.22484130859375,
+        "random_drop_ci95": [
+          8.942390238444009,
+          13.881534932454427
         ]
       }
     }

@@ -75,3 +75,32 @@ def test_ac_gradcam_rerun_comparison_and_verdicts_match_files():
     assert new_v["deletion_check"] == "PASS"
     assert new_v["randomisation_check"] == "FAIL"
     assert new_v["overall"] == "FAIL"
+
+
+def test_hc18_gradcam_rerun_comparison_and_verdicts_match_files():
+    comp = json.loads(
+        (WORK_DIR / "docs" / "results" / "fusion" / "hc18_gradcam_comparison.json").read_text(encoding="utf-8")
+    )
+    gc = json.loads(
+        (WORK_DIR / "docs" / "results" / "fusion" / "gradcam_audit.json").read_text(encoding="utf-8")
+    )
+
+    assert comp["seed"] == 42
+    assert comp["frac"] == 0.15
+    assert comp["cases"]["n_test_images"] == 30
+    assert "hc18_pre_fix" in gc["models"]
+    assert gc["models"]["hc18_pre_fix"] == comp["old"]
+    assert gc["models"]["hc18"] == comp["new"]
+
+    old_v = rfe.eval_gradcam_verdict(gc["models"]["hc18_pre_fix"])
+    new_v = rfe.eval_gradcam_verdict(gc["models"]["hc18"])
+    assert old_v == comp["old_verdict"]
+    assert new_v == comp["new_verdict"]
+
+    assert old_v["deletion_check"] == "FAIL"
+    assert old_v["randomisation_check"] == "PASS"
+    assert old_v["overall"] == "FAIL"
+
+    assert new_v["deletion_check"] == "PASS"
+    assert new_v["randomisation_check"] == "PASS"
+    assert new_v["overall"] == "PASS"
