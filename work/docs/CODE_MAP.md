@@ -209,6 +209,7 @@ Fetal Abdominal Structures Segmentation Dataset (artery, liver, stomach, vein). 
 | `scripts/audit_ac_fl_efw_infer_parity.py`, `tests/test_fl_infer.py` | AC, FL, and EFW input-path training-vs-inference parity audit, FL bug TDD unit tests, and before/after CPU recomputation (`docs/AC_FL_EFW_INFER_AUDIT.md`, `docs/results/ac_fl_efw_infer_audit/`) |
 | `scripts/rerun_femur_explainability.py`, `scripts/make_femur_occlusion_cpu_kernels.py`, `scripts/update_w1_outdated_numbers.py` | Fixed-FL femur Grad-CAM and CPU-only Kaggle occlusion re-runs, old-vs-new verdict comparison, and W1 post-fix number-file updater |
 | `scripts/rerun_ac_gradcam.py`, `scripts/rerun_hc18_gradcam.py`, `tests/test_ci_syntax_and_ac_gradcam.py` | Fixed-`cascading_randomisation` AC and HC18 Grad-CAM re-runs (`docs/results/fusion/ac_gradcam_comparison.json`, `docs/results/fusion/hc18_gradcam_comparison.json`, `docs/CI_SYNTAX_AND_AC_GRADCAM_AUDIT.md`) and Python 3.11 CI syntax + AC/HC18 Grad-CAM regression tests |
+| `scripts/eval_growth_percentile_accuracy.py`, `tests/test_growth_percentile_accuracy.py` | CPU-only growth percentile and SGA/AGA/LGA class agreement study (Stage 1 real 22 held-out fetuses x weeks 20-40, Stage 2 SIMULATION seed 42 with 21,000 chart fetuses + real OOF HC/AC/FL errors, Stage 4 wrong entered GA +-1/+-2w, `docs/results/growth_percentile_accuracy/`) and unit/artifact tests |
 
 ## How the whole system fits (the flow)
 Head image -> HC18 model -> HC and BPD.
