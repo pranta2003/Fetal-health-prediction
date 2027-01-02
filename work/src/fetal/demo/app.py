@@ -86,6 +86,150 @@ SYNTHETIC_EXAMPLE_LABEL = (
     "scans may come from different patients."
 )
 
+FP_DATA_DIR = Path(r"C:\fetal-data\FP")
+
+# Canonical specs shared by live prefill (_prefill_local_fp1274) and scripts/generate_demo_examples.py.
+# Pixel sizes are exact px_to_mm_rate values from C:\fetal-data\FP\annotations\{Head,Abdomen,Femur}_Test.csv.
+DEMO_EXAMPLE_SPECS: dict[str, dict[str, Any]] = {
+    "case_1_sga": {
+        "id": "case_1_sga",
+        "title": "Case 1 — Preterm SGA Pattern (FP_1789 biometry, 31w 0d)",
+        "subtitle": "Lower-percentile EFW with low-risk maternal history",
+        "patient_id": "FP_1789",
+        "scan_files": [
+            "Patient01789_Plane3_1_of_3.png",
+            "Patient01789_Plane2_1_of_2.png",
+            "Patient01789_Plane5_1_of_1.png",
+        ],
+        "pixel_sizes_mm_per_px": {
+            "head": 0.180412371134021,
+            "abdomen": 0.109223300970874,
+            "femur": 0.107142857142857,
+        },
+        "provenance_note": (
+            "Biometry from FP subject FP_1789 (Patient01789_Plane3_1_of_3.png [0.180412 mm/px], "
+            "Patient01789_Plane2_1_of_2.png [0.109223 mm/px], Patient01789_Plane5_1_of_1.png [0.107143 mm/px]); "
+            "GA (31w+0d) and all maternal pregnancy facts are ASSUMED for illustration."
+        ),
+        "ga_weeks": 31,
+        "ga_days": 0,
+        "maternal_features": {
+            "MAGER": 27,
+            "BMI": 22.5,
+            "PRIORDEAD": 0,
+            "PRIORLIVE": 1,
+            "RF_EHYPE": "N",
+            "RF_CESAR": "N",
+            "CIG_REC": "N",
+            "DPLURAL": 1,
+        },
+    },
+    "case_2_aga": {
+        "id": "case_2_aga",
+        "title": "Case 2 — Appropriate for Gestational Age (FP_1274 biometry, 28w 4d)",
+        "subtitle": "Mid-percentile EFW with standard maternal profile",
+        "patient_id": "FP_1274",
+        "scan_files": [
+            "Patient01274_Plane3_2_of_4.png",
+            "Patient01274_Plane2_1_of_1.png",
+            "Patient01274_Plane5_1_of_3.png",
+        ],
+        "pixel_sizes_mm_per_px": {
+            "head": 0.1590909090909089,
+            "abdomen": 0.1864406779661019,
+            "femur": 0.145051194539249,
+        },
+        "provenance_note": (
+            "Biometry from FP subject FP_1274 (Patient01274_Plane3_2_of_4.png [0.159091 mm/px], "
+            "Patient01274_Plane2_1_of_1.png [0.186441 mm/px], Patient01274_Plane5_1_of_3.png [0.145051 mm/px]); "
+            "GA (28w+4d) and all maternal pregnancy facts are ASSUMED for illustration."
+        ),
+        "ga_weeks": 28,
+        "ga_days": 4,
+        "maternal_features": {
+            "MAGER": 30,
+            "BMI": 24.8,
+            "PRIORDEAD": 0,
+            "PRIORLIVE": 0,
+            "RF_EHYPE": "N",
+            "RF_CESAR": "N",
+            "CIG_REC": "N",
+            "DPLURAL": 1,
+        },
+    },
+    "case_3_lga_highrisk": {
+        "id": "case_3_lga_highrisk",
+        "title": "Case 3 — LGA + Higher-Risk Maternal History (FP_1456 biometry, 35w 0d)",
+        "subtitle": "Above-90th percentile EFW with prior loss, smoking, and chronic hypertension",
+        "patient_id": "FP_1456",
+        "scan_files": [
+            "Patient01456_Plane3_1_of_3.png",
+            "Patient01456_Plane2_1_of_1.png",
+            "Patient01456_Plane5_1_of_1.png",
+        ],
+        "pixel_sizes_mm_per_px": {
+            "head": 0.235294117647059,
+            "abdomen": 0.235294117647059,
+            "femur": 0.235294117647059,
+        },
+        "provenance_note": (
+            "Biometry from FP subject FP_1456 (Patient01456_Plane3_1_of_3.png [0.235294 mm/px], "
+            "Patient01456_Plane2_1_of_1.png [0.235294 mm/px], Patient01456_Plane5_1_of_1.png [0.235294 mm/px]); "
+            "GA (35w+0d) and all maternal pregnancy facts are ASSUMED for illustration."
+        ),
+        "ga_weeks": 35,
+        "ga_days": 0,
+        "maternal_features": {
+            "MAGER": 38,
+            "BMI": 33.0,
+            "PRIORDEAD": 1,
+            "PRIORLIVE": 1,
+            "RF_EHYPE": "Y",
+            "RF_CESAR": "Y",
+            "CIG_REC": "Y",
+            "DPLURAL": 1,
+        },
+    },
+}
+
+YNU_CODE_TO_UI: dict[str, str] = {"N": "No", "Y": "Yes"}
+PLURALITY_CODE_TO_UI: dict[int, str] = {
+    1: "Singleton (1)",
+    2: "Twin (2)",
+    3: "Triplet or higher (3+)",
+}
+
+
+def build_example_validated_inputs(
+    spec: dict[str, Any],
+    fp_dir: str | Path = FP_DATA_DIR,
+    model_choice: str = MODEL_CHOICE_E8,
+) -> dict[str, Any]:
+    """Build validated live-demo inputs from a canonical DEMO_EXAMPLE_SPECS entry."""
+    base = Path(fp_dir)
+    h_name, a_name, f_name = spec["scan_files"]
+    px = spec["pixel_sizes_mm_per_px"]
+    mf = spec["maternal_features"]
+    return validate_demo_inputs(
+        head_image=base / "images" / "Head" / h_name,
+        abdomen_image=base / "images" / "Abdomen" / a_name,
+        femur_image=base / "images" / "Femur" / f_name,
+        head_mm_per_px=float(px["head"]),
+        abdomen_mm_per_px=float(px["abdomen"]),
+        femur_mm_per_px=float(px["femur"]),
+        ga_weeks=int(spec["ga_weeks"]),
+        ga_days=int(spec["ga_days"]),
+        maternal_age=float(mf["MAGER"]),
+        bmi=float(mf["BMI"]),
+        prior_losses=int(mf["PRIORDEAD"]),
+        prior_live_births=int(mf["PRIORLIVE"]),
+        smoking=YNU_CODE_TO_UI[str(mf["CIG_REC"])],
+        chronic_hypertension=YNU_CODE_TO_UI[str(mf["RF_EHYPE"])],
+        previous_cesarean=YNU_CODE_TO_UI[str(mf["RF_CESAR"])],
+        plurality=PLURALITY_CODE_TO_UI[int(mf["DPLURAL"])],
+        model_choice=model_choice,
+    )
+
 PERMANENT_BANNER = "Research prototype. Not a medical device. Not for clinical decisions."
 
 RELIABILITY_AND_RISK_NOTE = (
@@ -731,6 +875,9 @@ def evaluate_demo_case(
         "reliability_note": RELIABILITY_AND_RISK_NOTE,
         "efw_g": round(float(growth["efw_g"]), 1),
         "efw_ci90_g": [round(float(unc["efw_ci90_g"][0]), 1), round(float(unc["efw_ci90_g"][1]), 1)],
+        "hadlock_p10_g": round(float(growth["p10"]), 1),
+        "hadlock_p50_g": round(float(growth["p50"]), 1),
+        "hadlock_p90_g": round(float(growth["p90"]), 1),
         "hadlock_percentile": round(pct, 1),
         "hadlock_percentile_ci90": [
             round(float(unc["hadlock_percentile_ci90"][0]), 1),
@@ -988,13 +1135,13 @@ def build_demo_app() -> gr.Blocks:
                 with gr.Row():
                     with gr.Column():
                         head_img = gr.Image(label="HC Plane Ultrasound [REQUIRED]", type="filepath")
-                        head_px = gr.Number(value=None, label="HC Pixel Size (mm/px) [REQUIRED]", minimum=0.0001, precision=4)
+                        head_px = gr.Number(value=None, label="HC Pixel Size (mm/px) [REQUIRED]", minimum=0.0001, precision=6)
                     with gr.Column():
                         abd_img = gr.Image(label="AC Plane Ultrasound [REQUIRED]", type="filepath")
-                        abd_px = gr.Number(value=None, label="AC Pixel Size (mm/px) [REQUIRED]", minimum=0.0001, precision=4)
+                        abd_px = gr.Number(value=None, label="AC Pixel Size (mm/px) [REQUIRED]", minimum=0.0001, precision=6)
                     with gr.Column():
                         fem_img = gr.Image(label="Femur Plane Ultrasound [REQUIRED]", type="filepath")
-                        fem_px = gr.Number(value=None, label="Femur Pixel Size (mm/px) [REQUIRED]", minimum=0.0001, precision=4)
+                        fem_px = gr.Number(value=None, label="Femur Pixel Size (mm/px) [REQUIRED]", minimum=0.0001, precision=6)
 
                 with gr.Row():
                     ga_weeks = gr.Number(value=None, label="Gestational Age — Weeks (20–42) [REQUIRED]", precision=0, minimum=20, maximum=42)
@@ -1095,9 +1242,11 @@ def build_demo_app() -> gr.Blocks:
                 live_warnings = gr.Markdown(STANDING_WARNINGS_MD)
 
                 def _prefill_local_fp1274():
-                    h = Path(r"C:\fetal-data\FP\images\Head\Patient01274_Plane3_2_of_4.png")
-                    a = Path(r"C:\fetal-data\FP\images\Abdomen\Patient01274_Plane2_1_of_1.png")
-                    f = Path(r"C:\fetal-data\FP\images\Femur\Patient01274_Plane5_1_of_3.png")
+                    spec = DEMO_EXAMPLE_SPECS["case_2_aga"]
+                    h_name, a_name, f_name = spec["scan_files"]
+                    h = FP_DATA_DIR / "images" / "Head" / h_name
+                    a = FP_DATA_DIR / "images" / "Abdomen" / a_name
+                    f = FP_DATA_DIR / "images" / "Femur" / f_name
                     if not (h.is_file() and a.is_file() and f.is_file()):
                         return (
                             None, None, None, None, None, None,
@@ -1105,13 +1254,21 @@ def build_demo_app() -> gr.Blocks:
                             None, None, None, None,
                             "Local FP_1274 scans not found on disk (`C:\\fetal-data\\FP\\images`). Please upload 3 scans manually.",
                         )
+                    px = spec["pixel_sizes_mm_per_px"]
+                    mf = spec["maternal_features"]
+                    h_px = round(float(px["head"]), 6)
+                    a_px = round(float(px["abdomen"]), 6)
+                    f_px = round(float(px["femur"]), 6)
                     return (
                         str(h), str(a), str(f),
-                        0.1591, 0.1864, 0.1451,
-                        28, 4,
-                        30, 24.8, 0, 0,
-                        "No", "No", "No", "Singleton (1)",
-                        "Loaded local FP_1274 scans (`0.1591`, `0.1864`, `0.1451` mm/px) and assumed GA 28w+4d.",
+                        h_px, a_px, f_px,
+                        int(spec["ga_weeks"]), int(spec["ga_days"]),
+                        mf["MAGER"], mf["BMI"], mf["PRIORDEAD"], mf["PRIORLIVE"],
+                        YNU_CODE_TO_UI[mf["CIG_REC"]],
+                        YNU_CODE_TO_UI[mf["RF_EHYPE"]],
+                        YNU_CODE_TO_UI[mf["RF_CESAR"]],
+                        PLURALITY_CODE_TO_UI[int(mf["DPLURAL"])],
+                        f"Loaded local FP_1274 scans (`{h_px:.6f}`, `{a_px:.6f}`, `{f_px:.6f}` mm/px) and assumed GA {spec['ga_weeks']}w+{spec['ga_days']}d.",
                     )
 
                 prefill_btn.click(

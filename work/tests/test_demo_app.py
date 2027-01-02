@@ -281,22 +281,301 @@ def test_ga_sensitivity_stable_and_class_change_warning():
 
 
 def test_precomputed_examples_ga_sensitivity_display():
-    # case_1_sga and case_2_aga stay in the same class across +-1w -> show +-1w, no class-change warning
+    # All 3 live-regenerated precomputed cases keep the same growth class across +-1w
     for cid, m1_label, p1_label in (
         ("case_1_sga", "30w + 0d", "32w + 0d"),
         ("case_2_aga", "27w + 4d", "29w + 4d"),
+        ("case_3_lga_highrisk", "34w + 0d", "36w + 0d"),
     ):
         _, _, growth, _, _, _, _, _ = app_mod.load_precomputed_example(cid)
         assert "-1 week" in growth and "+1 week" in growth
         assert m1_label in growth and p1_label in growth
         assert "Confirm gestational age from LMP" not in growth
 
-    # case_3_lga_highrisk shifts from LGA (>90th) at 35w+0d to AGA (10th-90th) at 36w+0d -> warning shown
-    _, _, growth3, _, _, _, _, _ = app_mod.load_precomputed_example("case_3_lga_highrisk")
-    assert "-1 week" in growth3 and "+1 week" in growth3
-    assert "34w + 0d" in growth3 and "36w + 0d" in growth3
-    assert "AGA (10th-90th)" in growth3
-    assert "LMP" in growth3 and "first-trimester scan" in growth3
+    # Borderline case whose class changes across +-1w must display the LMP / first-trimester scan warning
+    examples_dir = Path(__file__).resolve().parent.parent / "docs" / "demo_examples"
+    borderline = json.loads((examples_dir / "case_3_lga_highrisk.json").read_text(encoding="utf-8"))
+    borderline["efw_g"] = 3256.3
+    borderline["hadlock_percentile"] = 97.8
+    borderline.pop("ga_sensitivity", None)
+    _, growth_warn, _, _ = app_mod.format_result_cards(borderline)
+    assert "-1 week" in growth_warn and "+1 week" in growth_warn
+    assert "34w + 0d" in growth_warn and "36w + 0d" in growth_warn
+    assert "AGA (10th-90th)" in growth_warn
+    assert "LMP" in growth_warn and "first-trimester scan" in growth_warn
+
+
+def test_generate_demo_examples_uses_live_evaluate_demo_case_without_hardcoded_biometry(monkeypatch, tmp_path):
+    """Fail if generate_demo_examples.py hardcodes biometry or diverges from live evaluate_demo_case()."""
+    import ast
+    import importlib.util
+
+    work_dir = Path(__file__).resolve().parent.parent
+    script_path = work_dir / "scripts" / "generate_demo_examples.py"
+    source = script_path.read_text(encoding="utf-8")
+    tree = ast.parse(source)
+
+    # Guard against reintroducing hardcoded biometry literals (hc_mm/bpd_mm/ac_mm/fl_mm: <number>)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Dict):
+            for k, v in zip(node.keys, node.values):
+                if (
+                    isinstance(k, ast.Constant)
+                    and k.value in {"hc_mm", "bpd_mm", "ac_mm", "fl_mm"}
+                    and isinstance(v, ast.Constant)
+                    and isinstance(v.value, (int, float))
+                ):
+                    pytest.fail(f"Hardcoded biometry literal found in generate_demo_examples.py: {k.value}={v.value}")
+
+    spec_loader = importlib.util.spec_from_file_location("generate_demo_examples_parity", script_path)
+    gen_mod = importlib.util.module_from_spec(spec_loader)
+    assert spec_loader.loader is not None
+    spec_loader.loader.exec_module(gen_mod)
+
+    fp_dir = tmp_path / "FP"
+    spec = app_mod.DEMO_EXAMPLE_SPECS["case_2_aga"]
+    for plane, fname in zip(("Head", "Abdomen", "Femur"), spec["scan_files"]):
+        p = fp_dir / "images" / plane / fname
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(b"fake-png")
+
+    meta_path = tmp_path / "e8c_metadata.json"
+    e8_keys = ["MAGER", "BMI", "PRIORDEAD", "PRIORLIVE", "RF_EHYPE", "RF_CESAR", "CIG_REC", "DPLURAL"]
+    meta_path.write_text(json.dumps({"feature_order": e8_keys, "pi_train": 0.31988}), encoding="utf-8")
+    pipe_path = tmp_path / "e8c_xgb_pipeline.joblib"
+    pipe_path.write_bytes(b"dummy")
+
+    monkeypatch.setattr(gen_mod, "E8_PIPE", pipe_path)
+    monkeypatch.setattr(gen_mod, "E8_META", meta_path)
+    monkeypatch.setattr(app_mod, "predict_hc_blend", lambda *a, **kw: {"hc_mm": 254.44, "bpd_mm": 72.73})
+    monkeypatch.setattr(app_mod, "predict_ac", lambda *a, **kw: {"ac_mm": 256.54})
+    monkeypatch.setattr(app_mod, "predict_fl_ensemble", lambda *a, **kw: {"fl_mm": 52.97})
+    monkeypatch.setattr(app_mod, "predict_ac_secondary_mambaout", lambda *a, **kw: 260.09)
+    monkeypatch.setattr(app_mod, "predict_fl_secondary_hrnet", lambda *a, **kw: 52.90)
+    monkeypatch.setattr(app_mod.joblib, "load", lambda *a, **kw: _DummyPipe())
+    monkeypatch.setattr(
+        app_mod,
+        "explain_case",
+        lambda *a, **kw: {
+            "base_value_log_odds": -0.75,
+            "margin_log_odds": -1.18,
+            "top_features": [
+                {"feature": "BMI", "label": "Pre-pregnancy BMI (kg/m^2)", "value": 24.8, "shap_log_odds": -0.19}
+            ],
+            "note": "mock",
+        },
+    )
+
+    generated = gen_mod.generate_example_case(spec, fp_dir=fp_dir, n_draws=500, seed=42)
+    validated = app_mod.build_example_validated_inputs(spec, fp_dir=fp_dir, model_choice=app_mod.MODEL_CHOICE_E8)
+    live = app_mod.evaluate_demo_case(
+        validated,
+        tabular_model_path=pipe_path,
+        tabular_meta_path=meta_path,
+        n_draws=500,
+        seed=42,
+        check_disagreement=True,
+    )
+
+    for key in (
+        "model_used",
+        "ga_weeks",
+        "ga_days",
+        "measurements_mm",
+        "measurements_ci90_mm",
+        "conformal_ci90_mm",
+        "conformal_half_widths_mm",
+        "disagreement_warnings",
+        "reliability_note",
+        "efw_g",
+        "efw_ci90_g",
+        "hadlock_p10_g",
+        "hadlock_p50_g",
+        "hadlock_p90_g",
+        "hadlock_percentile",
+        "hadlock_percentile_ci90",
+        "growth_category",
+        "ga_sensitivity",
+        "baseline_risk",
+        "updated_risk_median",
+        "updated_risk_ci90",
+        "updated_risk_label",
+        "clinical_explanation",
+    ):
+        assert generated[key] == live[key], f"Generated vs live mismatch on key {key!r}"
+
+
+def test_saved_demo_examples_match_validated_eval_and_current_pipeline():
+    """Fail if saved demo JSONs drift from validated evaluation outputs or current downstream demo code."""
+    import pandas as pd
+
+    work_dir = Path(__file__).resolve().parent.parent
+    examples_dir = work_dir / "docs" / "demo_examples"
+
+    # Load repo-committed validated evaluation proof files
+    hc22 = json.loads(
+        (work_dir / "docs" / "results" / "hc22_error_audit" / "hc22_error_audit.json").read_text(encoding="utf-8")
+    )
+    hc_by_img = {row["image_name"]: row for row in hc22["stage1_cases"]}
+
+    ac_df = pd.read_csv(
+        work_dir / "docs" / "results" / "ac" / "ac_v3_ens" / "ensemble_test_predictions.csv"
+    ).set_index("image_name")
+
+    fl_oof_frames = [
+        pd.read_csv(work_dir / "docs" / "results" / "femur_campaign" / f"fl-mambaout-s{s}" / "oof_predictions.csv").set_index(
+            "image_name"
+        )
+        for s in (42, 43, 44)
+    ]
+
+    conformal_spec = app_mod.load_conformal_spec()
+    residuals = app_mod.load_empirical_residuals()
+
+    for cid, spec in app_mod.DEMO_EXAMPLE_SPECS.items():
+        saved = json.loads((examples_dir / f"{cid}.json").read_text(encoding="utf-8"))
+        assert saved["patient_id"] == spec["patient_id"]
+        assert saved["scan_files"] == spec["scan_files"]
+        assert saved["pixel_sizes_mm_per_px"] == spec["pixel_sizes_mm_per_px"]
+        assert saved["ga_weeks"] == spec["ga_weeks"]
+        assert saved["ga_days"] == spec["ga_days"]
+        assert saved["maternal_features"] == spec["maternal_features"]
+        assert saved["model_used"] == app_mod.MODEL_CHOICE_E8
+
+        h_name, a_name, f_name = spec["scan_files"]
+        m = saved["measurements_mm"]
+
+        # 1. Parity with validated HC18 blend evaluation (fp32 CPU vs fp16 GPU <= 0.5 mm)
+        hc_row = hc_by_img[h_name]
+        assert abs(spec["pixel_sizes_mm_per_px"]["head"] - float(hc_row["px_to_mm_rate"])) < 1e-9
+        assert abs(m["hc_mm"] - float(hc_row["pred_hc_mm"])) <= 0.5, (
+            f"{cid}: saved HC {m['hc_mm']} differs from validated HC blend {hc_row['pred_hc_mm']}"
+        )
+
+        # 2. Parity with validated AC 4-seed ensemble evaluation (<= 0.2 mm)
+        ac_eval = float(ac_df.loc[a_name, "ac_pred"])
+        assert abs(m["ac_mm"] - ac_eval) <= 0.2, (
+            f"{cid}: saved AC {m['ac_mm']} differs from validated AC ensemble {ac_eval}"
+        )
+
+        # 3. Parity with validated FL MambaOut 3-seed OOF evaluation (all_15 vs 3-seed OOF <= 0.6 mm)
+        fl_oof_mean = float(np.mean([float(df.loc[f_name, "fl_pred_mm"]) for df in fl_oof_frames]))
+        assert abs(m["fl_mm"] - fl_oof_mean) <= 0.6, (
+            f"{cid}: saved FL {m['fl_mm']} differs from validated FL MambaOut OOF {fl_oof_mean}"
+        )
+
+        # 4. Parity with current downstream growth / conformal / GA sensitivity code
+        growth = app_mod.assess_fetal_growth(
+            hc_mm=m["hc_mm"],
+            ac_mm=m["ac_mm"],
+            fl_mm=m["fl_mm"],
+            ga_weeks=saved["ga_weeks"],
+            ga_days=saved["ga_days"],
+            bpd_mm=m["bpd_mm"],
+        )
+        assert abs(saved["efw_g"] - round(float(growth["efw_g"]), 1)) <= 1.5
+        assert saved["hadlock_p10_g"] == round(float(growth["p10"]), 1)
+        assert saved["hadlock_p50_g"] == round(float(growth["p50"]), 1)
+        assert saved["hadlock_p90_g"] == round(float(growth["p90"]), 1)
+        assert abs(saved["hadlock_percentile"] - round(float(growth["percentile"]), 1)) <= 0.3
+        assert saved["growth_category"] == app_mod._classify_growth_category(saved["hadlock_percentile"])
+        assert saved["ga_sensitivity"] == app_mod.compute_ga_sensitivity(
+            efw_g=saved["efw_g"], ga_weeks=saved["ga_weeks"], ga_days=saved["ga_days"]
+        )
+        assert saved["conformal_half_widths_mm"] == {
+            "hc_mm": round(conformal_spec["hc_half_width_mm"], 2),
+            "ac_mm": round(conformal_spec["ac_half_width_mm"], 2),
+            "fl_mm": round(conformal_spec["fl_half_width_mm"], 2),
+        }
+        exp_conf = app_mod._compute_conformal_ci90(m["hc_mm"], m["ac_mm"], m["fl_mm"], spec=conformal_spec)
+        for key in ("hc_mm", "ac_mm", "fl_mm"):
+            for idx in (0, 1):
+                assert abs(saved["conformal_ci90_mm"][key][idx] - exp_conf[key][idx]) <= 0.11
+        for key in ("hc_mm", "bpd_mm", "ac_mm", "fl_mm"):
+            exp_ci = app_mod._biometry_ci90(m[key], residuals[key])
+            for idx in (0, 1):
+                assert abs(saved["measurements_ci90_mm"][key][idx] - exp_ci[idx]) <= 0.11
+        assert saved["reliability_note"] == app_mod.RELIABILITY_AND_RISK_NOTE
+
+        # 5. Exact tabular baseline risk & SHAP parity when E8c backup model is present on disk
+        if app_mod.E8C_PIPE_PATH.is_file() and app_mod.E8C_META_PATH.is_file():
+            meta = json.loads(app_mod.E8C_META_PATH.read_text(encoding="utf-8"))
+            req = list(meta["feature_order"])
+            pipe = app_mod.joblib.load(app_mod.E8C_PIPE_PATH)
+            row_df = pd.DataFrame([{k: saved["maternal_features"][k] for k in req}])
+            p_raw = float(pipe.predict_proba(row_df)[:, 1][0])
+            risk = app_mod.compute_fusion_risk_update(
+                p_baseline_raw=p_raw,
+                hc_mm=m["hc_mm"],
+                ac_mm=m["ac_mm"],
+                fl_mm=m["fl_mm"],
+                ga_weeks=saved["ga_weeks"],
+                ga_days=saved["ga_days"],
+                bpd_mm=m["bpd_mm"],
+                pi_train=float(meta["pi_train"]),
+                true_prevalence=0.005494,
+                n_draws=10000,
+                seed=42,
+                residuals=residuals,
+            )
+            assert abs(saved["baseline_risk"] - float(risk["p_baseline"])) < 1e-12
+            assert abs(saved["updated_risk_median"] - float(risk["p_updated_median"])) < 1e-4
+            expl = app_mod.explain_case(saved["maternal_features"], pipe=pipe, top_k=5, feature_order=req)
+            assert abs(saved["clinical_explanation"]["margin_log_odds"] - expl["margin_log_odds"]) < 1e-12
+            assert [f["feature"] for f in saved["clinical_explanation"]["top_features"]] == [
+                f["feature"] for f in expl["top_features"]
+            ]
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("case_id", ("case_1_sga", "case_2_aga", "case_3_lga_highrisk"))
+def test_saved_demo_examples_match_live_evaluate_demo_case(case_id):
+    """Real CPU end-to-end parity test: fails if saved example JSON differs from live evaluate_demo_case()."""
+    spec = app_mod.DEMO_EXAMPLE_SPECS[case_id]
+    h_name, a_name, f_name = spec["scan_files"]
+    h_img = app_mod.FP_DATA_DIR / "images" / "Head" / h_name
+    a_img = app_mod.FP_DATA_DIR / "images" / "Abdomen" / a_name
+    f_img = app_mod.FP_DATA_DIR / "images" / "Femur" / f_name
+    if not (
+        h_img.is_file()
+        and a_img.is_file()
+        and f_img.is_file()
+        and app_mod.E8C_PIPE_PATH.is_file()
+        and app_mod.E8C_META_PATH.is_file()
+    ):
+        pytest.skip(f"Local FP images or E8c backup model not present on disk for {case_id}")
+
+    examples_dir = Path(__file__).resolve().parent.parent / "docs" / "demo_examples"
+    saved = json.loads((examples_dir / f"{case_id}.json").read_text(encoding="utf-8"))
+    validated = app_mod.build_example_validated_inputs(spec, fp_dir=app_mod.FP_DATA_DIR, model_choice=app_mod.MODEL_CHOICE_E8)
+    live = app_mod.evaluate_demo_case(validated, n_draws=10000, seed=42, check_disagreement=True)
+
+    for key in (
+        "model_used",
+        "ga_weeks",
+        "ga_days",
+        "measurements_mm",
+        "measurements_ci90_mm",
+        "conformal_ci90_mm",
+        "conformal_half_widths_mm",
+        "disagreement_warnings",
+        "reliability_note",
+        "efw_g",
+        "efw_ci90_g",
+        "hadlock_p10_g",
+        "hadlock_p50_g",
+        "hadlock_p90_g",
+        "hadlock_percentile",
+        "hadlock_percentile_ci90",
+        "growth_category",
+        "ga_sensitivity",
+        "baseline_risk",
+        "updated_risk_median",
+        "updated_risk_ci90",
+        "updated_risk_label",
+        "clinical_explanation",
+    ):
+        assert saved[key] == live[key], f"{case_id}: saved JSON differs from live evaluate_demo_case() on {key!r}"
 
 
 def test_final_numbers_has_simulation_headline_and_marks_real_triplet_inflated():
