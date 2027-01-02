@@ -9,8 +9,13 @@
     "Patient01274_Plane2_1_of_1.png",
     "Patient01274_Plane5_1_of_3.png"
   ],
-  "provenance_note": "Biometry from FP subject FP_1274 (Patient01274_Plane3_2_of_4.png [0.1591 mm/px], Patient01274_Plane2_1_of_1.png [0.1864 mm/px], Patient01274_Plane5_1_of_3.png [0.1451 mm/px]); GA (28w+4d) and all maternal pregnancy facts are ASSUMED for illustration.",
-  "model_used": "E8c (8-feature cleaned complete-case default, no sentinel codes)",
+  "pixel_sizes_mm_per_px": {
+    "head": 0.1590909090909089,
+    "abdomen": 0.1864406779661019,
+    "femur": 0.145051194539249
+  },
+  "provenance_note": "Biometry from FP subject FP_1274 (Patient01274_Plane3_2_of_4.png [0.159091 mm/px], Patient01274_Plane2_1_of_1.png [0.186441 mm/px], Patient01274_Plane5_1_of_3.png [0.145051 mm/px]); GA (28w+4d) and all maternal pregnancy facts are ASSUMED for illustration.",
+  "model_used": "E8c 8-feature cleaned default (complete-case, no sentinel codes)",
   "ga_weeks": 28,
   "ga_days": 4,
   "maternal_features": {
@@ -24,43 +29,111 @@
     "DPLURAL": 1
   },
   "measurements_mm": {
-    "hc_mm": 250.57,
-    "bpd_mm": 72.13,
-    "ac_mm": 256.54,
-    "fl_mm": 49.79
+    "hc_mm": 254.4,
+    "bpd_mm": 72.7,
+    "ac_mm": 256.5,
+    "fl_mm": 53.0
   },
   "measurements_ci90_mm": {
     "hc_mm": [
-      246.55,
-      254.98
+      250.4,
+      258.8
     ],
     "bpd_mm": [
-      71.16,
-      73.01
+      71.8,
+      73.6
     ],
     "ac_mm": [
-      248.56,
-      268.13
+      248.6,
+      268.1
     ],
     "fl_mm": [
-      47.77,
-      51.33
+      51.0,
+      54.5
     ]
   },
-  "efw_g": 1241.3,
+  "conformal_ci90_mm": {
+    "hc_mm": [
+      250.3,
+      258.6
+    ],
+    "ac_mm": [
+      245.4,
+      267.7
+    ],
+    "fl_mm": [
+      51.3,
+      54.7
+    ]
+  },
+  "conformal_half_widths_mm": {
+    "hc_mm": 4.18,
+    "ac_mm": 11.18,
+    "fl_mm": 1.67
+  },
+  "disagreement_warnings": {
+    "ac": {
+      "available": true,
+      "secondary_model": "AC MambaOut-Tiny (3-seed x 5-fold)",
+      "secondary_mm": 260.1,
+      "disagreement_mm": 3.56,
+      "threshold_mm": 4.425,
+      "warning": false,
+      "status": "OK (3.56 mm < 4.42 mm top-10% threshold)"
+    },
+    "fl": {
+      "available": true,
+      "secondary_model": "FL HRNet-W32 (3-seed x 5-fold)",
+      "secondary_mm": 52.9,
+      "disagreement_mm": 0.07,
+      "threshold_mm": 0.7288,
+      "warning": false,
+      "status": "OK (0.07 mm < 0.73 mm top-10% threshold)"
+    }
+  },
+  "reliability_note": "Ranges are not reliable on images from a new source; risk is not validated for this patient.",
+  "efw_g": 1321.8,
   "efw_ci90_g": [
-    1152.3,
-    1350.7
+    1229.8,
+    1434.3
   ],
   "hadlock_p10_g": 1092.6,
   "hadlock_p50_g": 1304.9,
   "hadlock_p90_g": 1517.3,
-  "hadlock_percentile": 35.0,
+  "hadlock_percentile": 54.0,
   "hadlock_percentile_ci90": [
-    17.9,
-    60.9
+    32.5,
+    78.2
   ],
   "growth_category": "AGA (10th-90th)",
+  "ga_sensitivity": {
+    "ga_minus_1w": {
+      "delta_weeks": -1,
+      "ga_weeks": 27,
+      "ga_days": 4,
+      "ga_label": "27w + 4d",
+      "percentile": 89.2,
+      "growth_category": "AGA (10th-90th)"
+    },
+    "entered": {
+      "delta_weeks": 0,
+      "ga_weeks": 28,
+      "ga_days": 4,
+      "ga_label": "28w + 4d",
+      "percentile": 54.0,
+      "growth_category": "AGA (10th-90th)"
+    },
+    "ga_plus_1w": {
+      "delta_weeks": 1,
+      "ga_weeks": 29,
+      "ga_days": 4,
+      "ga_label": "29w + 4d",
+      "percentile": 19.9,
+      "growth_category": "AGA (10th-90th)"
+    },
+    "class_changes": false,
+    "warning": null
+  },
   "baseline_risk": 0.0035762625880419517,
   "updated_risk_median": 0.003576262588041953,
   "updated_risk_ci90": [
@@ -81,7 +154,7 @@
       {
         "feature": "MAGER",
         "label": "Maternal age (years)",
-        "value": 30,
+        "value": 30.0,
         "shap_log_odds": -0.14408299326896667
       },
       {

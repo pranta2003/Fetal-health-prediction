@@ -9,8 +9,13 @@
     "Patient01456_Plane2_1_of_1.png",
     "Patient01456_Plane5_1_of_1.png"
   ],
-  "provenance_note": "Biometry from FP subject FP_1456 (Patient01456_Plane3_1_of_3.png [0.3508 mm/px], Patient01456_Plane2_1_of_1.png [0.3828 mm/px], Patient01456_Plane5_1_of_1.png [0.3828 mm/px]); GA (35w+0d) and all maternal pregnancy facts are ASSUMED for illustration.",
-  "model_used": "E8c (8-feature cleaned complete-case default, no sentinel codes)",
+  "pixel_sizes_mm_per_px": {
+    "head": 0.235294117647059,
+    "abdomen": 0.235294117647059,
+    "femur": 0.235294117647059
+  },
+  "provenance_note": "Biometry from FP subject FP_1456 (Patient01456_Plane3_1_of_3.png [0.235294 mm/px], Patient01456_Plane2_1_of_1.png [0.235294 mm/px], Patient01456_Plane5_1_of_1.png [0.235294 mm/px]); GA (35w+0d) and all maternal pregnancy facts are ASSUMED for illustration.",
+  "model_used": "E8c 8-feature cleaned default (complete-case, no sentinel codes)",
   "ga_weeks": 35,
   "ga_days": 0,
   "maternal_features": {
@@ -24,48 +29,116 @@
     "DPLURAL": 1
   },
   "measurements_mm": {
-    "hc_mm": 321.88,
-    "bpd_mm": 91.08,
-    "ac_mm": 343.33,
-    "fl_mm": 72.49
+    "hc_mm": 336.1,
+    "bpd_mm": 94.9,
+    "ac_mm": 343.3,
+    "fl_mm": 73.4
   },
   "measurements_ci90_mm": {
     "hc_mm": [
-      317.86,
-      326.29
+      332.0,
+      340.5
     ],
     "bpd_mm": [
-      90.11,
-      91.96
+      93.9,
+      95.8
     ],
     "ac_mm": [
-      335.35,
-      354.92
+      335.4,
+      354.9
     ],
     "fl_mm": [
-      70.47,
-      74.03
+      71.4,
+      74.9
     ]
   },
-  "efw_g": 3256.3,
+  "conformal_ci90_mm": {
+    "hc_mm": [
+      331.9,
+      340.2
+    ],
+    "ac_mm": [
+      332.2,
+      354.5
+    ],
+    "fl_mm": [
+      71.7,
+      75.1
+    ]
+  },
+  "conformal_half_widths_mm": {
+    "hc_mm": 4.18,
+    "ac_mm": 11.18,
+    "fl_mm": 1.67
+  },
+  "disagreement_warnings": {
+    "ac": {
+      "available": true,
+      "secondary_model": "AC MambaOut-Tiny (3-seed x 5-fold)",
+      "secondary_mm": 341.6,
+      "disagreement_mm": 1.77,
+      "threshold_mm": 4.425,
+      "warning": false,
+      "status": "OK (1.77 mm < 4.42 mm top-10% threshold)"
+    },
+    "fl": {
+      "available": true,
+      "secondary_model": "FL HRNet-W32 (3-seed x 5-fold)",
+      "secondary_mm": 73.5,
+      "disagreement_mm": 0.14,
+      "threshold_mm": 0.7288,
+      "warning": false,
+      "status": "OK (0.14 mm < 0.73 mm top-10% threshold)"
+    }
+  },
+  "reliability_note": "Ranges are not reliable on images from a new source; risk is not validated for this patient.",
+  "efw_g": 3416.0,
   "efw_ci90_g": [
-    3096.7,
-    3455.0
+    3249.1,
+    3623.4
   ],
   "hadlock_p10_g": 2173.0,
   "hadlock_p50_g": 2595.4,
   "hadlock_p90_g": 3017.8,
-  "hadlock_percentile": 97.8,
+  "hadlock_percentile": 99.4,
   "hadlock_percentile_ci90": [
-    93.6,
-    99.5
+    97.6,
+    99.9
   ],
   "growth_category": "LGA (>90th)",
+  "ga_sensitivity": {
+    "ga_minus_1w": {
+      "delta_weeks": -1,
+      "ga_weeks": 34,
+      "ga_days": 0,
+      "ga_label": "34w + 0d",
+      "percentile": 100.0,
+      "growth_category": "LGA (>90th)"
+    },
+    "entered": {
+      "delta_weeks": 0,
+      "ga_weeks": 35,
+      "ga_days": 0,
+      "ga_label": "35w + 0d",
+      "percentile": 99.4,
+      "growth_category": "LGA (>90th)"
+    },
+    "ga_plus_1w": {
+      "delta_weeks": 1,
+      "ga_weeks": 36,
+      "ga_days": 0,
+      "ga_label": "36w + 0d",
+      "percentile": 95.4,
+      "growth_category": "LGA (>90th)"
+    },
+    "class_changes": false,
+    "warning": null
+  },
   "baseline_risk": 0.060341349552114926,
-  "updated_risk_median": 0.1553949242020401,
+  "updated_risk_median": 0.15615916143256459,
   "updated_risk_ci90": [
-    0.10967269209521624,
-    0.2083013729984264
+    0.11422072667452443,
+    0.20864596326150747
   ],
   "updated_risk_label": "illustrative, not validated",
   "clinical_explanation": {
@@ -99,7 +172,7 @@
       {
         "feature": "MAGER",
         "label": "Maternal age (years)",
-        "value": 38,
+        "value": 38.0,
         "shap_log_odds": 0.0958743467926979
       }
     ],
