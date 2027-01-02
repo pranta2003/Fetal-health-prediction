@@ -31,6 +31,7 @@ import pandas as pd
 from fetal.clinical.shap_e4 import explain_case
 from fetal.eval.ac_evaluator import predict_batch as predict_ac_batch
 from fetal.eval.ac_geometry import ac_t, lengths_mm, match as match_ac_landmarks
+from fetal.explain.hadlock import growth_percentile
 from fetal.fusion.growth_bridge import (
     assess_fetal_growth,
     check_biometry_plausibility,
@@ -89,6 +90,12 @@ PERMANENT_BANNER = "Research prototype. Not a medical device. Not for clinical d
 
 RELIABILITY_AND_RISK_NOTE = (
     "Ranges are not reliable on images from a new source; risk is not validated for this patient."
+)
+
+GA_CLASS_CHANGE_WARNING = (
+    "WARNING — Growth class changes within ±1 week of entered gestational age. "
+    "Confirm gestational age from LMP or a first-trimester scan before interpreting percentile or class "
+    "(never estimate gestational age from HC/AC/FL)."
 )
 
 STANDING_WARNINGS_MD = """
@@ -261,6 +268,58 @@ def validate_demo_inputs(
 def _biometry_ci90(val: float, res_arr: np.ndarray) -> list[float]:
     draws = float(val) - res_arr
     return [round(float(np.percentile(draws, 5.0)), 1), round(float(np.percentile(draws, 95.0)), 1)]
+
+
+def _classify_growth_category(percentile: float) -> str:
+    """Classify Hadlock percentile using fixed clinical thresholds (<10th SGA, 10th-90th AGA, >90th LGA)."""
+    pct = float(percentile)
+    if pct < 10.0:
+        return "SGA (<10th)"
+    if pct > 90.0:
+        return "LGA (>90th)"
+    return "AGA (10th-90th)"
+
+
+def compute_ga_sensitivity(
+    efw_g: float,
+    ga_weeks: int,
+    ga_days: int = 0,
+) -> dict[str, Any]:
+    """Evaluate the same EFW at entered GA -1 week, entered GA, and +1 week (never estimates GA from biometry)."""
+    weeks = int(ga_weeks)
+    days = int(ga_days)
+    exact_weeks = float(weeks) + float(days) / 7.0
+    efw_val = float(efw_g)
+
+    def _entry(delta_weeks: int) -> dict[str, Any]:
+        w = weeks + delta_weeks
+        pct_val, _ = growth_percentile(efw_val, exact_weeks + float(delta_weeks))
+        pct_f = float(pct_val)
+        return {
+            "delta_weeks": delta_weeks,
+            "ga_weeks": w,
+            "ga_days": days,
+            "ga_label": f"{w}w + {days}d",
+            "percentile": round(pct_f, 1),
+            "growth_category": _classify_growth_category(pct_f),
+        }
+
+    minus_1w = _entry(-1)
+    entered = _entry(0)
+    plus_1w = _entry(1)
+    classes = {
+        minus_1w["growth_category"],
+        entered["growth_category"],
+        plus_1w["growth_category"],
+    }
+    class_changes = len(classes) > 1
+    return {
+        "ga_minus_1w": minus_1w,
+        "entered": entered,
+        "ga_plus_1w": plus_1w,
+        "class_changes": class_changes,
+        "warning": GA_CLASS_CHANGE_WARNING if class_changes else None,
+    }
 
 
 _CONFORMAL_SPEC_CACHE: dict[str, float] | None = None
@@ -638,7 +697,12 @@ def evaluate_demo_case(
 
     _step(1.0, "Done (temporary upload folder deleted)")
     pct = float(growth["percentile"])
-    cat = "SGA (<10th)" if pct < 10.0 else ("LGA (>90th)" if pct > 90.0 else "AGA (10th-90th)")
+    cat = _classify_growth_category(pct)
+    ga_sensitivity = compute_ga_sensitivity(
+        efw_g=float(growth["efw_g"]),
+        ga_weeks=validated["ga_weeks"],
+        ga_days=validated["ga_days"],
+    )
 
     return {
         "model_used": model_choice,
@@ -673,6 +737,7 @@ def evaluate_demo_case(
             round(float(unc["hadlock_percentile_ci90"][1]), 1),
         ],
         "growth_category": cat,
+        "ga_sensitivity": ga_sensitivity,
         "baseline_risk": float(risk["p_baseline"]),
         "updated_risk_median": float(risk["p_updated_median"]),
         "updated_risk_ci90": [float(risk["p_updated_ci90"][0]), float(risk["p_updated_ci90"][1])],
@@ -717,15 +782,37 @@ def format_biometry_card(res: dict[str, Any]) -> str:
 def format_result_cards(res: dict[str, Any]) -> tuple[str, str, str, str]:
     """Format output cards markdown for Biometry, Growth/EFW, Risk, and SHAP Top-5."""
     biometry_md = format_biometry_card(res)
-    growth_md = (
-        f"### Estimated Fetal Weight & Hadlock 1991 Growth\n"
-        f"- **Gestational Age**: `{res['ga_weeks']}w + {res['ga_days']}d`\n"
-        f"- **Estimated Fetal Weight (EFW)**: `{res['efw_g']:.1f} g` "
-        f"(90% CI: `{res['efw_ci90_g'][0]:.1f} – {res['efw_ci90_g'][1]:.1f} g`)\n"
-        f"- **Hadlock Percentile**: `{res['hadlock_percentile']:.1f}th` "
-        f"(90% CI: `{res['hadlock_percentile_ci90'][0]:.1f} – {res['hadlock_percentile_ci90'][1]:.1f}`)\n"
-        f"- **Growth Category**: **{res['growth_category']}**\n"
+    ga_sens = res.get("ga_sensitivity") or compute_ga_sensitivity(
+        efw_g=float(res["efw_g"]),
+        ga_weeks=int(res["ga_weeks"]),
+        ga_days=int(res["ga_days"]),
     )
+    m1 = ga_sens["ga_minus_1w"]
+    p1 = ga_sens["ga_plus_1w"]
+    growth_lines = [
+        "### Estimated Fetal Weight & Hadlock 1991 Growth",
+        f"- **Gestational Age**: `{res['ga_weeks']}w + {res['ga_days']}d`",
+        f"- **Estimated Fetal Weight (EFW)**: `{res['efw_g']:.1f} g` "
+        f"(90% CI: `{res['efw_ci90_g'][0]:.1f} – {res['efw_ci90_g'][1]:.1f} g`)",
+        f"- **Hadlock Percentile**: `{res['hadlock_percentile']:.1f}th` "
+        f"(90% CI: `{res['hadlock_percentile_ci90'][0]:.1f} – {res['hadlock_percentile_ci90'][1]:.1f}`) | "
+        f"**Growth Category**: **{res['growth_category']}**",
+        "",
+        "**Gestational Age Sensitivity (Same EFW at Entered GA -1 week / Entered / +1 week)**",
+        "| Assumed GA | Hadlock Percentile | Growth Class |",
+        "|---|---:|---|",
+        f"| **-1 week** (`{m1['ga_label']}`) | `{m1['percentile']:.1f}th` | **{m1['growth_category']}** |",
+        f"| **Entered** (`{res['ga_weeks']}w + {res['ga_days']}d`) | `{res['hadlock_percentile']:.1f}th` | **{res['growth_category']}** |",
+        f"| **+1 week** (`{p1['ga_label']}`) | `{p1['percentile']:.1f}th` | **{p1['growth_category']}** |",
+    ]
+    if ga_sens["class_changes"]:
+        growth_lines.extend(
+            [
+                "",
+                f"> **{ga_sens['warning']}**",
+            ]
+        )
+    growth_md = "\n".join(growth_lines) + "\n"
     risk_md = (
         f"### Stillbirth Risk Summary *(Model: {res['model_used']})*\n"
         f"- **Baseline Risk (US-calibrated)**: `{res['baseline_risk'] * 100:.3f}%`\n"

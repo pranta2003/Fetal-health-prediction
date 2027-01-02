@@ -32,6 +32,7 @@ The app binds **strictly to `127.0.0.1`** (`share=False`, `analytics_enabled=Fal
 
 - **Saved 90% conformal ranges** (loaded from `work/docs/results/conformal_uncertainty/conformal_uncertainty_study.json`): **HC `±4.18 mm`**, **AC `±11.18 mm`**, **FL `±1.67 mm`**.
 - **AC / FL disagreement warnings** (where secondary checkpoints exist on disk): flags **AC** when `|EffB4 - MambaOut| >= 4.425 mm` (`2.36x` top-10% error ratio) and **FL** when `|MambaOut - HRNet| >= 0.7288 mm` (`4.23x` top-10% error ratio).
+- **Gestational age (`±1 week`) growth sensitivity**: Next to the Hadlock 1991 percentile and growth class (`SGA <10th`, `AGA 10th–90th`, `LGA >90th`), the Growth card shows the percentile and class for the same EFW at entered GA `-1 week` and `+1 week` (GA is never estimated from HC/AC/FL). Whenever the growth class changes across `-1 week` / entered / `+1 week`, the demo displays a warning to confirm GA from LMP or a first-trimester scan.
 - **Displayed reliability & risk note**: *"Ranges are not reliable on images from a new source; risk is not validated for this patient."*
 
 ## 2. Models & Backup Files
