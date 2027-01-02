@@ -155,11 +155,18 @@ def test_evaluate_demo_case_mocked_and_temp_cleanup(monkeypatch, tmp_path):
     assert res["disagreement_warnings"]["fl"]["warning"] is True
     assert "not reliable on images from a new source" in res["reliability_note"]
     assert "risk is not validated for this patient" in res["reliability_note"]
-    bio_md, _, risk_md, _ = app_mod.format_result_cards(res)
+    bio_md, growth_md, risk_md, _ = app_mod.format_result_cards(res)
     assert "saved 90% range" in bio_md
     assert "HIGH DISAGREEMENT WARNING" in bio_md
     assert "not reliable on images from a new source" in bio_md
     assert "risk is not validated for this patient" in risk_md
+    assert "ga_sensitivity" in res
+    assert res["ga_sensitivity"]["ga_minus_1w"]["ga_label"] == "29w + 0d"
+    assert res["ga_sensitivity"]["ga_plus_1w"]["ga_label"] == "31w + 0d"
+    assert "-1 week" in growth_md and "+1 week" in growth_md
+    assert "29w + 0d" in growth_md and "31w + 0d" in growth_md
+    assert res["ga_sensitivity"]["class_changes"] is True
+    assert "LMP" in growth_md and "first-trimester scan" in growth_md
 
 
 def test_run_demo_submission_error_includes_standing_warnings():
@@ -241,6 +248,80 @@ def test_conformal_spec_and_disagreement_helpers(tmp_path):
     assert e_ok["available"] is True and e_ok["warning"] is False
     e_warn = app_mod.build_disagreement_entry(250.0, 256.0, 4.425, "AC MambaOut")
     assert e_warn["available"] is True and e_warn["warning"] is True and "HIGH DISAGREEMENT WARNING" in e_warn["status"]
+
+
+def test_ga_sensitivity_stable_and_class_change_warning():
+    # Stable SGA across -1w / 0w / +1w (31w+0d, EFW=1294.8 g): no class-change warning
+    s_sga = app_mod.compute_ga_sensitivity(1294.8, ga_weeks=31, ga_days=0)
+    assert s_sga["ga_minus_1w"]["ga_label"] == "30w + 0d"
+    assert s_sga["ga_plus_1w"]["ga_label"] == "32w + 0d"
+    assert s_sga["ga_minus_1w"]["growth_category"] == "SGA (<10th)"
+    assert s_sga["entered"]["growth_category"] == "SGA (<10th)"
+    assert s_sga["ga_plus_1w"]["growth_category"] == "SGA (<10th)"
+    assert s_sga["class_changes"] is False
+    assert s_sga["warning"] is None
+
+    # Stable AGA with fractional days (28w+4d, EFW=1241.3 g): preserves ga_days at +-1w
+    s_aga = app_mod.compute_ga_sensitivity(1241.3, ga_weeks=28, ga_days=4)
+    assert s_aga["ga_minus_1w"]["ga_label"] == "27w + 4d"
+    assert s_aga["ga_plus_1w"]["ga_label"] == "29w + 4d"
+    assert s_aga["ga_minus_1w"]["percentile"] > s_aga["entered"]["percentile"] > s_aga["ga_plus_1w"]["percentile"]
+    assert s_aga["class_changes"] is False
+    assert s_aga["warning"] is None
+
+    # Class changes LGA -> AGA at +1w (35w+0d, EFW=3256.3 g): must warn to confirm GA from LMP / 1st-trim scan
+    s_lga = app_mod.compute_ga_sensitivity(3256.3, ga_weeks=35, ga_days=0)
+    assert s_lga["ga_minus_1w"]["growth_category"] == "LGA (>90th)"
+    assert s_lga["entered"]["growth_category"] == "LGA (>90th)"
+    assert s_lga["ga_plus_1w"]["growth_category"] == "AGA (10th-90th)"
+    assert s_lga["class_changes"] is True
+    assert s_lga["warning"] is not None
+    assert "LMP" in s_lga["warning"]
+    assert "first-trimester scan" in s_lga["warning"]
+
+
+def test_precomputed_examples_ga_sensitivity_display():
+    # case_1_sga and case_2_aga stay in the same class across +-1w -> show +-1w, no class-change warning
+    for cid, m1_label, p1_label in (
+        ("case_1_sga", "30w + 0d", "32w + 0d"),
+        ("case_2_aga", "27w + 4d", "29w + 4d"),
+    ):
+        _, _, growth, _, _, _, _, _ = app_mod.load_precomputed_example(cid)
+        assert "-1 week" in growth and "+1 week" in growth
+        assert m1_label in growth and p1_label in growth
+        assert "Confirm gestational age from LMP" not in growth
+
+    # case_3_lga_highrisk shifts from LGA (>90th) at 35w+0d to AGA (10th-90th) at 36w+0d -> warning shown
+    _, _, growth3, _, _, _, _, _ = app_mod.load_precomputed_example("case_3_lga_highrisk")
+    assert "-1 week" in growth3 and "+1 week" in growth3
+    assert "34w + 0d" in growth3 and "36w + 0d" in growth3
+    assert "AGA (10th-90th)" in growth3
+    assert "LMP" in growth3 and "first-trimester scan" in growth3
+
+
+def test_final_numbers_has_simulation_headline_and_marks_real_triplet_inflated():
+    work_dir = Path(__file__).resolve().parent.parent
+    final_md = (work_dir / "docs" / "FINAL_NUMBERS.md").read_text(encoding="utf-8")
+    study_json = json.loads(
+        (work_dir / "docs" / "results" / "growth_percentile_accuracy" / "growth_percentile_accuracy.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    sim_ov = study_json["stage2_simulation_in_source_oof"]["same_ga"]["overall_20_40w"]
+    sim_p1 = study_json["stage2_simulation_in_source_oof"]["ga_error_sensitivity"]["pooled_abs_1w"]["overall_20_40w"]
+    sim_p2 = study_json["stage2_simulation_in_source_oof"]["ga_error_sensitivity"]["pooled_abs_2w"]["overall_20_40w"]
+
+    assert f"{sim_ov['class_agreement'] * 100:.2f}%" in final_md  # 90.40%
+    assert f"{sim_ov['sga']['sensitivity'] * 100:.2f}%" in final_md  # 86.90%
+    assert f"{sim_ov['sga']['precision'] * 100:.2f}%" in final_md  # 72.75%
+    assert f"{sim_ov['lga']['sensitivity'] * 100:.2f}%" in final_md  # 79.96%
+    assert f"{sim_ov['lga']['precision'] * 100:.2f}%" in final_md  # 73.04%
+    assert f"{sim_p1['class_agreement'] * 100:.2f}%" in final_md  # 64.03%
+    assert f"{sim_p2['class_agreement'] * 100:.2f}%" in final_md  # 34.29%
+    assert "97.62%" in final_md
+    assert "inflated" in final_md.lower()
+    assert "unrealistic ga pairings" in final_md.lower()
+    assert "not to be quoted" in final_md.lower()
 
 
 @pytest.mark.slow
