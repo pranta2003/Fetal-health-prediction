@@ -324,6 +324,55 @@ def test_final_numbers_has_simulation_headline_and_marks_real_triplet_inflated()
     assert "not to be quoted" in final_md.lower()
 
 
+def test_demo_chart_label_matches_model_used():
+    """Fail if the precomputed risk chart baseline label diverges from the model producing risk/SHAP."""
+    import importlib.util
+    import matplotlib.pyplot as plt
+
+    work_dir = Path(__file__).resolve().parent.parent
+    script_path = work_dir / "scripts" / "generate_demo_examples.py"
+    spec = importlib.util.spec_from_file_location("generate_demo_examples", script_path)
+    gen_mod = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(gen_mod)
+
+    # Script's loaded pipeline/metadata paths must match its declared MODEL_USED_LABEL
+    declared_short = gen_mod.model_short_name(gen_mod.MODEL_USED_LABEL)
+    assert gen_mod.E8_PIPE.name.lower().startswith(declared_short.lower() + "_")
+    assert gen_mod.E8_META.name.lower().startswith(declared_short.lower() + "_")
+
+    examples_dir = work_dir / "docs" / "demo_examples"
+    for cid in ("case_1_sga", "case_2_aga", "case_3_lga_highrisk"):
+        data = json.loads((examples_dir / f"{cid}.json").read_text(encoding="utf-8"))
+        model_short = gen_mod.model_short_name(data["model_used"])
+        assert model_short == declared_short
+
+        # Chart tick label must match model_used (and never stale E11)
+        fig, axes = gen_mod._build_growth_risk_figure(data)
+        try:
+            tick_labels = [t.get_text() for t in axes[1].get_xticklabels()]
+        finally:
+            plt.close(fig)
+        assert tick_labels[0] == f"Baseline\n(US {model_short})"
+        assert model_short in tick_labels[0]
+        assert "E11" not in tick_labels[0]
+
+        # Risk summary markdown must name the exact same model as the chart label
+        _, _, risk_md, _ = app_mod.format_result_cards(data)
+        assert f"Model: {data['model_used']}" in risk_md
+        assert model_short in risk_md
+
+    # Changing model_used must update the chart label dynamically (not hardcoded)
+    sample = json.loads((examples_dir / "case_1_sga.json").read_text(encoding="utf-8"))
+    sample["model_used"] = app_mod.MODEL_CHOICE_E4C
+    fig2, axes2 = gen_mod._build_growth_risk_figure(sample)
+    try:
+        alt_labels = [t.get_text() for t in axes2[1].get_xticklabels()]
+    finally:
+        plt.close(fig2)
+    assert alt_labels[0] == "Baseline\n(US E4c)"
+
+
 @pytest.mark.slow
 def test_patient01274_regression_within_known_error():
     """Real CPU regression on Patient01274 using true px_to_mm_rate (0.1591, 0.1864, 0.1451)."""

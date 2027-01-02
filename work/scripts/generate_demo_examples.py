@@ -1,5 +1,5 @@
 # FIELD: Demo
-# MODEL: E11 Tabular + Hadlock 1991 + Option 2 Risk Update
+# MODEL: E8c Tabular + Hadlock 1991 + Option 2 Risk Update
 # STEP: precompute_examples
 # USED BY: work/src/fetal/demo/app.py
 
@@ -36,6 +36,7 @@ from fetal.fusion.risk_update import compute_fusion_risk_update
 
 E8_PIPE = Path(r"E:\fetal_backup\tabular_clean\e8c_xgb_pipeline.joblib")
 E8_META = Path(r"E:\fetal_backup\tabular_clean\e8c_metadata.json")
+MODEL_USED_LABEL = "E8c (8-feature cleaned complete-case default, no sentinel codes)"
 OUT_DIR = REPO_WORK / "docs" / "demo_examples"
 
 SYNTHETIC_EXAMPLE_LABEL = (
@@ -50,7 +51,20 @@ def _biometry_unc_90(val: float, res_arr: np.ndarray) -> list[float]:
     return [round(float(np.percentile(draws, 5.0)), 2), round(float(np.percentile(draws, 95.0)), 2)]
 
 
-def _save_growth_risk_figure(case: dict, out_path: Path) -> None:
+def model_short_name(model_used: str) -> str:
+    """Extract the leading model identifier (e.g. 'E8c') from a model_used label."""
+    parts = str(model_used).strip().split()
+    if not parts:
+        raise ValueError("model_used must contain a non-empty model identifier")
+    return parts[0]
+
+
+def baseline_chart_label(model_used: str) -> str:
+    """Format the baseline risk bar label from the exact model_used string."""
+    return f"Baseline\n(US {model_short_name(model_used)})"
+
+
+def _build_growth_risk_figure(case: dict):
     fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.6), dpi=130)
 
     # Left: Hadlock EFW vs p10/p50/p90 at GA
@@ -74,7 +88,12 @@ def _save_growth_risk_figure(case: dict, out_path: Path) -> None:
     upd_med = case["updated_risk_median"] * 100.0
     upd_lo = case["updated_risk_ci90"][0] * 100.0
     upd_hi = case["updated_risk_ci90"][1] * 100.0
-    ax2.bar(["Baseline\n(US E11)", "Updated Risk\n(Illustrative)"], [base_pct, upd_med], color=["#475569", "#d97706"], width=0.5)
+    ax2.bar(
+        [baseline_chart_label(case["model_used"]), "Updated Risk\n(Illustrative)"],
+        [base_pct, upd_med],
+        color=["#475569", "#d97706"],
+        width=0.5,
+    )
     ax2.errorbar(
         [1],
         [upd_med],
@@ -89,6 +108,11 @@ def _save_growth_risk_figure(case: dict, out_path: Path) -> None:
     ax2.grid(axis="y", alpha=0.25)
 
     fig.tight_layout(pad=1.4)
+    return fig, axes
+
+
+def _save_growth_risk_figure(case: dict, out_path: Path) -> None:
+    fig, _ = _build_growth_risk_figure(case)
     fig.savefig(out_path, bbox_inches="tight")
     plt.close(fig)
 
@@ -266,7 +290,7 @@ def main() -> None:
             "patient_id": spec["patient_id"],
             "scan_files": spec["scan_files"],
             "provenance_note": spec["provenance_note"],
-            "model_used": "E8c (8-feature cleaned complete-case default, no sentinel codes)",
+            "model_used": MODEL_USED_LABEL,
             "ga_weeks": spec["ga_weeks"],
             "ga_days": spec["ga_days"],
             "maternal_features": spec["maternal_features"],
